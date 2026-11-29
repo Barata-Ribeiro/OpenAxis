@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useErpFormatting, useErpLocale } from '@/hooks/erp/use-erp-formatting';
 import { cn } from '@/lib/utils';
 import { barY, defineChart, stack } from '@tanstack/charts';
@@ -8,17 +8,23 @@ import { scaleBand, scaleLinear } from 'd3-scale';
 
 export type CashFlowChartDay = { date: string; receipts: number; expenses: number };
 
-const series = ['receipts', 'expenses'] as const;
+const SERIES = ['receipts', 'expenses'] as const;
+
 const seriesStyles = {
     receipts: { label: 'Receipts', color: 'var(--color-green-500)', swatch: 'bg-green-500' },
     expenses: { label: 'Expenses', color: 'var(--color-red-500)', swatch: 'bg-red-500' },
 };
-const titles = {
-    today: 'Daily cash flow',
-    week: 'Weekly cash flow',
-    month: 'Monthly cash flow',
-    custom: 'Cash flow for the selected period',
+
+const cashFlowLabelMap = {
+    today: { title: 'Daily cash flow', description: 'Check the chart data for the daily cash flow' },
+    week: { title: 'Weekly cash flow', description: 'Check the chart data for the weekly cash flow' },
+    month: { title: 'Monthly cash flow', description: 'Check the chart data for the monthly cash flow' },
+    custom: {
+        title: 'Cash flow for the selected period',
+        description: 'Check the chart data for the selected period (custom range)',
+    },
 };
+
 const chartStyle = {
     height: 'clamp(11rem, 56cqw, 20rem)',
     '--ts-chart-tooltip-background': 'var(--popover)',
@@ -31,7 +37,7 @@ function createSummaryChart(
     shortDate: Intl.DateTimeFormat,
     formatting: ReturnType<typeof useErpFormatting>,
 ) {
-    const rows = data.flatMap((day) => series.map((kind) => ({ date: day.date, kind, cents: day[kind] })));
+    const rows = data.flatMap((day) => SERIES.map((kind) => ({ date: day.date, kind, cents: day[kind] })));
 
     return defineChart(
         {
@@ -43,7 +49,7 @@ function createSummaryChart(
                     z: 'kind',
                     color: 'kind',
                     key: (row) => `${row.date}:${row.kind}`,
-                    layout: stack({ order: series }),
+                    layout: stack({ order: SERIES }),
                     maxThickness: 64,
                     radius: { end: 4 },
                 }),
@@ -63,7 +69,7 @@ function createSummaryChart(
                     axis: false,
                 },
             },
-            color: { domain: series, range: series.map((kind) => seriesStyles[kind].color) },
+            color: { domain: SERIES, range: SERIES.map((kind) => seriesStyles[kind].color) },
             theme: { foreground: 'var(--muted-foreground)', grid: 'var(--border)', background: 'transparent' },
         },
         {
@@ -95,20 +101,22 @@ export default function CashFlowSummaryChart({
     period,
 }: Readonly<{
     data: readonly CashFlowChartDay[];
-    period: { preset: keyof typeof titles; start: string; end: string };
+    period: { preset: keyof typeof cashFlowLabelMap; start: string; end: string };
 }>) {
     const locale = useErpLocale();
     const formatting = useErpFormatting();
     const shortDate = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
     const definition = createSummaryChart(data, shortDate, formatting);
     const start = formatting.date(period.start);
-    const periodLabel = period.start === period.end ? start : `${start} – ${formatting.date(period.end)}`;
+    const periodLabel = period.start === period.end ? start : `${start} - ${formatting.date(period.end)}`;
 
     return (
         <Card className="min-w-0">
             <CardHeader>
-                <CardTitle>{titles[period.preset]}</CardTitle>
+                <CardTitle>{cashFlowLabelMap[period.preset].title}</CardTitle>
+                <CardDescription>{cashFlowLabelMap[period.preset].description}</CardDescription>
             </CardHeader>
+
             <CardContent className="@container flex flex-col gap-3">
                 <Chart
                     definition={definition}
@@ -116,8 +124,9 @@ export default function CashFlowSummaryChart({
                     ariaDescription="Amounts are in Brazilian reais. Use the arrow keys to explore each date."
                     style={chartStyle}
                 />
+
                 <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                    {series.map((kind) => (
+                    {SERIES.map((kind) => (
                         <span className="inline-flex items-center gap-2" key={kind}>
                             <span aria-hidden className={cn('size-2.5 rounded-xs', seriesStyles[kind].swatch)} />
                             {seriesStyles[kind].label}
