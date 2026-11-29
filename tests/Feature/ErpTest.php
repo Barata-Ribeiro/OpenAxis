@@ -36,6 +36,7 @@ it('authorizes a custom role by its permissions and limits access to the corresp
         ->component('erp/cash-flow/index')
         ->where('tab', 'payables')
         ->where('tabs', ['payables'])
+        ->where('chartData', null)
         ->where('summary.receipts', null)
         ->where('summary.receipt_count', null));
 });
@@ -199,6 +200,50 @@ it('stores processed product images and enforces the limit across edits', functi
     expect($product->images()->whereKey($photos->first()->id)->exists())->toBeFalse();
     $disk->assertMissing($photos->first()->path);
 });
+
+it('returns daily cash totals in cents across an inclusive custom period', function (): void {
+    $user = User::factory()->create()->givePermissionTo('cash-entry.index');
+    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 25]);
+    $entries = CashEntry::factory()->for($method);
+    $entries->create(['occurred_at' => '2026-11-17 00:00:00', 'amount_cents' => 1000]);
+    $entries->create(['occurred_at' => '2026-11-17 13:00:00', 'amount_cents' => 250]);
+    $entries->expense()->create(['occurred_at' => '2026-11-17 14:00:00', 'amount_cents' => 200]);
+    $entries->expense()->create(['occurred_at' => '2026-11-19 23:59:59', 'amount_cents' => 500]);
+    $entries->create(['occurred_at' => '2026-11-16 23:59:59']);
+    $entries->expense()->create(['occurred_at' => '2026-11-20 00:00:00']);
+
+    $this->actingAs($user)->get(route('erp.cash-flow.index', [
+        'period' => 'custom', 'start' => '2026-11-17', 'end' => '2026-11-19',
+    ]))->assertViewHas('page', fn (array $page): bool => data_get($page, 'liveProps.chartData.listeners.0.channel.name') === 'erp.cash-flow')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('summary.receipts', 1250)
+            ->where('summary.expenses', 700)
+            ->where('chartData', [
+                ['date' => '2026-11-17', 'receipts' => 1250, 'expenses' => 200],
+                ['date' => '2026-11-18', 'receipts' => 0, 'expenses' => 0],
+                ['date' => '2026-11-19', 'receipts' => 0, 'expenses' => 500],
+            ]));
+
+    $this->get(route('erp.cash-flow.index', ['tab' => 'receipts']))
+        ->assertInertia(fn (Assert $page) => $page->where('chartData', null));
+});
+
+it('covers the full cash flow preset with one chart row per day', function (string $preset, string $start, string $end, int $days): void {
+    $user = User::factory()->create()->givePermissionTo('cash-entry.index');
+
+    $this->actingAs($user)->get(route('erp.cash-flow.index', ['period' => $preset]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period.start', $start)
+            ->where('period.end', $end)
+            ->where('period.today', '2026-11-23')
+            ->has('chartData', $days)
+            ->where('chartData.0.date', $start)
+            ->where('chartData.'.($days - 1).'.date', $end));
+})->with([
+    'today' => ['today', '2026-11-23', '2026-11-23', 1],
+    'week' => ['week', '2026-11-23', '2026-11-29', 7],
+    'month' => ['month', '2026-11-01', '2026-11-30', 30],
+]);
 
 it('reports period totals and settles only the remaining balance once', function (): void {
     $user = User::factory()->create()->givePermissionTo(['cash-entry.index', 'cash-entry.create', 'financial-account.index', 'financial-account.show']);
