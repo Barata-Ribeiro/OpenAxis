@@ -36,6 +36,7 @@ final class CashFlowController extends Controller
 
         return Inertia::render('erp/cash-flow/index', [
             'summary' => Inertia::live(fn () => $report->summary($canReadCash, $canReadPayables), on: $event),
+            'chartData' => $tab === 'summary' ? Inertia::live($report->chartData(...), on: $event) : null,
             'table' => $tab === 'summary' ? null : Inertia::live(fn () => $report->table($tab, $request->tableQuery()), on: $event),
             'period' => ['preset' => $period, 'start' => $start->toDateString(), 'end' => $end->toDateString(), 'today' => $today->toDateString()],
             'tab' => $tab,

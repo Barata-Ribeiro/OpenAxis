@@ -35,6 +35,32 @@ final class CashFlowReport
         ];
     }
 
+    /** @return list<array{date: string, receipts: int, expenses: int}> */
+    public function chartData(): array
+    {
+        $totals = $this->cash()
+            ->selectRaw('DATE(occurred_at) AS entry_date')
+            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS receipts', [CashEntry::TYPE_RECEIPT])
+            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS expenses', [CashEntry::TYPE_EXPENSE])
+            ->groupByRaw('DATE(occurred_at)')
+            ->get()->keyBy('entry_date');
+
+        $days = [];
+        $end = $this->end->toImmutable()->startOfDay();
+
+        for ($day = $this->start->toImmutable()->startOfDay(); $day->lte($end); $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $dailyTotals = $totals->get($date);
+            $days[] = [
+                'date' => $date,
+                'receipts' => (int) ($dailyTotals->receipts ?? 0),
+                'expenses' => (int) ($dailyTotals->expenses ?? 0),
+            ];
+        }
+
+        return $days;
+    }
+
     /**
      * @param  'payables'|'receipts'|'expenses'  $tab
      * @return array<string, mixed>
@@ -59,7 +85,7 @@ final class CashFlowReport
     private function cash(): Builder
     {
         return CashEntry::query()->toBase()->whereBetween('cash_entries.occurred_at', [
-            $this->start->startOfDay(), $this->end->endOfDay(),
+            $this->start->avoidMutation()->startOfDay(), $this->end->avoidMutation()->endOfDay(),
         ]);
     }
 

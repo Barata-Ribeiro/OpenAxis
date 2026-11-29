@@ -6,6 +6,8 @@ import type { ReceiptRow } from '@/components/erp/cash-flow/entries/receipt-colu
 import { columns as receiptColumns } from '@/components/erp/cash-flow/entries/receipt-columns';
 import type { PayableRow } from '@/components/erp/cash-flow/payables/columns';
 import { columns as payableColumns } from '@/components/erp/cash-flow/payables/columns';
+import CashFlowSummaryChart from '@/components/erp/charts/cash-flow-summary-chart';
+import type { CashFlowChartDay } from '@/components/erp/charts/cash-flow-summary-chart';
 import { ErpDate } from '@/components/erp/format';
 import { Metrics } from '@/components/erp/metrics';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -55,12 +57,14 @@ function rangeQuery(period: Period, tab: Tab) {
 }
 
 export default function CashFlow({
+    chartData,
     summary,
     table,
     period,
     tab,
     tabs,
 }: Readonly<{
+    chartData: CashFlowChartDay[] | null;
     summary: Summary;
     period: Period;
     tabs: Tab[];
@@ -80,7 +84,7 @@ export default function CashFlow({
     const negativeExpenseTotal = tab === 'expenses' && summary.expenses !== null ? -summary.expenses : null;
     const total = tab === 'receipts' ? summary.receipts : negativeExpenseTotal;
     const url = cash.index.url({ query: rangeQuery(period, tab) });
-    const totalPositiveClass = total && total > 0 ? 'text-emerald-700 dark:text-emerald-400' : '';
+    const totalPositiveClass = cn(total && total > 0 && 'text-emerald-700 dark:text-emerald-400');
     const metrics = (
         <Metrics
             items={[
@@ -193,7 +197,10 @@ export default function CashFlow({
                     ))}
                 </TabsList>
 
-                <TabsContent id="summary">{metrics}</TabsContent>
+                <TabsContent id="summary" className="flex flex-col gap-5">
+                    {metrics}
+                    {chartData && <CashFlowSummaryChart data={chartData} period={period} />}
+                </TabsContent>
 
                 <TabsContent id="receipts" className="flex flex-col gap-5">
                     {metrics}
