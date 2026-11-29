@@ -23,6 +23,7 @@ import {
     PackagePlus,
     Settings2,
     Signature,
+    UserStar,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
 
@@ -71,12 +72,18 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
 
 export function AppSidebar() {
     const { can } = usePermission();
-    const settings = Object.values(sections)
+    const systemSettings = Object.values(sections)
         .filter(({ permission }) => can(`${permission}.index`))
+        .filter(({ title }) => !/users|roles/i.test(title))
+        .map(({ title, routes, icon }) => ({ title, href: routes.index(), icon }));
+
+    const administrative = Object.values(sections)
+        .filter(({ permission }) => can(`${permission}.index`))
+        .filter(({ title }) => /users|roles/i.test(title))
         .map(({ title, routes, icon }) => ({ title, href: routes.index(), icon }));
 
     return (
-        <Sidebar collapsible="offcanvas" variant="floating">
+        <Sidebar collapsible="icon" variant="sidebar">
             <SidebarHeader>
                 <Link
                     href={dashboard()}
@@ -93,7 +100,8 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
                 <NavMain label="ERP" items={erpItems.filter(({ permissions }) => can(...permissions))} />
                 <NavMain label="Quick actions" items={quickLinks.filter(({ permissions }) => can(...permissions))} />
-                <NavMain label="System Settings" icon={Settings2} items={settings} />
+                <NavMain label="System Settings" icon={Settings2} items={systemSettings} />
+                <NavMain label="Administrative" icon={UserStar} items={administrative} />
             </SidebarContent>
 
             <SidebarFooter>
