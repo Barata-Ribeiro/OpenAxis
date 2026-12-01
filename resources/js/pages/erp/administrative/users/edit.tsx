@@ -1,7 +1,7 @@
 import { FormEditor } from '@/components/erp/forms/form-editor';
 import { recordLayout } from '@/lib/erp/navigation';
-import { userFields } from '@/lib/erp/settings/fields';
-import routes from '@/routes/erp/settings/users';
+import { userFields } from '@/lib/erp/administrative/fields';
+import routes from '@/routes/erp/administrative/users';
 import type { EditFormProps } from '@/types/erp/forms';
 
 export default function EditUser(props: Readonly<EditFormProps & { id: number; self?: boolean }>) {

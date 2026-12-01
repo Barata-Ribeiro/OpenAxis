@@ -2,19 +2,21 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Erp\Settings;
+namespace App\Http\Controllers\Erp\Administrative;
 
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Concerns\Erp\ManagesErpPermissions;
 use App\Enums\RoleEnum;
+use App\Http\Requests\Erp\Administrative\RoleRequest;
 use App\Http\Requests\Erp\DataTableRequest;
-use App\Http\Requests\Erp\Settings\RoleRequest;
 use App\Models\User;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
 use Spatie\Permission\Models\Role;
@@ -23,15 +25,24 @@ final class RoleController extends Controller
 {
     use ErpResourceResponses, ManagesErpPermissions;
 
-    private const string PAGE = 'erp/settings/roles';
+    private const string PAGE = 'erp/administrative/roles';
 
-    private const string INDEX_ROUTE = 'erp.settings.roles.index';
+    private const string INDEX_ROUTE = 'erp.administrative.roles.index';
 
     private const string INDEX_PERMISSION = 'role.index';
 
     public function index(DataTableRequest $request): Response
     {
-        return $this->renderResourceIndex($request, self::PAGE, $this->roles()->toBase(), ['name' => 'text']);
+        $roles = $this->roles()->select(['id', 'name', 'guard_name'])->withCount(['users', 'permissions']);
+        $table = $request->tableQuery();
+        $page = $table->paginate(DB::query()->fromSub($roles, 'roles'), [
+            'name' => 'text',
+            'guard_name' => 'text',
+            'users_count' => 'number',
+            'permissions_count' => 'number',
+        ], ['name', 'guard_name'], 'name');
+
+        return Inertia::render(self::PAGE.'/index', ['table' => $table->response($page)]);
     }
 
     public function create(Request $request): Modal|Response
@@ -50,11 +61,15 @@ final class RoleController extends Controller
     {
         $this->ensureGuard($role);
 
+        $permissions = $role->permissions()->toBase()->orderBy('permissions.title')->orderBy('permissions.id')
+            ->get(['permissions.id', 'permissions.title as label']);
+
         return $this->renderResource($request, self::PAGE.'/show', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => $role->name,
             'details' => [
                 'Name' => $role->name,
-                'Permissions' => $role->permissions()->orderBy('name')->pluck('name')->implode(', '),
+                'Guard name' => $role->guard_name,
+                'Permissions' => ['badges' => $permissions->all()],
             ],
         ]);
     }

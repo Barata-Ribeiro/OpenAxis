@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Erp\Settings;
+namespace App\Http\Requests\Erp\Administrative;
 
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;

@@ -1,6 +1,6 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { humanize } from '@/lib/erp/format';
-import { settingsActions } from '@/lib/erp/settings/actions';
+import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/settings/expense-categories';
 
 export type ExpenseCategoryRow = {
@@ -31,7 +31,7 @@ export const columns = columnHelper.columns([
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell
-                actions={settingsActions(row.original, routes, 'expense-category', {
+                actions={recordActions(row.original, routes, 'expense-category', {
                     canRemove: !row.original.is_system,
                 })}
                 modal

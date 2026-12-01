@@ -1,10 +1,14 @@
 import { ErpDate, ErpFee, ErpMoney } from '@/components/erp/format';
 import type { ProductImage } from '@/types/erp/products';
+import { cn } from 'cn';
+import { RecordBadges } from './record-badges';
+import type { RecordBadge } from './record-badges';
 
 type Detail =
     | string
     | number
     | null
+    | { badges: RecordBadge[] }
     | { date: string; withTime?: boolean }
     | { cents: number }
     | { feeRate: number; feeType: string };
@@ -19,13 +23,21 @@ export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>)
         <>
             <dl className="grid gap-3 sm:grid-cols-2">
                 {Object.entries(details).map(([label, value]) => (
-                    <div className="min-w-0 rounded-md border p-3" key={label}>
+                    <div
+                        className={cn(
+                            'min-w-0 rounded-md border p-3',
+                            value && typeof value === 'object' && 'badges' in value && 'sm:col-span-2',
+                        )}
+                        key={label}
+                    >
                         <dt className="text-sm text-muted-foreground">{label}</dt>
                         <dd className="mt-1 text-sm font-medium wrap-break-word">
                             {value === null || value === '' ? (
                                 '—'
                             ) : typeof value !== 'object' ? (
                                 value
+                            ) : 'badges' in value ? (
+                                <RecordBadges badges={value.badges} />
                             ) : 'date' in value ? (
                                 <ErpDate value={value.date} withTime={value.withTime} />
                             ) : 'feeRate' in value ? (

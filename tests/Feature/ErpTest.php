@@ -295,13 +295,13 @@ it('permits administrators to delegate only permissions they hold and assigns cu
     $forbidden = Permission::findByName('cash-entry.index');
     $this->actingAs($administrator);
 
-    $this->post(route('erp.settings.roles.store'), ['name' => 'inventory-reader', 'permission_ids' => [$forbidden->id]])
+    $this->post(route('erp.administrative.roles.store'), ['name' => 'inventory-reader', 'permission_ids' => [$forbidden->id]])
         ->assertForbidden();
-    $this->post(route('erp.settings.roles.store'), ['name' => 'inventory-reader', 'permission_ids' => [$allowed->id]])
+    $this->post(route('erp.administrative.roles.store'), ['name' => 'inventory-reader', 'permission_ids' => [$allowed->id]])
         ->assertRedirect(route('dashboard'));
     $role = Role::findByName('inventory-reader');
 
-    $this->post(route('erp.settings.users.store'), [
+    $this->post(route('erp.administrative.users.store'), [
         'name' => 'Warehouse manager', 'email' => 'warehouse@example.test', 'role_ids' => [$role->id],
         'password' => 'testPass123!', 'password_confirmation' => 'testPass123!',
     ])->assertRedirect(route('dashboard'));

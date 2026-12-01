@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Erp;
 
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -44,9 +45,10 @@ final class TableQuery
     /**
      * @param  array<literal-string, 'text'|'date'|'number'|'select'>  $fields  Column allowlist, keyed by the ID sent by TanStack Table.
      * @param  list<literal-string>  $searchable
+     * @param  array<literal-string, Closure(list<int>|null): Builder>  $membershipFilters  Subqueries that select matching record IDs. A null selection matches any membership.
      * @return LengthAwarePaginator<int, stdClass>
      */
-    public function paginate(Builder $query, array $fields, array $searchable, string $default = 'id', bool $descending = false): LengthAwarePaginator
+    public function paginate(Builder $query, array $fields, array $searchable, string $default = 'id', bool $descending = false, array $membershipFilters = []): LengthAwarePaginator
     {
         if (($term = $this->input['search'] ?? '') !== '' && $searchable !== []) {
             $query->where(function (Builder $group) use ($searchable, $term): void {
@@ -57,12 +59,13 @@ final class TableQuery
         }
 
         $filters = collect($this->input['filters'] ?? [])->groupBy('id');
+        $filterable = $fields + $membershipFilters;
 
-        if (array_diff_key($filters->all(), $fields) !== []) {
+        if (array_diff_key($filters->all(), $filterable) !== []) {
             $this->invalid('filters');
         }
 
-        foreach ($fields as $field => $type) {
+        foreach ($filterable as $field => $type) {
             $conditions = $filters->get($field);
 
             if ($conditions === null) {
@@ -74,7 +77,13 @@ final class TableQuery
 
                 foreach ($conditions as $condition) {
                     $group->where(
-                        fn (Builder $clause) => $this->filter($clause, $field, $type, $condition),
+                        function (Builder $clause) use ($field, $type, $condition): void {
+                            if ($type instanceof Closure) {
+                                $this->filterMembership($clause, $type, $condition);
+                            } else {
+                                $this->filter($clause, $field, $type, $condition);
+                            }
+                        },
                         boolean: $join,
                     );
                 }
@@ -104,6 +113,48 @@ final class TableQuery
         }
 
         return $results;
+    }
+
+    /**
+     * @param  Closure(list<int>|null): Builder  $members
+     * @param  Filter  $condition
+     */
+    private function filterMembership(Builder $query, Closure $members, array $condition): void
+    {
+        $operator = $condition['operator'];
+        $ids = match ($operator) {
+            'equals', 'notEquals' => $this->membershipIds($condition['value'] ?? null),
+            'isEmpty', 'isNotEmpty' => null,
+            default => $this->invalid('filters'),
+        };
+
+        $query->whereIn('id', $members($ids), not: in_array($operator, ['notEquals', 'isEmpty'], true));
+    }
+
+    /** @return list<int> */
+    private function membershipIds(mixed $value): array
+    {
+        if (! is_array($value) || ! array_is_list($value) || $value === [] || count($value) > 50) {
+            $this->invalid('filters');
+        }
+
+        $ids = [];
+
+        foreach ($value as $item) {
+            if (! is_int($item) && ! is_string($item)) {
+                $this->invalid('filters');
+            }
+
+            $id = filter_var($item, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            if ($id === false) {
+                $this->invalid('filters');
+            }
+
+            $ids[] = $id;
+        }
+
+        return $ids;
     }
 
     /**

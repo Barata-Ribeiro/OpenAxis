@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\Testing\AssertableInertia as Assert;
 use InertiaUI\Modal\Modal;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
@@ -123,27 +124,126 @@ it('uses the payment method pages and validates updates against the bound record
     expect($method->refresh()->fee_rate)->toBe(225);
 });
 
+it('lists administrative roles with their guard and filterable counts', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('role.index');
+    $role = Role::create(['name' => 'Administrative fixture'])->givePermissionTo(['user.index', 'user.show']);
+    User::factory()->count(2)->create()->each->assignRole($role);
+    Role::create(['name' => 'Administrative empty fixture']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.roles.index', ['table' => [
+        'search' => 'Administrative',
+        'filters' => [['id' => 'permissions_count', 'operator' => 'greaterThan', 'value' => 0]],
+        'sorting' => [['id' => 'users_count', 'desc' => 1]],
+    ]]))->assertInertia(fn (Assert $page) => $page
+        ->component('erp/administrative/roles/index')
+        ->where('table.total', 1)
+        ->where('table.rows.0', [
+            'id' => $role->id,
+            'name' => $role->name,
+            'guard_name' => 'web',
+            'users_count' => 2,
+            'permissions_count' => 2,
+        ]));
+});
+
+it('shows every assigned permission with its title in the administrative role details', function (): void {
+    $actor = User::factory()->create()->givePermissionTo(['role.index', 'role.show']);
+    $create = Permission::findByName('user.create');
+    $list = Permission::findByName('user.index');
+    $role = Role::create(['name' => 'User manager'])->givePermissionTo([$list, $create]);
+
+    $this->actingAs($actor)->get(route('erp.administrative.roles.show', $role))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/administrative/roles/index')
+            ->where('_inertiaui_modal.component', 'erp/administrative/roles/show')
+            ->where('_inertiaui_modal.props.details.Permissions.badges', [
+                ['id' => $create->id, 'label' => 'Create user'],
+                ['id' => $list->id, 'label' => 'List users'],
+            ]));
+});
+
+it('lists administrative users with their roles or an empty list', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $sales = Role::findByName('sales');
+    $finance = Role::findByName('finance');
+    $assigned = User::factory()->create(['name' => 'Directory fixture assigned'])->assignRole($sales, $finance);
+    User::factory()->create(['name' => 'Directory fixture unassigned']);
+    $unusedRole = Role::create(['name' => 'unused-directory-role']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => ['search' => 'Directory fixture']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/administrative/users/index')
+            ->where('table.total', 2)
+            ->where('table.rows.0', [
+                'id' => $assigned->id,
+                'name' => $assigned->name,
+                'email' => $assigned->email,
+                'roles' => [$finance->only(['id', 'name']), $sales->only(['id', 'name'])],
+            ])
+            ->where('table.rows.1.roles', [])
+            ->where('availableRoles', fn ($roles) => collect($roles)->pluck('id')->contains($unusedRole->id)));
+});
+
+it('filters administrative users by their assigned roles before pagination', function (
+    string $operator,
+    array $expectedNames,
+): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $sales = Role::findByName('sales');
+    $finance = Role::findByName('finance');
+    $inventory = Role::findByName('inventory');
+    User::factory()->create(['name' => 'Role fixture both'])->assignRole($sales, $finance);
+    User::factory()->create(['name' => 'Role fixture finance'])->assignRole($finance);
+    User::factory()->create(['name' => 'Role fixture inventory'])->assignRole($inventory);
+    User::factory()->create(['name' => 'Role fixture sales'])->assignRole($sales);
+    User::factory()->create(['name' => 'Role fixture unassigned']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => [
+        'search' => 'Role fixture',
+        'perPage' => 2,
+        'filters' => [['id' => 'roles', 'operator' => $operator, 'value' => [$sales->id, $finance->id]]],
+    ]]))->assertInertia(fn (Assert $page) => $page
+        ->where('table.total', count($expectedNames))
+        ->where('table.rows', fn ($rows) => collect($rows)->pluck('name')->all() === array_map(
+            fn (string $name): string => "Role fixture $name",
+            array_slice($expectedNames, 0, 2),
+        )));
+})->with([
+    'any selected role' => ['equals', ['both', 'finance', 'sales']],
+    'none of the selected roles' => ['notEquals', ['inventory', 'unassigned']],
+    'without roles' => ['isEmpty', ['unassigned']],
+    'with roles' => ['isNotEmpty', ['both', 'finance', 'inventory', 'sales']],
+]);
+
+it('rejects a malformed role selection in the administrative users filter', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+
+    $this->actingAs($actor)->getJson(route('erp.administrative.users.index', ['table' => [
+        'filters' => [['id' => 'roles', 'operator' => 'equals', 'value' => ['1x']]],
+    ]]))->assertUnprocessable()->assertJsonValidationErrors('table.filters');
+});
+
 it('uses permanent deletion confirmations for users and roles while enforcing protected records', function (): void {
     $actor = User::factory()->create()->givePermissionTo(['user.index', 'user.destroy', 'role.index', 'role.destroy']);
     $role = Role::create(['name' => 'Temporary role']);
     $user = User::factory()->create()->assignRole($role);
     $this->actingAs($actor);
 
-    $this->get(route('erp.settings.roles.confirm-destroy', $role))
+    $this->get(route('erp.administrative.roles.confirm-destroy', $role))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('erp/settings/roles/index')
-            ->where('_inertiaui_modal.component', 'erp/settings/roles/confirm-destroy'));
-    $this->deleteJson(route('erp.settings.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
-    $this->deleteJson(route('erp.settings.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
-    $this->deleteJson(route('erp.settings.roles.destroy', Role::findByName('super-admin')))->assertForbidden();
+            ->component('erp/administrative/roles/index')
+            ->where('_inertiaui_modal.component', 'erp/administrative/roles/confirm-destroy'));
+    $this->deleteJson(route('erp.administrative.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
+    $this->deleteJson(route('erp.administrative.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
+    $this->deleteJson(route('erp.administrative.roles.destroy', Role::findByName('super-admin')))->assertForbidden();
 
-    $this->delete(route('erp.settings.users.destroy', $user))
-        ->assertRedirect(route('erp.settings.users.index'))
+    $this->delete(route('erp.administrative.users.destroy', $user))
+        ->assertRedirect(route('erp.administrative.users.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'User deleted.']);
     $this->assertModelMissing($user);
 
-    $this->delete(route('erp.settings.roles.destroy', $role))
-        ->assertRedirect(route('erp.settings.roles.index'))
+    $this->delete(route('erp.administrative.roles.destroy', $role))
+        ->assertRedirect(route('erp.administrative.roles.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Role deleted.']);
     $this->assertModelMissing($role);
 });
