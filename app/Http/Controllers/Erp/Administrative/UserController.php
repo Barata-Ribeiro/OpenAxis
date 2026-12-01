@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Erp\Settings;
+namespace App\Http\Controllers\Erp\Administrative;
 
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Concerns\Erp\ManagesErpPermissions;
 use App\Enums\RoleEnum;
+use App\Http\Requests\Erp\Administrative\UserRequest;
 use App\Http\Requests\Erp\DataTableRequest;
-use App\Http\Requests\Erp\Settings\UserRequest;
 use App\Models\User;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -23,9 +23,9 @@ final class UserController extends Controller
 {
     use ErpResourceResponses, ManagesErpPermissions;
 
-    private const string PAGE = 'erp/settings/users';
+    private const string PAGE = 'erp/administrative/users';
 
-    private const string INDEX_ROUTE = 'erp.settings.users.index';
+    private const string INDEX_ROUTE = 'erp.administrative.users.index';
 
     private const string INDEX_PERMISSION = 'user.index';
 

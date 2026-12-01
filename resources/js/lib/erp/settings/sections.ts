@@ -2,10 +2,8 @@ import categories from '@/routes/erp/settings/categories';
 import expenseCategories from '@/routes/erp/settings/expense-categories';
 import locations from '@/routes/erp/settings/locations';
 import paymentMethods from '@/routes/erp/settings/payment-methods';
-import roles from '@/routes/erp/settings/roles';
 import units from '@/routes/erp/settings/units';
-import users from '@/routes/erp/settings/users';
-import { Boxes, ReceiptText, Ruler, ShieldCheck, Tags, Users, WalletCards } from 'lucide-react';
+import { Boxes, ReceiptText, Ruler, Tags, WalletCards } from 'lucide-react';
 
 export const sections = {
     'payment-methods': {
@@ -43,8 +41,6 @@ export const sections = {
         routes: locations,
         icon: Boxes,
     },
-    users: { title: 'Users', singular: 'User', permission: 'user', routes: users, icon: Users },
-    roles: { title: 'Roles', singular: 'Role', permission: 'role', routes: roles, icon: ShieldCheck },
 } as const;
 
 export type SettingsSection = keyof typeof sections;

@@ -1,7 +1,7 @@
 import { FormEditor } from '@/components/erp/forms/form-editor';
 import { recordLayout } from '@/lib/erp/navigation';
-import { roleFields } from '@/lib/erp/settings/fields';
-import routes from '@/routes/erp/settings/roles';
+import { roleFields } from '@/lib/erp/administrative/fields';
+import routes from '@/routes/erp/administrative/roles';
 import type { EditFormProps } from '@/types/erp/forms';
 
 export default function CreateRole(props: Readonly<EditFormProps>) {

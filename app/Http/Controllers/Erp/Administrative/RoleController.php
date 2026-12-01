@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Erp\Settings;
+namespace App\Http\Controllers\Erp\Administrative;
 
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Concerns\Erp\ManagesErpPermissions;
 use App\Enums\RoleEnum;
+use App\Http\Requests\Erp\Administrative\RoleRequest;
 use App\Http\Requests\Erp\DataTableRequest;
-use App\Http\Requests\Erp\Settings\RoleRequest;
 use App\Models\User;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,9 +23,9 @@ final class RoleController extends Controller
 {
     use ErpResourceResponses, ManagesErpPermissions;
 
-    private const string PAGE = 'erp/settings/roles';
+    private const string PAGE = 'erp/administrative/roles';
 
-    private const string INDEX_ROUTE = 'erp.settings.roles.index';
+    private const string INDEX_ROUTE = 'erp.administrative.roles.index';
 
     private const string INDEX_PERMISSION = 'role.index';
 

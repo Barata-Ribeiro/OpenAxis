@@ -129,21 +129,21 @@ it('uses permanent deletion confirmations for users and roles while enforcing pr
     $user = User::factory()->create()->assignRole($role);
     $this->actingAs($actor);
 
-    $this->get(route('erp.settings.roles.confirm-destroy', $role))
+    $this->get(route('erp.administrative.roles.confirm-destroy', $role))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('erp/settings/roles/index')
-            ->where('_inertiaui_modal.component', 'erp/settings/roles/confirm-destroy'));
-    $this->deleteJson(route('erp.settings.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
-    $this->deleteJson(route('erp.settings.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
-    $this->deleteJson(route('erp.settings.roles.destroy', Role::findByName('super-admin')))->assertForbidden();
+            ->component('erp/administrative/roles/index')
+            ->where('_inertiaui_modal.component', 'erp/administrative/roles/confirm-destroy'));
+    $this->deleteJson(route('erp.administrative.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
+    $this->deleteJson(route('erp.administrative.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
+    $this->deleteJson(route('erp.administrative.roles.destroy', Role::findByName('super-admin')))->assertForbidden();
 
-    $this->delete(route('erp.settings.users.destroy', $user))
-        ->assertRedirect(route('erp.settings.users.index'))
+    $this->delete(route('erp.administrative.users.destroy', $user))
+        ->assertRedirect(route('erp.administrative.users.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'User deleted.']);
     $this->assertModelMissing($user);
 
-    $this->delete(route('erp.settings.roles.destroy', $role))
-        ->assertRedirect(route('erp.settings.roles.index'))
+    $this->delete(route('erp.administrative.roles.destroy', $role))
+        ->assertRedirect(route('erp.administrative.roles.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Role deleted.']);
     $this->assertModelMissing($role);
 });

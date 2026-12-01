@@ -1,6 +1,6 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { humanize } from '@/lib/erp/format';
-import { settingsActions } from '@/lib/erp/settings/actions';
+import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/settings/locations';
 
 export type LocationRow = {
@@ -35,7 +35,7 @@ export const columns = columnHelper.columns([
         enableHiding: false,
         size: 76,
         cell: ({ cell, row }) => (
-            <cell.ActionsCell actions={settingsActions(row.original, routes, 'storage-location')} modal />
+            <cell.ActionsCell actions={recordActions(row.original, routes, 'storage-location')} modal />
         ),
     }),
 ]);

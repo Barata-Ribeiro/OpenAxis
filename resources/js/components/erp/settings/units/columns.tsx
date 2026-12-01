@@ -1,6 +1,6 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { humanize } from '@/lib/erp/format';
-import { settingsActions } from '@/lib/erp/settings/actions';
+import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/settings/units';
 
 export type UnitRow = {
@@ -34,7 +34,7 @@ export const columns = columnHelper.columns([
         enableHiding: false,
         size: 76,
         cell: ({ cell, row }) => (
-            <cell.ActionsCell actions={settingsActions(row.original, routes, 'unit-of-measure')} modal />
+            <cell.ActionsCell actions={recordActions(row.original, routes, 'unit-of-measure')} modal />
         ),
     }),
 ]);

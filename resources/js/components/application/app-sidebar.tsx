@@ -3,6 +3,7 @@ import { NavMain } from '@/components/helpers/nav/nav-main';
 import { NavUser } from '@/components/helpers/nav/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { usePermission } from '@/hooks/use-permission';
+import { administrativeSections } from '@/lib/erp/administrative/sections';
 import { sections } from '@/lib/erp/settings/sections';
 import { dashboard } from '@/routes';
 import { index as cashFlow } from '@/routes/erp/cash-flow';
@@ -74,12 +75,10 @@ export function AppSidebar() {
     const { can } = usePermission();
     const systemSettings = Object.values(sections)
         .filter(({ permission }) => can(`${permission}.index`))
-        .filter(({ title }) => !/users|roles/i.test(title))
         .map(({ title, routes, icon }) => ({ title, href: routes.index(), icon }));
 
-    const administrative = Object.values(sections)
+    const administrative = Object.values(administrativeSections)
         .filter(({ permission }) => can(`${permission}.index`))
-        .filter(({ title }) => /users|roles/i.test(title))
         .map(({ title, routes, icon }) => ({ title, href: routes.index(), icon }));
 
     return (

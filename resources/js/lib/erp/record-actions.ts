@@ -2,7 +2,7 @@ import type { RowAction } from '@/components/data-table/cell-components';
 import { Eye, PencilLine, RotateCcw, Trash } from 'lucide-react';
 
 type RecordRoute = { url: (id: number) => string };
-type SettingsRoutes = {
+type RecordRoutes = {
     show: RecordRoute;
     edit: RecordRoute;
     archive: RecordRoute;
@@ -10,9 +10,9 @@ type SettingsRoutes = {
     confirmDestroy?: RecordRoute;
 };
 
-export function settingsActions(
+export function recordActions(
     row: { id: number; deleted_at?: string | null },
-    routes: SettingsRoutes,
+    routes: RecordRoutes,
     permission: string,
     { canEdit = true, canRemove = true }: { canEdit?: boolean; canRemove?: boolean } = {},
 ): (RowAction | false)[] {

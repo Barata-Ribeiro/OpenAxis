@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Erp\Administrative\RoleController;
+use App\Http\Controllers\Erp\Administrative\UserController;
 use App\Http\Controllers\Erp\CashFlow\CashEntryController;
 use App\Http\Controllers\Erp\CashFlow\CashFlowController;
 use App\Http\Controllers\Erp\CashFlow\PayableController;
@@ -12,10 +14,8 @@ use App\Http\Controllers\Erp\Inventory\StockMovementController;
 use App\Http\Controllers\Erp\Settings\CategoryController;
 use App\Http\Controllers\Erp\Settings\ExpenseCategoryController;
 use App\Http\Controllers\Erp\Settings\PaymentMethodController;
-use App\Http\Controllers\Erp\Settings\RoleController;
 use App\Http\Controllers\Erp\Settings\StorageLocationController;
 use App\Http\Controllers\Erp\Settings\UnitOfMeasureController;
-use App\Http\Controllers\Erp\Settings\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(function (): void {
@@ -76,44 +76,56 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
         $resources = [
-            'payment-methods' => [PaymentMethodController::class, 'paymentMethod', 'payment-method', true],
-            'expense-categories' => [ExpenseCategoryController::class, 'expenseCategory', 'expense-category', true],
-            'categories' => [CategoryController::class, 'category', 'category', true],
-            'units' => [UnitOfMeasureController::class, 'unit', 'unit-of-measure', true],
-            'locations' => [StorageLocationController::class, 'location', 'storage-location', true],
-            'users' => [UserController::class, 'user', 'user', false],
-            'roles' => [RoleController::class, 'role', 'role', false],
+            'payment-methods' => [PaymentMethodController::class, 'paymentMethod', 'payment-method'],
+            'expense-categories' => [ExpenseCategoryController::class, 'expenseCategory', 'expense-category'],
+            'categories' => [CategoryController::class, 'category', 'category'],
+            'units' => [UnitOfMeasureController::class, 'unit', 'unit-of-measure'],
+            'locations' => [StorageLocationController::class, 'location', 'storage-location'],
         ];
 
-        foreach ($resources as $resource => [$controller, $parameter, $permission, $softDeletes]) {
+        foreach ($resources as $resource => [$controller, $parameter, $permission]) {
             $record = "$resource/{{$parameter}}";
             $canDestroy = "permission:$permission.destroy";
 
-            Route::get("$record/archive", [$controller, $softDeletes ? 'archive' : 'confirmDestroy'])
+            Route::get("$record/archive", [$controller, 'archive'])
                 ->whereNumber($parameter)->middleware($canDestroy)->name("$resource.archive");
 
-            if ($softDeletes) {
-                Route::patch("$record/restore", [$controller, 'restore'])
-                    ->whereNumber($parameter)->name("$resource.restore")->withTrashed()->middleware($canDestroy);
-            } else {
-                Route::get("$record/delete", [$controller, 'confirmDestroy'])
-                    ->whereNumber($parameter)->middleware($canDestroy)->name("$resource.confirm-destroy");
-            }
+            Route::patch("$record/restore", [$controller, 'restore'])
+                ->whereNumber($parameter)->name("$resource.restore")->withTrashed()->middleware($canDestroy);
 
-            $routes = Route::resource($resource, $controller)
+            Route::resource($resource, $controller)
                 ->parameters([$resource => $parameter])
                 ->where([$parameter => '[0-9]+'])
                 ->middlewareFor('index', "permission:$permission.index")
                 ->middlewareFor(['create', 'store'], "permission:$permission.create")
                 ->middlewareFor('show', "permission:$permission.show")
                 ->middlewareFor(['edit', 'update'], "permission:$permission.edit")
-                ->middlewareFor('destroy', $canDestroy);
+                ->middlewareFor('destroy', $canDestroy)
+                ->withTrashed(['show'])
+                ->register();
+        }
+    });
 
-            if ($softDeletes) {
-                $routes->withTrashed(['show']);
-            }
+    Route::prefix('administrative')->name('administrative.')->group(function (): void {
+        foreach (['user' => UserController::class, 'role' => RoleController::class] as $permission => $controller) {
+            $resource = $permission.'s';
+            $record = "$resource/{{$permission}}";
+            $canDestroy = "permission:$permission.destroy";
 
-            $routes->register();
+            Route::get("$record/archive", [$controller, 'confirmDestroy'])
+                ->whereNumber($permission)->middleware($canDestroy)->name("$resource.archive");
+            Route::get("$record/delete", [$controller, 'confirmDestroy'])
+                ->whereNumber($permission)->middleware($canDestroy)->name("$resource.confirm-destroy");
+
+            Route::resource($resource, $controller)
+                ->parameters([$resource => $permission])
+                ->where([$permission => '[0-9]+'])
+                ->middlewareFor('index', "permission:$permission.index")
+                ->middlewareFor(['create', 'store'], "permission:$permission.create")
+                ->middlewareFor('show', "permission:$permission.show")
+                ->middlewareFor(['edit', 'update'], "permission:$permission.edit")
+                ->middlewareFor('destroy', $canDestroy)
+                ->register();
         }
     });
 });

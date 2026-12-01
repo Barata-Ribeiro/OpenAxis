@@ -1,6 +1,6 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { humanize } from '@/lib/erp/format';
-import { settingsActions } from '@/lib/erp/settings/actions';
+import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/settings/categories';
 
 export type CategoryRow = {
@@ -23,6 +23,6 @@ export const columns = columnHelper.columns([
         meta: { label: 'Actions' },
         enableHiding: false,
         size: 76,
-        cell: ({ cell, row }) => <cell.ActionsCell actions={settingsActions(row.original, routes, 'category')} modal />,
+        cell: ({ cell, row }) => <cell.ActionsCell actions={recordActions(row.original, routes, 'category')} modal />,
     }),
 ]);

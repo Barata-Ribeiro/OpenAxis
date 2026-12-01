@@ -1,7 +1,7 @@
 import { ConfirmRecord } from '@/components/erp/records/confirm-record';
 import type { ConfirmRecordProps } from '@/components/erp/records/confirm-record';
 import { recordLayout } from '@/lib/erp/navigation';
-import routes from '@/routes/erp/settings/users';
+import routes from '@/routes/erp/administrative/users';
 
 export default function ConfirmDestroyUser({ id, ...props }: Readonly<ConfirmRecordProps>) {
     return (
