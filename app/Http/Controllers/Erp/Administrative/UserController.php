@@ -47,7 +47,7 @@ final class UserController extends Controller
             'roles' => $user->roles->sortBy('name')->map->only(['id', 'name'])->values()->all(),
         ])->all();
 
-        return Inertia::render(self::PAGE.'/index', ['table' => $table->response($page, $rows)]);
+        return Inertia::render(self::PAGE.'/index', ['table' => $table->response($page, array_values($rows))]);
     }
 
     public function create(Request $request): Modal|Response

@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 final class RoleController extends Controller
@@ -62,9 +61,8 @@ final class RoleController extends Controller
     {
         $this->ensureGuard($role);
 
-        $permissions = $role->permissions()->orderBy('title')->orderBy('permissions.id')
-            ->get(['permissions.id', 'permissions.title'])
-            ->map(fn (Permission $permission): array => ['id' => $permission->getKey(), 'label' => $permission->title]);
+        $permissions = $role->permissions()->toBase()->orderBy('permissions.title')->orderBy('permissions.id')
+            ->get(['permissions.id', 'permissions.title as label']);
 
         return $this->renderResource($request, self::PAGE.'/show', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => $role->name,
