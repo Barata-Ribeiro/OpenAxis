@@ -11,6 +11,8 @@ use App\Http\Requests\Erp\Administrative\UserRequest;
 use App\Http\Requests\Erp\DataTableRequest;
 use App\Models\User;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -19,6 +21,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use stdClass;
 
 final class UserController extends Controller
@@ -39,6 +42,7 @@ final class UserController extends Controller
             ['name' => 'text', 'email' => 'text'],
             ['name', 'email'],
             'name',
+            membershipFilters: ['roles' => $this->usersWithRoles(...)],
         );
         $users = User::query()->hydrate(array_map(fn (stdClass $row): array => (array) $row, $page->items()));
         $users->load('roles:id,name');
@@ -47,7 +51,12 @@ final class UserController extends Controller
             'roles' => $user->roles->sortBy('name')->map->only(['id', 'name'])->values()->all(),
         ])->all();
 
-        return Inertia::render(self::PAGE.'/index', ['table' => $table->response($page, array_values($rows))]);
+        return Inertia::render(self::PAGE.'/index', [
+            'table' => $table->response($page, array_values($rows)),
+            'availableRoles' => fn () => Role::query()
+                ->where('guard_name', config('auth.defaults.guard', 'web'))
+                ->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function create(Request $request): Modal|Response
@@ -117,6 +126,15 @@ final class UserController extends Controller
         });
 
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('User deleted.'));
+    }
+
+    /** @param list<int>|null $roleIds */
+    private function usersWithRoles(?array $roleIds): QueryBuilder
+    {
+        return User::query()->select('id')->whereHas(
+            'roles',
+            $roleIds === null ? null : fn (Builder $roles): Builder => $roles->whereKey($roleIds),
+        )->toBase();
     }
 
     private function form(Request $request, string $view, ?User $user = null): Modal|Response

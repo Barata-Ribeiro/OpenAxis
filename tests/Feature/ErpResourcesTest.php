@@ -168,6 +168,7 @@ it('lists administrative users with their roles or an empty list', function (): 
     $finance = Role::findByName('finance');
     $assigned = User::factory()->create(['name' => 'Directory fixture assigned'])->assignRole($sales, $finance);
     User::factory()->create(['name' => 'Directory fixture unassigned']);
+    $unusedRole = Role::create(['name' => 'unused-directory-role']);
 
     $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => ['search' => 'Directory fixture']]))
         ->assertInertia(fn (Assert $page) => $page
@@ -179,7 +180,47 @@ it('lists administrative users with their roles or an empty list', function (): 
                 'email' => $assigned->email,
                 'roles' => [$finance->only(['id', 'name']), $sales->only(['id', 'name'])],
             ])
-            ->where('table.rows.1.roles', []));
+            ->where('table.rows.1.roles', [])
+            ->where('availableRoles', fn ($roles) => collect($roles)->pluck('id')->contains($unusedRole->id)));
+});
+
+it('filters administrative users by their assigned roles before pagination', function (
+    string $operator,
+    array $expectedNames,
+): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $sales = Role::findByName('sales');
+    $finance = Role::findByName('finance');
+    $inventory = Role::findByName('inventory');
+    User::factory()->create(['name' => 'Role fixture both'])->assignRole($sales, $finance);
+    User::factory()->create(['name' => 'Role fixture finance'])->assignRole($finance);
+    User::factory()->create(['name' => 'Role fixture inventory'])->assignRole($inventory);
+    User::factory()->create(['name' => 'Role fixture sales'])->assignRole($sales);
+    User::factory()->create(['name' => 'Role fixture unassigned']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => [
+        'search' => 'Role fixture',
+        'perPage' => 2,
+        'filters' => [['id' => 'roles', 'operator' => $operator, 'value' => [$sales->id, $finance->id]]],
+    ]]))->assertInertia(fn (Assert $page) => $page
+        ->where('table.total', count($expectedNames))
+        ->where('table.rows', fn ($rows) => collect($rows)->pluck('name')->all() === array_map(
+            fn (string $name): string => "Role fixture $name",
+            array_slice($expectedNames, 0, 2),
+        )));
+})->with([
+    'any selected role' => ['equals', ['both', 'finance', 'sales']],
+    'none of the selected roles' => ['notEquals', ['inventory', 'unassigned']],
+    'without roles' => ['isEmpty', ['unassigned']],
+    'with roles' => ['isNotEmpty', ['both', 'finance', 'inventory', 'sales']],
+]);
+
+it('rejects a malformed role selection in the administrative users filter', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+
+    $this->actingAs($actor)->getJson(route('erp.administrative.users.index', ['table' => [
+        'filters' => [['id' => 'roles', 'operator' => 'equals', 'value' => ['1x']]],
+    ]]))->assertUnprocessable()->assertJsonValidationErrors('table.filters');
 });
 
 it('uses permanent deletion confirmations for users and roles while enforcing protected records', function (): void {
