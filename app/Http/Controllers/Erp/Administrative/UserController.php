@@ -15,9 +15,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
+use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
 use Spatie\Permission\Models\Permission;
+use stdClass;
 
 final class UserController extends Controller
 {
@@ -31,7 +33,21 @@ final class UserController extends Controller
 
     public function index(DataTableRequest $request): Response
     {
-        return $this->renderResourceIndex($request, self::PAGE, User::query()->toBase(), ['name' => 'text', 'email' => 'text']);
+        $table = $request->tableQuery();
+        $page = $table->paginate(
+            User::query()->select(['id', 'name', 'email'])->toBase(),
+            ['name' => 'text', 'email' => 'text'],
+            ['name', 'email'],
+            'name',
+        );
+        $users = User::query()->hydrate(array_map(fn (stdClass $row): array => (array) $row, $page->items()));
+        $users->load('roles:id,name');
+        $rows = $users->map(fn (User $user): array => [
+            ...$user->only(['id', 'name', 'email']),
+            'roles' => $user->roles->sortBy('name')->map->only(['id', 'name'])->values()->all(),
+        ])->all();
+
+        return Inertia::render(self::PAGE.'/index', ['table' => $table->response($page, $rows)]);
     }
 
     public function create(Request $request): Modal|Response

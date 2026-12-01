@@ -6,6 +6,9 @@ import routes from '@/routes/erp/administrative/roles';
 export type RoleRow = {
     id: number;
     name: string;
+    guard_name: string;
+    users_count: number;
+    permissions_count: number;
 };
 
 const columnHelper = createAppColumnHelper<RoleRow>();
@@ -15,6 +18,18 @@ export const columns = columnHelper.columns([
         header: 'Name',
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
+    }),
+    columnHelper.accessor('guard_name', {
+        header: 'Guard name',
+        meta: { label: 'Guard name', variant: 'text' },
+    }),
+    columnHelper.accessor('users_count', {
+        header: 'User count',
+        meta: { label: 'User count', variant: 'number' },
+    }),
+    columnHelper.accessor('permissions_count', {
+        header: 'Permission count',
+        meta: { label: 'Permission count', variant: 'number' },
     }),
     columnHelper.display({
         id: 'actions',

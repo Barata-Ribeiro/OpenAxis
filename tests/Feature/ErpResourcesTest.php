@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\Testing\AssertableInertia as Assert;
 use InertiaUI\Modal\Modal;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function (): void {
@@ -121,6 +122,64 @@ it('uses the payment method pages and validates updates against the bound record
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment method updated.']);
 
     expect($method->refresh()->fee_rate)->toBe(225);
+});
+
+it('lists administrative roles with their guard and filterable counts', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('role.index');
+    $role = Role::create(['name' => 'Administrative fixture'])->givePermissionTo(['user.index', 'user.show']);
+    User::factory()->count(2)->create()->each->assignRole($role);
+    Role::create(['name' => 'Administrative empty fixture']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.roles.index', ['table' => [
+        'search' => 'Administrative',
+        'filters' => [['id' => 'permissions_count', 'operator' => 'greaterThan', 'value' => 0]],
+        'sorting' => [['id' => 'users_count', 'desc' => 1]],
+    ]]))->assertInertia(fn (Assert $page) => $page
+        ->component('erp/administrative/roles/index')
+        ->where('table.total', 1)
+        ->where('table.rows.0', [
+            'id' => $role->id,
+            'name' => $role->name,
+            'guard_name' => 'web',
+            'users_count' => 2,
+            'permissions_count' => 2,
+        ]));
+});
+
+it('shows every assigned permission with its title in the administrative role details', function (): void {
+    $actor = User::factory()->create()->givePermissionTo(['role.index', 'role.show']);
+    $create = Permission::findByName('user.create');
+    $list = Permission::findByName('user.index');
+    $role = Role::create(['name' => 'User manager'])->givePermissionTo([$list, $create]);
+
+    $this->actingAs($actor)->get(route('erp.administrative.roles.show', $role))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/administrative/roles/index')
+            ->where('_inertiaui_modal.component', 'erp/administrative/roles/show')
+            ->where('_inertiaui_modal.props.details.Permissions.badges', [
+                ['id' => $create->id, 'label' => 'Create user'],
+                ['id' => $list->id, 'label' => 'List users'],
+            ]));
+});
+
+it('lists administrative users with their roles or an empty list', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $sales = Role::findByName('sales');
+    $finance = Role::findByName('finance');
+    $assigned = User::factory()->create(['name' => 'Directory fixture assigned'])->assignRole($sales, $finance);
+    User::factory()->create(['name' => 'Directory fixture unassigned']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => ['search' => 'Directory fixture']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/administrative/users/index')
+            ->where('table.total', 2)
+            ->where('table.rows.0', [
+                'id' => $assigned->id,
+                'name' => $assigned->name,
+                'email' => $assigned->email,
+                'roles' => [$finance->only(['id', 'name']), $sales->only(['id', 'name'])],
+            ])
+            ->where('table.rows.1.roles', []));
 });
 
 it('uses permanent deletion confirmations for users and roles while enforcing protected records', function (): void {
