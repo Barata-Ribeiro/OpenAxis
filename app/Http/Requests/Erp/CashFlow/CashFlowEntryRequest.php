@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Erp\CashFlow;
 
+use App\Enums\CashEntryType;
+use App\Enums\FinancialAccountType;
 use App\Models\ExpenseCategory;
 use App\Models\FinancialAccount;
 use App\Models\PaymentMethod;
@@ -35,14 +37,14 @@ final class CashFlowEntryRequest extends FormRequest
             ];
         }
 
-        if (in_array($kind, ['payable', 'expense'], true)) {
+        if (in_array($kind, [FinancialAccountType::Payable->value, CashEntryType::Expense->value], true)) {
             $account = $this->route('financialAccount');
             $currentCategory = $account instanceof FinancialAccount ? $account->expense_category_id : null;
             $rules['expense_category_id'] = FluentRule::integer()->required()->exists(ExpenseCategory::class, 'id',
                 fn (Exists $rule) => $rule->where(fn (Builder $query) => $query->whereNull('deleted_at')->orWhere('id', $currentCategory)));
         }
 
-        if ($kind === 'payable') {
+        if ($kind === FinancialAccountType::Payable->value) {
             return $rules + [
                 'due_on' => FluentRule::date()->required()->format('Y-m-d'),
                 'contact_name' => FluentRule::string()->nullable()->max(255),

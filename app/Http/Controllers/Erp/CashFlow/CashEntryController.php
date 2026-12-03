@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Erp\CashFlow;
 
 use App\Concerns\Erp\CashFlowResponses;
+use App\Enums\CashEntryType;
 use App\Http\Requests\Erp\CashFlow\CashFlowEntryRequest;
 use App\Models\CashEntry;
 use App\Models\ExpenseCategory;
@@ -21,7 +22,8 @@ final class CashEntryController extends Controller
 
     public function create(Request $request): Modal|Response
     {
-        $expense = $request->route('kind') === CashEntry::TYPE_EXPENSE;
+        $kind = CashEntryType::from($request->route('kind'));
+        $expense = $kind === CashEntryType::Expense;
         $choices = ['payment_method_id' => $this->paymentMethods()];
 
         if ($expense) {
@@ -30,7 +32,7 @@ final class CashEntryController extends Controller
 
         return $this->modal($request, 'erp/cash-flow/entries/create', [
             'title' => $expense ? 'New expense' : 'New manual receipt',
-            'kind' => $expense ? CashEntry::TYPE_EXPENSE : CashEntry::TYPE_RECEIPT,
+            'kind' => $kind->value,
             'values' => ['occurred_at' => now()->format('Y-m-d\TH:i')],
             'choices' => $choices,
         ]);
@@ -39,14 +41,14 @@ final class CashEntryController extends Controller
     public function store(CashFlowEntryRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $kind = $request->route('kind');
+        $kind = CashEntryType::from($request->route('kind'));
 
         $this->write(fn () => CashEntry::query()->create([
             ...$data, 'type' => $kind, 'created_by_id' => $request->user()->id,
             'occurred_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['occurred_at'])->startOfMinute(),
         ]));
 
-        return $this->redirect($request, $kind, $kind === CashEntry::TYPE_EXPENSE ? __('Expense recorded.') : __('Receipt recorded.'));
+        return $this->redirect($request, $kind->value, $kind === CashEntryType::Expense ? __('Expense recorded.') : __('Receipt recorded.'));
     }
 
     public function show(Request $request, CashEntry $cashEntry): Modal|Response
@@ -56,7 +58,7 @@ final class CashEntryController extends Controller
         return $this->modal($request, 'erp/cash-flow/entries/show', [
             'title' => $cashEntry->description,
             'details' => [
-                'Type' => ucfirst($cashEntry->type),
+                'Type' => $cashEntry->type->label(),
                 'Date and time' => ['date' => $cashEntry->occurred_at->toDateTimeString(), 'withTime' => true],
                 'Payment method' => $cashEntry->paymentMethod->name,
                 'Category' => $cashEntry->expenseCategory->name ?? $cashEntry->financialAccount?->expenseCategory?->name,

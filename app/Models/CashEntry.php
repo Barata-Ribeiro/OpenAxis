@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CashEntryType;
 use App\Enums\FeeType;
 use Database\Factories\CashEntryFactory;
 use DomainException;
@@ -21,10 +22,6 @@ class CashEntry extends Model implements Auditable
     /** @use HasFactory<CashEntryFactory> */
     use HasFactory, \OwenIt\Auditing\Auditable;
 
-    public const string TYPE_RECEIPT = 'receipt';
-
-    public const string TYPE_EXPENSE = 'expense';
-
     public const UPDATED_AT = null;
 
     protected static function booted(): void
@@ -42,6 +39,7 @@ class CashEntry extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            'type' => CashEntryType::class,
             'amount_cents' => 'integer',
             'fee_type' => FeeType::class,
             'fee_rate' => 'integer',
@@ -78,11 +76,11 @@ class CashEntry extends Model implements Auditable
     protected function performInsert(Builder $query): bool
     {
         return $this->getConnection()->transaction(function () use ($query): bool {
-            if ($this->amount_cents <= 0 || ! in_array($this->getAttribute('type'), [self::TYPE_RECEIPT, self::TYPE_EXPENSE], true)) {
+            if ($this->amount_cents <= 0 || $this->getAttribute('type') === null) {
                 throw new DomainException('A cash entry requires a positive receipt or expense amount.');
             }
 
-            $manualExpense = $this->financial_account_id === null && $this->type === self::TYPE_EXPENSE;
+            $manualExpense = $this->financial_account_id === null && $this->type === CashEntryType::Expense;
 
             if ($manualExpense !== ($this->expense_category_id !== null)) {
                 throw new DomainException('An expense category is required for manual expenses only.');
@@ -112,7 +110,7 @@ class CashEntry extends Model implements Auditable
     {
         $account = $this->financialAccount()->lockForUpdate()->firstOrFail();
 
-        if (($this->type === self::TYPE_EXPENSE) !== ($account->type === FinancialAccount::TYPE_PAYABLE)) {
+        if ($this->type !== $account->type->settlementType()) {
             throw new DomainException('A payable must be settled by an expense and a receivable by a receipt.');
         }
 

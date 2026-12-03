@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\FinancialAccountType;
 use App\Models\ExpenseCategory;
 use App\Models\FinancialAccount;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,7 +14,7 @@ class FinancialAccountFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => FinancialAccount::TYPE_RECEIVABLE,
+            'type' => FinancialAccountType::Receivable,
             'description' => fake()->sentence(),
             'amount_cents' => 10_000,
             'due_on' => today()->addDays(30),
@@ -23,7 +24,7 @@ class FinancialAccountFactory extends Factory
     public function payable(?ExpenseCategory $category = null): static
     {
         return $this->state(fn (): array => [
-            'type' => FinancialAccount::TYPE_PAYABLE,
+            'type' => FinancialAccountType::Payable,
             'expense_category_id' => $category?->getKey() ?? ExpenseCategory::factory(),
         ]);
     }

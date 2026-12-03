@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\CashEntryType;
 use App\Models\CashEntry;
 use App\Models\ExpenseCategory;
 use App\Models\FinancialAccount;
@@ -15,7 +16,7 @@ class CashEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => CashEntry::TYPE_RECEIPT,
+            'type' => CashEntryType::Receipt,
             'payment_method_id' => PaymentMethod::factory(),
             'description' => fake()->sentence(),
             'amount_cents' => 1_000,
@@ -26,7 +27,7 @@ class CashEntryFactory extends Factory
     public function expense(?ExpenseCategory $category = null): static
     {
         return $this->state(fn (): array => [
-            'type' => CashEntry::TYPE_EXPENSE,
+            'type' => CashEntryType::Expense,
             'expense_category_id' => $category?->getKey() ?? ExpenseCategory::factory(),
         ]);
     }
@@ -34,9 +35,7 @@ class CashEntryFactory extends Factory
     public function forAccount(FinancialAccount $account): static
     {
         return $this->for($account, 'financialAccount')->state(fn (): array => [
-            'type' => $account->type === FinancialAccount::TYPE_PAYABLE
-                ? CashEntry::TYPE_EXPENSE
-                : CashEntry::TYPE_RECEIPT,
+            'type' => $account->type->settlementType(),
             'expense_category_id' => null,
         ]);
     }

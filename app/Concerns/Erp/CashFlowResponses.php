@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Concerns\Erp;
 
+use App\Enums\CashEntryType;
+use App\Enums\FinancialAccountType;
 use App\Models\FinancialAccount;
 use App\Models\PaymentMethod;
 use Closure;
@@ -20,7 +22,7 @@ trait CashFlowResponses
 {
     private function ensurePayable(FinancialAccount $account): void
     {
-        abort_unless($account->type === FinancialAccount::TYPE_PAYABLE, 404);
+        abort_unless($account->type === FinancialAccountType::Payable, 404);
     }
 
     private function write(Closure $write): void
@@ -65,8 +67,8 @@ trait CashFlowResponses
         }
 
         return to_route('erp.cash-flow.index', ['tab' => match (true) {
-            $kind === 'payable' && $canReadPayables, ! $canReadCash => 'payables',
-            $kind === 'receipt' => 'receipts',
+            $kind === FinancialAccountType::Payable->value && $canReadPayables, ! $canReadCash => 'payables',
+            $kind === CashEntryType::Receipt->value => 'receipts',
             default => 'expenses',
         }]);
     }

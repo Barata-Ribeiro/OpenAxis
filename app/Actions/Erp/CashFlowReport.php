@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Erp;
 
+use App\Enums\CashEntryType;
+use App\Enums\FinancialAccountStatus;
+use App\Enums\FinancialAccountType;
 use App\Models\CashEntry;
 use App\Models\FinancialAccount;
 use Carbon\CarbonInterface;
@@ -19,8 +22,8 @@ final class CashFlowReport
     {
         $cash = $canReadCash ? $this->cash()->selectRaw('type, COUNT(*) AS entries, SUM(amount_cents) AS amount, SUM(fee_cents) AS fees')
             ->groupBy('type')->get()->keyBy('type') : collect();
-        $receipts = $cash->get(CashEntry::TYPE_RECEIPT);
-        $expenses = $cash->get(CashEntry::TYPE_EXPENSE);
+        $receipts = $cash->get(CashEntryType::Receipt->value);
+        $expenses = $cash->get(CashEntryType::Expense->value);
         $incoming = (int) ($receipts->amount ?? 0);
         $outgoing = (int) ($expenses->amount ?? 0);
 
@@ -40,8 +43,8 @@ final class CashFlowReport
     {
         $totals = $this->cash()
             ->selectRaw('DATE(occurred_at) AS entry_date')
-            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS receipts', [CashEntry::TYPE_RECEIPT])
-            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS expenses', [CashEntry::TYPE_EXPENSE])
+            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS receipts', [CashEntryType::Receipt->value])
+            ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE 0 END) AS expenses', [CashEntryType::Expense->value])
             ->groupByRaw('DATE(occurred_at)')
             ->get()->keyBy('entry_date');
 
@@ -92,7 +95,7 @@ final class CashFlowReport
     private function entries(string $tab): Builder
     {
         $entries = $this->cash()
-            ->where('cash_entries.type', $tab === 'receipts' ? CashEntry::TYPE_RECEIPT : CashEntry::TYPE_EXPENSE)
+            ->where('cash_entries.type', $tab === 'receipts' ? CashEntryType::Receipt->value : CashEntryType::Expense->value)
             ->join('payment_methods', 'payment_methods.id', '=', 'cash_entries.payment_method_id')
             ->leftJoin('financial_accounts', 'financial_accounts.id', '=', 'cash_entries.financial_account_id')
             ->leftJoin('expense_categories', fn ($join) => $join->on(
@@ -111,7 +114,7 @@ final class CashFlowReport
             ->selectRaw('SUM(amount_cents) AS settled')
             ->whereNotNull('financial_account_id')->groupBy('financial_account_id');
         $accounts = FinancialAccount::query()->toBase()
-            ->where('financial_accounts.type', FinancialAccount::TYPE_PAYABLE)
+            ->where('financial_accounts.type', FinancialAccountType::Payable->value)
             ->where('financial_accounts.due_on', '>=', $this->start->toDateString())
             ->where('financial_accounts.due_on', '<', $this->end->copy()->addDay()->toDateString())
             ->join('expense_categories', 'expense_categories.id', '=', 'financial_accounts.expense_category_id')
@@ -119,12 +122,19 @@ final class CashFlowReport
             ->select('financial_accounts.id', 'financial_accounts.description', 'expense_categories.name as category')
             ->selectRaw('DATE(financial_accounts.due_on) AS due_on, financial_accounts.amount_cents / 100.0 AS amount')
             ->selectRaw('CASE WHEN cancelled_at IS NOT NULL THEN 0 ELSE financial_accounts.amount_cents - COALESCE(settled, 0) END AS outstanding_cents')
-            ->selectRaw("CASE
-                WHEN cancelled_at IS NOT NULL THEN 'cancelled'
-                WHEN COALESCE(settled, 0) >= financial_accounts.amount_cents THEN 'paid'
-                WHEN DATE(financial_accounts.due_on) < ? THEN 'overdue'
-                WHEN COALESCE(settled, 0) > 0 THEN 'partially_paid'
-                ELSE 'pending' END AS status", [today()->toDateString()]);
+            ->selectRaw('CASE
+                WHEN cancelled_at IS NOT NULL THEN ?
+                WHEN COALESCE(settled, 0) >= financial_accounts.amount_cents THEN ?
+                WHEN DATE(financial_accounts.due_on) < ? THEN ?
+                WHEN COALESCE(settled, 0) > 0 THEN ?
+                ELSE ? END AS status', [
+                FinancialAccountStatus::Cancelled->value,
+                FinancialAccountStatus::Paid->value,
+                today()->toDateString(),
+                FinancialAccountStatus::Overdue->value,
+                FinancialAccountStatus::PartiallyPaid->value,
+                FinancialAccountStatus::Pending->value,
+            ]);
 
         return DB::query()->fromSub($accounts, 'payables');
     }

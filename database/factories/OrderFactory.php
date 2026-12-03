@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Supplier;
@@ -14,7 +16,7 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'type' => Order::TYPE_SALE,
+            'type' => OrderType::Sale,
             'customer_id' => Customer::factory(),
             'ordered_at' => now(),
         ];
@@ -23,7 +25,7 @@ class OrderFactory extends Factory
     public function purchase(?Supplier $supplier = null): static
     {
         return $this->state(fn (): array => [
-            'type' => Order::TYPE_PURCHASE,
+            'type' => OrderType::Purchase,
             'customer_id' => null,
             'supplier_id' => $supplier?->getKey() ?? Supplier::factory(),
         ]);
@@ -31,6 +33,6 @@ class OrderFactory extends Factory
 
     public function confirmed(): static
     {
-        return $this->state(fn (): array => ['status' => Order::STATUS_CONFIRMED]);
+        return $this->state(fn (): array => ['status' => OrderStatus::Confirmed]);
     }
 }

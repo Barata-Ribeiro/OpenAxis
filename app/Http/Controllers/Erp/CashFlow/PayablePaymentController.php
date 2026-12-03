@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Erp\CashFlow;
 
 use App\Concerns\Erp\CashFlowResponses;
+use App\Enums\FinancialAccountType;
 use App\Http\Requests\Erp\CashFlow\CashFlowEntryRequest;
-use App\Models\CashEntry;
 use App\Models\FinancialAccount;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -56,13 +56,13 @@ final class PayablePaymentController extends Controller
                 $account->cashEntries()->create([
                     'payment_method_id' => $data['payment_method_id'],
                     'notes' => $data['notes'] ?? null,
-                    'type' => CashEntry::TYPE_EXPENSE, 'description' => $account->description,
+                    'type' => $account->type->settlementType(), 'description' => $account->description,
                     'amount_cents' => $outstanding, 'created_by_id' => $request->user()->id,
                     'occurred_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['occurred_at'])->startOfMinute(),
                 ]);
             }, attempts: 3);
         });
 
-        return $this->redirect($request, 'payable', __('Payment recorded.'));
+        return $this->redirect($request, FinancialAccountType::Payable->value, __('Payment recorded.'));
     }
 }
