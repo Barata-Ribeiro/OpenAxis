@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\FeeType;
 use App\Models\CashEntry;
 use App\Models\Category;
 use App\Models\Customer;
@@ -77,7 +78,7 @@ class ErpDemoSeeder extends Seeder
 
             $customer = Customer::factory()->create(['name' => 'Demo Customer', 'phone' => '+55 11 5555-0100']);
             $sale = Order::factory()->confirmed()->for($customer)->create([
-                'delivery_fee_type' => PaymentMethod::FEE_FIXED,
+                'delivery_fee_type' => FeeType::Fixed,
                 'delivery_fee_rate' => 500,
             ]);
 

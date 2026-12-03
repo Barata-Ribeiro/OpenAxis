@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\FeeType;
+use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use Database\Factories\OrderFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,26 +24,14 @@ class Order extends Model implements Auditable
     /** @use HasFactory<OrderFactory> */
     use HasFactory, HasUlids, \OwenIt\Auditing\Auditable;
 
-    public const string TYPE_PURCHASE = 'purchase';
-
-    public const string TYPE_SALE = 'sale';
-
-    public const string STATUS_DRAFT = 'draft';
-
-    public const string STATUS_CONFIRMED = 'confirmed';
-
-    public const string STATUS_COMPLETED = 'completed';
-
-    public const string STATUS_CANCELLED = 'cancelled';
-
-    protected $attributes = ['status' => self::STATUS_DRAFT, 'delivery_fee_rate' => 0];
+    protected $attributes = ['status' => OrderStatus::Draft->value, 'delivery_fee_rate' => 0];
 
     protected static function booted(): void
     {
         static::saving(function (self $order): void {
             $validParty = match ($order->getAttribute('type')) {
-                self::TYPE_PURCHASE => $order->supplier_id !== null && $order->customer_id === null,
-                self::TYPE_SALE => $order->supplier_id === null,
+                OrderType::Purchase => $order->supplier_id !== null && $order->customer_id === null,
+                OrderType::Sale => $order->supplier_id === null,
                 default => false,
             };
 
@@ -56,9 +47,7 @@ class Order extends Model implements Auditable
                 throw new DomainException('A delivery fee rate requires a delivery fee type.');
             }
 
-            if ($order->delivery_fee_type !== null) {
-                PaymentMethod::validateFeeRate($order->delivery_fee_type, $order->delivery_fee_rate);
-            }
+            $order->delivery_fee_type?->validateRate($order->delivery_fee_rate);
         });
     }
 
@@ -72,7 +61,10 @@ class Order extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            'type' => OrderType::class,
+            'status' => OrderStatus::class,
             'ordered_at' => 'datetime',
+            'delivery_fee_type' => FeeType::class,
             'delivery_fee_rate' => 'integer',
         ];
     }
@@ -131,8 +123,6 @@ class Order extends Model implements Auditable
 
     private function feeOn(int $subtotalCents): int
     {
-        return $this->delivery_fee_type === null
-            ? 0
-            : PaymentMethod::calculateFeeCents($subtotalCents, $this->delivery_fee_type, $this->delivery_fee_rate);
+        return $this->delivery_fee_type?->calculateCents($subtotalCents, $this->delivery_fee_rate) ?? 0;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\FinancialAccountStatus;
+use App\Enums\FinancialAccountType;
 use Database\Factories\FinancialAccountFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -22,20 +24,6 @@ class FinancialAccount extends Model implements Auditable
     /** @use HasFactory<FinancialAccountFactory> */
     use HasFactory, \OwenIt\Auditing\Auditable;
 
-    public const string TYPE_PAYABLE = 'payable';
-
-    public const string TYPE_RECEIVABLE = 'receivable';
-
-    public const string STATUS_PENDING = 'pending';
-
-    public const string STATUS_PARTIALLY_PAID = 'partially_paid';
-
-    public const string STATUS_PAID = 'paid';
-
-    public const string STATUS_OVERDUE = 'overdue';
-
-    public const string STATUS_CANCELLED = 'cancelled';
-
     protected static function booted(): void
     {
         static::saving(function (self $account): void {
@@ -44,8 +32,8 @@ class FinancialAccount extends Model implements Auditable
             }
 
             $validCategory = match ($account->getAttribute('type')) {
-                self::TYPE_PAYABLE => $account->expense_category_id !== null,
-                self::TYPE_RECEIVABLE => $account->expense_category_id === null,
+                FinancialAccountType::Payable => $account->expense_category_id !== null,
+                FinancialAccountType::Receivable => $account->expense_category_id === null,
                 default => false,
             };
 
@@ -71,6 +59,7 @@ class FinancialAccount extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            'type' => FinancialAccountType::class,
             'amount_cents' => 'integer',
             'due_on' => 'date',
             'cancelled_at' => 'datetime',
@@ -101,23 +90,20 @@ class FinancialAccount extends Model implements Auditable
         return $this->hasMany(CashEntry::class);
     }
 
-    /** @return Attribute<string, never> */
+    /** @return Attribute<FinancialAccountStatus, never> */
     protected function status(): Attribute
     {
-        return Attribute::get(function (): string {
+        return Attribute::get(function (): FinancialAccountStatus {
             if ($this->cancelled_at !== null) {
-                return self::STATUS_CANCELLED;
+                return FinancialAccountStatus::Cancelled;
             }
 
-            $paid = $this->settledCents();
-
-            return match (true) {
-                $paid >= $this->amount_cents => self::STATUS_PAID,
-                today()->isAfter($this->due_on) => self::STATUS_OVERDUE,
-                $paid > 0 => self::STATUS_PARTIALLY_PAID,
-                default => self::STATUS_PENDING,
-            };
-        });
+            return FinancialAccountStatus::fromSettlement(
+                $this->amount_cents,
+                $this->settledCents(),
+                today()->isAfter($this->due_on),
+            );
+        })->withoutObjectCaching();
     }
 
     public function settledCents(): int
@@ -167,11 +153,11 @@ class FinancialAccount extends Model implements Auditable
     {
         $order = $this->order()->firstOrFail();
 
-        if (($this->type === self::TYPE_PAYABLE) !== ($order->type === Order::TYPE_PURCHASE)) {
+        if ($this->type !== $order->type->financialAccountType()) {
             throw new DomainException('The obligation type must match the purchase or sale it belongs to.');
         }
 
-        if ($this->type === self::TYPE_RECEIVABLE) {
+        if ($this->type === FinancialAccountType::Receivable) {
             if (! $this->exists && (blank($this->contact_name) || blank($this->contact_phone))) {
                 $customer = $order->customer()->first();
                 $this->contact_name = filled($this->contact_name) ? $this->contact_name : $customer?->name;

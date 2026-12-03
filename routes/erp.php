@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\CashEntryType;
+use App\Enums\FinancialAccountType;
 use App\Http\Controllers\Erp\Administrative\RoleController;
 use App\Http\Controllers\Erp\Administrative\UserController;
 use App\Http\Controllers\Erp\CashFlow\CashEntryController;
@@ -51,20 +53,20 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
 
         Route::controller(CashEntryController::class)->group(function (): void {
             Route::middleware('permission:cash-entry.create')->group(function (): void {
-                Route::get('receipts/create', 'create')->defaults('kind', 'receipt')->name('create-receipt');
-                Route::post('receipts', 'store')->defaults('kind', 'receipt')->name('store-receipt');
-                Route::get('expenses/create', 'create')->defaults('kind', 'expense')->name('create-expense');
-                Route::post('expenses', 'store')->defaults('kind', 'expense')->name('store-expense');
+                Route::get('receipts/create', 'create')->defaults('kind', CashEntryType::Receipt->value)->name('create-receipt');
+                Route::post('receipts', 'store')->defaults('kind', CashEntryType::Receipt->value)->name('store-receipt');
+                Route::get('expenses/create', 'create')->defaults('kind', CashEntryType::Expense->value)->name('create-expense');
+                Route::post('expenses', 'store')->defaults('kind', CashEntryType::Expense->value)->name('store-expense');
             });
             Route::get('entries/{cashEntry}', 'show')->middleware('permission:cash-entry.show')->name('show-entry');
         });
 
         Route::controller(PayableController::class)->prefix('payables')->name('payables.')->group(function (): void {
             Route::get('create', 'create')->middleware('permission:financial-account.create')->name('create');
-            Route::post('/', 'store')->middleware('permission:financial-account.create')->defaults('kind', 'payable')->name('store');
+            Route::post('/', 'store')->middleware('permission:financial-account.create')->defaults('kind', FinancialAccountType::Payable->value)->name('store');
             Route::get('{financialAccount}', 'show')->middleware('permission:financial-account.show')->name('show');
             Route::get('{financialAccount}/edit', 'edit')->middleware('permission:financial-account.edit')->name('edit');
-            Route::patch('{financialAccount}', 'update')->middleware('permission:financial-account.edit')->defaults('kind', 'payable')->name('update');
+            Route::patch('{financialAccount}', 'update')->middleware('permission:financial-account.edit')->defaults('kind', FinancialAccountType::Payable->value)->name('update');
             Route::get('{financialAccount}/cancel', 'confirmDestroy')->middleware('permission:financial-account.cancel')->name('cancel');
             Route::delete('{financialAccount}', 'destroy')->middleware('permission:financial-account.cancel')->name('destroy');
             Route::controller(PayablePaymentController::class)->middleware(['permission:cash-entry.create', 'permission:financial-account.show'])->group(function (): void {

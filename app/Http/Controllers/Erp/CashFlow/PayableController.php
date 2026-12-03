@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Erp\CashFlow;
 
 use App\Concerns\Erp\CashFlowResponses;
+use App\Enums\FinancialAccountType;
 use App\Http\Requests\Erp\CashFlow\CashFlowEntryRequest;
 use App\Models\ExpenseCategory;
 use App\Models\FinancialAccount;
@@ -26,10 +27,10 @@ final class PayableController extends Controller
     public function store(CashFlowEntryRequest $request): RedirectResponse
     {
         $this->write(fn () => FinancialAccount::query()->create([
-            ...$request->validated(), 'type' => FinancialAccount::TYPE_PAYABLE, 'created_by_id' => $request->user()->id,
+            ...$request->validated(), 'type' => FinancialAccountType::Payable, 'created_by_id' => $request->user()->id,
         ]));
 
-        return $this->redirect($request, 'payable', __('Payable created.'));
+        return $this->redirect($request, FinancialAccountType::Payable->value, __('Payable created.'));
     }
 
     public function show(Request $request, FinancialAccount $financialAccount): Modal|Response
@@ -44,7 +45,7 @@ final class PayableController extends Controller
                 'Amount' => ['cents' => $financialAccount->amount_cents],
                 'Outstanding' => ['cents' => $financialAccount->outstandingCents()],
                 'Due date' => ['date' => $financialAccount->due_on->toDateString()],
-                'Status' => str($financialAccount->status)->replace('_', ' ')->title()->toString(),
+                'Status' => $financialAccount->status->label(),
                 'Contact' => $financialAccount->contact_name,
                 'Phone' => $financialAccount->contact_phone,
                 'Notes' => $financialAccount->notes,
@@ -64,7 +65,7 @@ final class PayableController extends Controller
         $this->ensurePayable($financialAccount);
         $this->write(fn () => $financialAccount->update($request->validated()));
 
-        return $this->redirect($request, 'payable', __('Payable updated.'));
+        return $this->redirect($request, FinancialAccountType::Payable->value, __('Payable updated.'));
     }
 
     public function confirmDestroy(Request $request, FinancialAccount $financialAccount): Modal|Response
@@ -82,7 +83,7 @@ final class PayableController extends Controller
         $this->ensurePayable($financialAccount);
         $this->write(fn () => $financialAccount->update(['cancelled_at' => $financialAccount->cancelled_at ?? now()]));
 
-        return $this->redirect($request, 'payable', __('Payable cancelled.'));
+        return $this->redirect($request, FinancialAccountType::Payable->value, __('Payable cancelled.'));
     }
 
     /** @return array<string, mixed> */

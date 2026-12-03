@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderType;
 use Database\Factories\StockMovementFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -171,9 +172,9 @@ class StockMovement extends Model implements Auditable
         $order = $item->order()->firstOrFail();
 
         if ($item->product_id !== $product->getKey()
-            || ! in_array($order->status, [Order::STATUS_CONFIRMED, Order::STATUS_COMPLETED], true)
-            || ($this->type === self::TYPE_RECEIPT && $order->type !== Order::TYPE_PURCHASE)
-            || ($this->type === self::TYPE_ISSUE && $order->type !== Order::TYPE_SALE)) {
+            || ! $order->status->allowsStockMovements()
+            || ($this->type === self::TYPE_RECEIPT && $order->type !== OrderType::Purchase)
+            || ($this->type === self::TYPE_ISSUE && $order->type !== OrderType::Sale)) {
             throw new DomainException('The movement must match the product and direction of a confirmed order item.');
         }
 

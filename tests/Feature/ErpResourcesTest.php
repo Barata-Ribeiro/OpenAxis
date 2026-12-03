@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\FeeType;
 use App\Models\Category;
 use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
@@ -96,14 +97,14 @@ it('requires the archive permission to restore an archived record', function ():
 });
 
 it('uses the payment method pages and validates updates against the bound record', function (): void {
-    $actor = User::factory()->create()->givePermissionTo(['payment-method.create', 'payment-method.edit']);
+    $actor = User::factory()->create()->givePermissionTo(['payment-method.create', 'payment-method.edit', 'payment-method.show']);
     $this->actingAs($actor)->get(route('erp.settings.payment-methods.create'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('erp/settings/payment-methods/create')
             ->missing('modal')
-            ->where('values.fee_type', PaymentMethod::FEE_FIXED));
+            ->where('values.fee_type', 'fixed'));
 
-    $values = ['name' => 'Test terminal', 'fee_type' => PaymentMethod::FEE_PERCENTAGE, 'fee_rate' => 150, 'is_active' => true];
+    $values = ['name' => 'Test terminal', 'fee_type' => 'percentage', 'fee_rate' => 150, 'is_active' => true];
     $this->post(route('erp.settings.payment-methods.store'), $values)
         ->assertRedirect(route('dashboard'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment method created.']);
@@ -113,15 +114,23 @@ it('uses the payment method pages and validates updates against the bound record
     $this->get(route('erp.settings.payment-methods.edit', $method))->assertInertia(fn (Assert $page) => $page
         ->component('erp/settings/payment-methods/edit')
         ->where('id', $method->id)
-        ->where('values.name', $method->name));
+        ->where('values.name', $method->name)
+        ->where('values.fee_type', 'percentage'));
+
+    $this->get(route('erp.settings.payment-methods.show', $method))->assertInertia(fn (Assert $page) => $page
+        ->where('details.Fee type', 'Percentage')
+        ->where('details.Fee rate.feeType', 'percentage'));
 
     $url = route('erp.settings.payment-methods.update', $method);
     $this->patchJson($url, [...$values, 'name' => $other->name])->assertUnprocessable()->assertJsonValidationErrors('name');
+    $this->patchJson($url, [...$values, 'fee_type' => 'variable'])->assertUnprocessable()->assertJsonValidationErrors('fee_type');
+    $this->patchJson($url, [...$values, 'fee_rate' => 10_001])->assertUnprocessable()->assertJsonValidationErrors('fee_rate');
     $this->patch($url, [...$values, 'fee_rate' => 225])
         ->assertRedirect(route('dashboard'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment method updated.']);
 
-    expect($method->refresh()->fee_rate)->toBe(225);
+    expect($method->refresh()->fee_type)->toBe(FeeType::Percentage)
+        ->and($method->fee_rate)->toBe(225);
 });
 
 it('lists administrative roles with their guard and filterable counts', function (): void {

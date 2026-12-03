@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\FeeType;
 use App\Models\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -13,7 +14,7 @@ class PaymentMethodFactory extends Factory
     {
         return [
             'name' => fake()->unique()->bothify('Payment method ##???'),
-            'fee_type' => PaymentMethod::FEE_FIXED,
+            'fee_type' => FeeType::Fixed,
             'fee_rate' => 0,
             'is_active' => true,
         ];

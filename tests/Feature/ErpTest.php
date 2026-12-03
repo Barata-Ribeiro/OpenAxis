@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Enums\CashEntryType;
+use App\Enums\FeeType;
+use App\Enums\FinancialAccountStatus;
 use App\Models\CashEntry;
 use App\Models\Category;
+use App\Models\ExpenseCategory;
 use App\Models\FinancialAccount;
 use App\Models\PaymentMethod;
 use App\Models\Product;
@@ -201,9 +205,32 @@ it('stores processed product images and enforces the limit across edits', functi
     $disk->assertMissing($photos->first()->path);
 });
 
+it('posts a manual expense and exposes its type as text on cash flow pages', function (): void {
+    $user = User::factory()->create()->givePermissionTo(['cash-entry.create', 'cash-entry.show']);
+    $category = ExpenseCategory::factory()->create();
+    $method = PaymentMethod::factory()->create();
+
+    $this->actingAs($user)->get(route('erp.cash-flow.create-expense'))
+        ->assertInertia(fn (Assert $page) => $page->where('kind', 'expense'));
+
+    $this->post(route('erp.cash-flow.store-expense'), [
+        'description' => 'Manual expense for cash flow',
+        'amount_cents' => 500,
+        'expense_category_id' => $category->id,
+        'payment_method_id' => $method->id,
+        'occurred_at' => now()->format('Y-m-d\TH:i'),
+    ])->assertRedirect(route('dashboard'));
+
+    $entry = CashEntry::query()->where('description', 'Manual expense for cash flow')->firstOrFail();
+    expect($entry->type)->toBe(CashEntryType::Expense);
+
+    $this->get(route('erp.cash-flow.show-entry', $entry))
+        ->assertInertia(fn (Assert $page) => $page->where('details.Type', 'Expense'));
+});
+
 it('returns daily cash totals in cents across an inclusive custom period', function (): void {
     $user = User::factory()->create()->givePermissionTo('cash-entry.index');
-    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 25]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25]);
     $entries = CashEntry::factory()->for($method);
     $entries->create(['occurred_at' => '2026-11-17 00:00:00', 'amount_cents' => 1000]);
     $entries->create(['occurred_at' => '2026-11-17 13:00:00', 'amount_cents' => 250]);
@@ -249,7 +276,7 @@ it('reports period totals and settles only the remaining balance once', function
     $user = User::factory()->create()->givePermissionTo(['cash-entry.index', 'cash-entry.create', 'financial-account.index', 'financial-account.show']);
     $this->actingAs($user);
     $before = $this->get(route('erp.cash-flow.index'))->inertiaProps('summary');
-    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 25, 'is_active' => true]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25, 'is_active' => true]);
     $payable = FinancialAccount::factory()->payable()->create(['amount_cents' => 500, 'due_on' => today()]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 1000]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 700, 'occurred_at' => today()->subDay()]);
@@ -271,6 +298,8 @@ it('reports period totals and settles only the remaining balance once', function
 
     $this->get(route('erp.cash-flow.index', ['tab' => 'payables']))->assertInertia(fn (Assert $page) => $page
         ->where('table.rows.0.status', 'partially_paid'));
+    $this->get(route('erp.cash-flow.payables.show', $payable))->assertInertia(fn (Assert $page) => $page
+        ->where('_inertiaui_modal.props.details.Status', 'Partially Paid'));
     $payment = ['payment_method_id' => $method->id, 'occurred_at' => now()->format('Y-m-d\TH:i'), 'expected_amount_cents' => 300];
     $url = route('erp.cash-flow.payables.pay', $payable);
     $this->postJson($url, [...$payment, 'expected_amount_cents' => 500])->assertUnprocessable()->assertJsonValidationErrors('record');
@@ -279,7 +308,7 @@ it('reports period totals and settles only the remaining balance once', function
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment recorded.']);
     $this->postJson($url, $payment)->assertUnprocessable()->assertJsonValidationErrors('record');
 
-    expect($payable->fresh()->status)->toBe(FinancialAccount::STATUS_PAID);
+    expect($payable->fresh()->status)->toBe(FinancialAccountStatus::Paid);
     expect($payable->cashEntries()->count())->toBe(2);
     expect($payable->cashEntries()->latest('id')->first()->amount_cents)->toBe(300);
 

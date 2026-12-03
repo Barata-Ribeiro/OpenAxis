@@ -14,14 +14,14 @@
 namespace App\Models{
 /**
  * @property int $id Internal primary key.
- * @property string $type Direction of the cash flow.
+ * @property \App\Enums\CashEntryType $type Direction of the cash flow.
  * @property int|null $financial_account_id Account settled by this entry, if any.
  * @property int|null $expense_category_id Classification for a manual expense.
  * @property int $payment_method_id Method actually used for the payment or receipt.
  * @property int|null $created_by_id User who recorded the cash entry.
  * @property string $description Description of the actual receipt or expense.
  * @property int $amount_cents Gross amount paid or received, in cents, before processing fees.
- * @property string $fee_type Processing fee type captured at posting time.
+ * @property \App\Enums\FeeType $fee_type Processing fee type captured at posting time.
  * @property int $fee_rate Processing fee rate captured in cents or basis points at posting time.
  * @property int $fee_cents Processing fee charged on the entry, in cents.
  * @property \Carbon\CarbonImmutable $occurred_at Effective date and time of the cash movement.
@@ -160,7 +160,7 @@ namespace App\Models{
 namespace App\Models{
 /**
  * @property int $id Internal primary key.
- * @property string $type Whether the amount is owed or expected to be received.
+ * @property \App\Enums\FinancialAccountType $type Whether the amount is owed or expected to be received.
  * @property int|null $order_id Purchase or sale that originated this obligation, when applicable.
  * @property int|null $expense_category_id Required classification for accounts payable.
  * @property int|null $created_by_id User who recorded the obligation.
@@ -180,7 +180,7 @@ namespace App\Models{
  * @property-read \App\Models\User|null $createdBy
  * @property-read \App\Models\ExpenseCategory|null $expenseCategory
  * @property-read \App\Models\Order|null $order
- * @property-read string $status
+ * @property-read \App\Enums\FinancialAccountStatus $status
  * @method static \Database\Factories\FinancialAccountFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialAccount newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FinancialAccount newQuery()
@@ -240,14 +240,14 @@ namespace App\Models{
 /**
  * @property int $id Internal primary key.
  * @property string $number Generated public reference, displayed with a leading number sign.
- * @property string $type Direction of the trade order.
- * @property string $status Current operational state of the order.
+ * @property \App\Enums\OrderType $type Direction of the trade order.
+ * @property \App\Enums\OrderStatus $status Current operational state of the order.
  * @property int|null $customer_id Customer associated with a sale, when identified.
  * @property int|null $supplier_id Supplier associated with a purchase.
  * @property int|null $created_by_id User who recorded the order.
  * @property \Carbon\CarbonImmutable $ordered_at Effective date and time of the order.
  * @property string|null $external_reference Supplier invoice or other external document reference.
- * @property string|null $delivery_fee_type Delivery fee calculation type, when a fee applies.
+ * @property \App\Enums\FeeType|null $delivery_fee_type Delivery fee calculation type, when a fee applies.
  * @property int $delivery_fee_rate Delivery fee rate in cents when fixed or basis points when percentage.
  * @property string|null $notes Optional operational notes.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
@@ -329,7 +329,7 @@ namespace App\Models{
 /**
  * @property int $id Internal primary key.
  * @property string $name Payment method name, such as Cash, Pix, or Debit Card.
- * @property string $fee_type Whether the processing fee is fixed or percentage-based.
+ * @property \App\Enums\FeeType $fee_type Whether the processing fee is fixed or percentage-based.
  * @property int $fee_rate Processing fee in cents when fixed or basis points when percentage.
  * @property bool $is_active Whether this method can be selected for new cash entries.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
