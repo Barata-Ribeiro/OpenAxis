@@ -25893,6 +25893,102 @@ namespace Spatie\Sluggable\Facades {
             }
     }
 
+namespace Spatie\SuspiciousLogin\Facades {
+    /**
+     * @method static ?Location locate(string $ip)
+     * @see SuspiciousLoginService
+     */
+    class SuspiciousLogin {
+        /**
+         * Adds the properties the callback returns to every recorded login attempt,
+         * before the checks run.
+         *
+         * @param \Closure(Request, ?Authenticatable):  array<string, mixed>  $callback
+         * @static
+         */
+        public static function addPropertiesUsing($callback)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->addPropertiesUsing($callback);
+        }
+
+        /**
+         * @param \Closure(LoginAttempt):  class-string<Preset> $callback
+         * @static
+         */
+        public static function determinePresetUsing($callback)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->determinePresetUsing($callback);
+        }
+
+        /**
+         * @static
+         */
+        public static function preset($attempt = null)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->preset($attempt);
+        }
+
+        /**
+         * Records and assesses a successful login, then runs the actions
+         * of the preset for its risk level.
+         *
+         * @param array<string, mixed> $properties
+         * @static
+         */
+        public static function recordSuccessfulLogin($user, $guard = null, $request = null, $properties = [])
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->recordSuccessfulLogin($user, $guard, $request, $properties);
+        }
+
+        /**
+         * @param array<string, mixed> $properties
+         * @static
+         */
+        public static function recordFailedLogin($user, $identifier = null, $guard = null, $request = null, $properties = [])
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->recordFailedLogin($user, $identifier, $guard, $request, $properties);
+        }
+
+        /**
+         * Fills the attempt's risk score, risk level and reasons without saving it,
+         * dispatching events or running actions. The total score is capped at 100.
+         *
+         * NonePreset leaves these fields unset instead of assigning a risk level.
+         *
+         * @static
+         */
+        public static function assess($attempt, $preset = null)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->assess($attempt, $preset);
+        }
+
+        /**
+         * @static
+         */
+        public static function locate($ip)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->locate($ip);
+        }
+
+        /**
+         * @static
+         */
+        public static function ipReputation($ip)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->ipReputation($ip);
+        }
+
+            }
+    }
+
 namespace Illuminate\Support {
     /**
      * @template TKey of array-key
@@ -31405,6 +31501,7 @@ namespace  {
     class Debugbar extends \Fruitcake\LaravelDebugbar\Facades\Debugbar {}
     class Mcp extends \Laravel\Mcp\Facades\Mcp {}
     class SelfHealing extends \Spatie\Sluggable\Facades\SelfHealing {}
+    class SuspiciousLogin extends \Spatie\SuspiciousLogin\Facades\SuspiciousLogin {}
 }
 
 
