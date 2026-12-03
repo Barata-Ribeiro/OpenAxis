@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\LoginAttemptsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SessionController;
@@ -28,6 +29,8 @@ Route::middleware(['auth', 'verified'])->prefix('settings')->group(function () {
 
     Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
     Route::delete('sessions/{session_id}', [SessionController::class, 'destroy'])->name('sessions.destroy');
+
+    Route::get('login-attempts', [LoginAttemptsController::class, 'index'])->name('login-attempts.index');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {
