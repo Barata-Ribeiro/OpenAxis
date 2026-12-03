@@ -2,6 +2,8 @@
 
 return [
 
+    'preserve_big_integers' => true,
+
     /*
     |--------------------------------------------------------------------------
     | Server Side Rendering
@@ -63,10 +65,6 @@ return [
     |
     */
 
-    'testing' => [
-
-        'ensure_pages_exist' => true,
-
-    ],
+    'testing' => ['ensure_pages_exist' => true],
 
 ];
