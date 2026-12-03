@@ -7,6 +7,7 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import sessions from '@/routes/sessions';
 import type { NavItem } from '@/types';
 import type { PropsWithChildren } from 'react';
 
@@ -24,6 +25,11 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Appearance',
         href: editAppearance(),
+        icon: null,
+    },
+    {
+        title: 'Sessions',
+        href: sessions.index(),
         icon: null,
     },
 ];
