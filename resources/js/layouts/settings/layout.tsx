@@ -5,9 +5,10 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { renderInertiaLink } from '@/lib/inertia-link';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { index as loginAttempts } from '@/routes/login-attempts';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import sessions from '@/routes/sessions';
+import { index as sessions } from '@/routes/sessions';
 import type { NavItem } from '@/types';
 import type { PropsWithChildren } from 'react';
 
@@ -29,7 +30,12 @@ const sidebarNavItems: NavItem[] = [
     },
     {
         title: 'Sessions',
-        href: sessions.index(),
+        href: sessions(),
+        icon: null,
+    },
+    {
+        title: 'Login Attempts',
+        href: loginAttempts(),
         icon: null,
     },
 ];
