@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\FeeType;
 use App\Models\CashEntry;
 use App\Models\Category;
 use App\Models\FinancialAccount;
@@ -203,7 +204,7 @@ it('stores processed product images and enforces the limit across edits', functi
 
 it('returns daily cash totals in cents across an inclusive custom period', function (): void {
     $user = User::factory()->create()->givePermissionTo('cash-entry.index');
-    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 25]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25]);
     $entries = CashEntry::factory()->for($method);
     $entries->create(['occurred_at' => '2026-11-17 00:00:00', 'amount_cents' => 1000]);
     $entries->create(['occurred_at' => '2026-11-17 13:00:00', 'amount_cents' => 250]);
@@ -249,7 +250,7 @@ it('reports period totals and settles only the remaining balance once', function
     $user = User::factory()->create()->givePermissionTo(['cash-entry.index', 'cash-entry.create', 'financial-account.index', 'financial-account.show']);
     $this->actingAs($user);
     $before = $this->get(route('erp.cash-flow.index'))->inertiaProps('summary');
-    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 25, 'is_active' => true]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25, 'is_active' => true]);
     $payable = FinancialAccount::factory()->payable()->create(['amount_cents' => 500, 'due_on' => today()]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 1000]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 700, 'occurred_at' => today()->subDay()]);

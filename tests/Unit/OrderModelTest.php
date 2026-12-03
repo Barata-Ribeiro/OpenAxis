@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\FeeType;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\UnitOfMeasure;
 use Illuminate\Support\Str;
@@ -24,7 +24,7 @@ test('line totals round fractional quantities and preserve historical product de
     $unit = UnitOfMeasure::factory()->fractional()->create(['code' => 'TEST-L']);
     $product = Product::factory()->for($unit)->create(['name' => 'Original product']);
     $sale = Order::factory()->create([
-        'delivery_fee_type' => PaymentMethod::FEE_PERCENTAGE,
+        'delivery_fee_type' => FeeType::Percentage,
         'delivery_fee_rate' => 250,
     ]);
     $line = OrderItem::factory()->for($sale)->for($product)->create([
@@ -36,6 +36,7 @@ test('line totals round fractional quantities and preserve historical product de
     expect($line->refresh()->product_name)->toBe('Original product')
         ->and($line->unit_code)->toBe('TEST-L')
         ->and($line->line_total_cents)->toBe(152)
+        ->and($sale->refresh()->delivery_fee_type)->toBe(FeeType::Percentage)
         ->and($sale->subtotalCents())->toBe(152)
         ->and($sale->deliveryFeeCents())->toBe(4)
         ->and($sale->totalCents())->toBe(156);

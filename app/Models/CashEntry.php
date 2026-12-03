@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FeeType;
 use Database\Factories\CashEntryFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -42,6 +43,7 @@ class CashEntry extends Model implements Auditable
     {
         return [
             'amount_cents' => 'integer',
+            'fee_type' => FeeType::class,
             'fee_rate' => 'integer',
             'fee_cents' => 'integer',
             'occurred_at' => 'datetime',
@@ -99,7 +101,7 @@ class CashEntry extends Model implements Auditable
             $this->forceFill([
                 'fee_type' => $method->fee_type,
                 'fee_rate' => $method->fee_rate,
-                'fee_cents' => PaymentMethod::calculateFeeCents($this->amount_cents, $method->fee_type, $method->fee_rate),
+                'fee_cents' => $method->fee_type->calculateCents($this->amount_cents, $method->fee_rate),
             ]);
 
             return parent::performInsert($query);

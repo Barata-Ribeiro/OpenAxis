@@ -21,7 +21,7 @@ namespace App\Models{
  * @property int|null $created_by_id User who recorded the cash entry.
  * @property string $description Description of the actual receipt or expense.
  * @property int $amount_cents Gross amount paid or received, in cents, before processing fees.
- * @property string $fee_type Processing fee type captured at posting time.
+ * @property \App\Enums\FeeType $fee_type Processing fee type captured at posting time.
  * @property int $fee_rate Processing fee rate captured in cents or basis points at posting time.
  * @property int $fee_cents Processing fee charged on the entry, in cents.
  * @property \Carbon\CarbonImmutable $occurred_at Effective date and time of the cash movement.
@@ -247,7 +247,7 @@ namespace App\Models{
  * @property int|null $created_by_id User who recorded the order.
  * @property \Carbon\CarbonImmutable $ordered_at Effective date and time of the order.
  * @property string|null $external_reference Supplier invoice or other external document reference.
- * @property string|null $delivery_fee_type Delivery fee calculation type, when a fee applies.
+ * @property \App\Enums\FeeType|null $delivery_fee_type Delivery fee calculation type, when a fee applies.
  * @property int $delivery_fee_rate Delivery fee rate in cents when fixed or basis points when percentage.
  * @property string|null $notes Optional operational notes.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
@@ -329,7 +329,7 @@ namespace App\Models{
 /**
  * @property int $id Internal primary key.
  * @property string $name Payment method name, such as Cash, Pix, or Debit Card.
- * @property string $fee_type Whether the processing fee is fixed or percentage-based.
+ * @property \App\Enums\FeeType $fee_type Whether the processing fee is fixed or percentage-based.
  * @property int $fee_rate Processing fee in cents when fixed or basis points when percentage.
  * @property bool $is_active Whether this method can be selected for new cash entries.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.

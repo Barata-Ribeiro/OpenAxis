@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FeeType;
 use App\Models\CashEntry;
 use App\Models\Customer;
 use App\Models\ExpenseCategory;
@@ -11,7 +12,7 @@ test('a sale on credit retains contact details and is paid using the settlement 
     $customer = Customer::factory()->create(['name' => 'Buyer', 'phone' => '555-0100']);
     $sale = Order::factory()->for($customer)->create();
     $account = FinancialAccount::factory()->for($sale)->create(['amount_cents' => 5_000]);
-    $method = PaymentMethod::factory()->create(['fee_type' => PaymentMethod::FEE_PERCENTAGE, 'fee_rate' => 250]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Percentage, 'fee_rate' => 250]);
     $settlements = CashEntry::factory()->forAccount($account)->for($method);
     $customer->update(['name' => 'Renamed buyer', 'phone' => '555-0200']);
 
@@ -20,9 +21,10 @@ test('a sale on credit retains contact details and is paid using the settlement 
         ->and($account->status)->toBe(FinancialAccount::STATUS_PENDING);
 
     $first = $settlements->create(['amount_cents' => 3_000]);
-    $method->update(['fee_rate' => 300]);
+    $method->update(['fee_type' => FeeType::Fixed, 'fee_rate' => 300]);
 
-    expect($first->refresh()->fee_rate)->toBe(250)
+    expect($first->refresh()->fee_type)->toBe(FeeType::Percentage)
+        ->and($first->fee_rate)->toBe(250)
         ->and($first->fee_cents)->toBe(75)
         ->and($account->status)->toBe(FinancialAccount::STATUS_PARTIALLY_PAID)
         ->and($account->outstandingCents())->toBe(2_000);
@@ -30,8 +32,9 @@ test('a sale on credit retains contact details and is paid using the settlement 
     expect(fn () => $settlements->create(['amount_cents' => 2_001]))->toThrow(DomainException::class);
     expect(fn () => $account->update(['cancelled_at' => now()]))->toThrow(DomainException::class);
 
-    $settlements->create(['amount_cents' => 2_000]);
+    $last = $settlements->create(['amount_cents' => 2_000]);
 
+    expect($last->fee_cents)->toBe(300);
     expect($account->refresh()->status)->toBe(FinancialAccount::STATUS_PAID)
         ->and($account->outstandingCents())->toBe(0);
 });

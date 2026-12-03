@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FeeType;
 use Database\Factories\OrderFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -56,9 +57,7 @@ class Order extends Model implements Auditable
                 throw new DomainException('A delivery fee rate requires a delivery fee type.');
             }
 
-            if ($order->delivery_fee_type !== null) {
-                PaymentMethod::validateFeeRate($order->delivery_fee_type, $order->delivery_fee_rate);
-            }
+            $order->delivery_fee_type?->validateRate($order->delivery_fee_rate);
         });
     }
 
@@ -73,6 +72,7 @@ class Order extends Model implements Auditable
     {
         return [
             'ordered_at' => 'datetime',
+            'delivery_fee_type' => FeeType::class,
             'delivery_fee_rate' => 'integer',
         ];
     }
@@ -131,8 +131,6 @@ class Order extends Model implements Auditable
 
     private function feeOn(int $subtotalCents): int
     {
-        return $this->delivery_fee_type === null
-            ? 0
-            : PaymentMethod::calculateFeeCents($subtotalCents, $this->delivery_fee_type, $this->delivery_fee_rate);
+        return $this->delivery_fee_type?->calculateCents($subtotalCents, $this->delivery_fee_rate) ?? 0;
     }
 }

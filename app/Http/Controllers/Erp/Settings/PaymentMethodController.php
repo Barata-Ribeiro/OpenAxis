@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Erp\Settings;
 
 use App\Concerns\Erp\ErpResourceResponses;
+use App\Enums\FeeType;
 use App\Http\Requests\Erp\DataTableRequest;
 use App\Http\Requests\Erp\Settings\PaymentMethodRequest;
 use App\Models\PaymentMethod;
@@ -43,7 +44,7 @@ final class PaymentMethodController extends Controller
     {
         return $this->renderResource($request, self::PAGE.'/create', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => 'New payment method',
-            'values' => ['fee_type' => PaymentMethod::FEE_FIXED, 'fee_rate' => 0, 'is_active' => true],
+            'values' => ['fee_type' => FeeType::Fixed->value, 'fee_rate' => 0, 'is_active' => true],
         ]);
     }
 
@@ -61,8 +62,8 @@ final class PaymentMethodController extends Controller
             'details' => [
                 'Name' => $paymentMethod->name,
                 'Archive status' => $paymentMethod->trashed() ? 'Archived' : 'Current',
-                'Fee type' => ucfirst($paymentMethod->fee_type),
-                'Fee rate' => ['feeRate' => $paymentMethod->fee_rate, 'feeType' => $paymentMethod->fee_type],
+                'Fee type' => $paymentMethod->fee_type->label(),
+                'Fee rate' => ['feeRate' => $paymentMethod->fee_rate, 'feeType' => $paymentMethod->fee_type->value],
                 'Status' => $paymentMethod->is_active ? 'Active' : 'Inactive',
             ],
         ]);
@@ -73,7 +74,10 @@ final class PaymentMethodController extends Controller
         return $this->renderResource($request, self::PAGE.'/edit', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => 'Edit payment method',
             'id' => $paymentMethod->getKey(),
-            'values' => $paymentMethod->only(['name', 'fee_type', 'fee_rate', 'is_active']),
+            'values' => [
+                ...$paymentMethod->only(['name', 'fee_rate', 'is_active']),
+                'fee_type' => $paymentMethod->fee_type->value,
+            ],
         ]);
     }
 
