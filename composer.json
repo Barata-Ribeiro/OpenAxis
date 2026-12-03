@@ -10,6 +10,7 @@
     "license": "GPL-3.0-only",
     "require": {
         "php": "^8.5",
+        "asika/agent": "^2.7",
         "inertiajs/inertia-laravel": "^3.8",
         "inertiaui/modal": "^3.2",
         "intervention/image": "^4.4",
