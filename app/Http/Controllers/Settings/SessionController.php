@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Settings;
 use Asika\Agent\Agent;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class SessionController
 {
-    public function index()
+    public function index(): Response
     {
         $rawSessions = DB::table(config('session.table'))
             ->distinct()
@@ -36,7 +38,7 @@ class SessionController
         ]);
     }
 
-    public function destroy(string $sessionId)
+    public function destroy(string $sessionId): RedirectResponse
     {
         try {
             DB::table('sessions')
@@ -59,8 +61,8 @@ class SessionController
         $agent = new Agent;
         $agent->setUserAgent($userAgent);
 
-        $browser = $agent->browser() ?: 'Unknown Browser';
-        $version = $agent->version($browser) ?: '';
+        $browser = (string) $agent->browser() ?: 'Unknown Browser';
+        $version = (string) ($agent->version($browser) ?: '');
         $os = $agent->platform() ?: 'Unknown OS';
         $major = $version ? explode('.', $version)[0] : '';
 
