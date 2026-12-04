@@ -45,9 +45,8 @@ const FacetedContext = React.createContext<FacetedContextValue | null>(null);
 
 function useFacetedContext(name: keyof typeof ERRORS) {
     const context = React.useContext(FacetedContext);
-    if (!context) {
-        throw new Error(ERRORS[name]);
-    }
+    if (!context) throw new Error(ERRORS[name]);
+
     return context;
 }
 
@@ -75,9 +74,8 @@ function Faceted<Multiple extends boolean = false>(props: Readonly<FacetedProps<
     const isOpen = controlledOpen ?? uncontrolledOpen;
     const onOpenChange = React.useCallback(
         (nextOpen: boolean) => {
-            if (controlledOpen === undefined) {
-                setUncontrolledOpen(nextOpen);
-            }
+            if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
+
             onOpenChangeProp?.(nextOpen);
         },
         [controlledOpen, onOpenChangeProp],
@@ -88,9 +86,8 @@ function Faceted<Multiple extends boolean = false>(props: Readonly<FacetedProps<
 
             const selectedValues = Array.from(selection, String);
 
-            if (multiple) {
-                onValueChange?.(selectedValues as FacetedValue<Multiple>);
-            } else {
+            if (multiple) onValueChange?.(selectedValues as FacetedValue<Multiple>);
+            else {
                 onValueChange?.(selectedValues[0] as FacetedValue<Multiple> | undefined);
                 onOpenChange(false);
             }

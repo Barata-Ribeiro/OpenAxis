@@ -30,9 +30,7 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
         },
     });
 
-    if (!isSupported) {
-        return null;
-    }
+    if (!isSupported) return null;
 
     return (
         <>

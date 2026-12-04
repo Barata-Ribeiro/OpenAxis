@@ -37,9 +37,7 @@ export default function ManagePasskeys(props: Readonly<Props>) {
         router.reload();
     };
 
-    if (!(props.canManagePasskeys ?? false)) {
-        return null;
-    }
+    if (!(props.canManagePasskeys ?? false)) return null;
 
     return (
         <div className="space-y-6">

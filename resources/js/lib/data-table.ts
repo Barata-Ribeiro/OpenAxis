@@ -49,17 +49,13 @@ function isSameDay(date1: Date, date2: Date): boolean {
 const filterFn_enhancedEquals: FilterFn<typeof features, any> = (row, columnId: string, filterValue: unknown) => {
     const rowValue = row.getValue(columnId);
 
-    if (Array.isArray(filterValue)) {
-        return filterFn_arrIncludes(row, columnId, filterValue);
-    }
+    if (Array.isArray(filterValue)) return filterFn_arrIncludes(row, columnId, filterValue);
 
     if (isValidDate(rowValue) && isValidDate(filterValue)) {
         const rowDate = toDate(rowValue);
         const filterDate = toDate(filterValue);
 
-        if (rowDate && filterDate) {
-            return isSameDay(rowDate, filterDate);
-        }
+        if (rowDate && filterDate) return isSameDay(rowDate, filterDate);
     }
 
     return filterFn_equals(row, columnId, filterValue);
@@ -74,9 +70,7 @@ const filterFn_enhancedGreaterThan: FilterFn<typeof features, any> = (row, colum
         const rowDate = toDate(rowValue);
         const filterDate = toDate(filterValue);
 
-        if (rowDate && filterDate) {
-            return rowDate.getTime() > filterDate.getTime();
-        }
+        if (rowDate && filterDate) return rowDate.getTime() > filterDate.getTime();
     }
 
     return filterFn_greaterThan(row, columnId, filterValue);
@@ -95,9 +89,7 @@ const filterFn_enhancedGreaterThanOrEqualTo: FilterFn<typeof features, any> = (
         const rowDate = toDate(rowValue);
         const filterDate = toDate(filterValue);
 
-        if (rowDate && filterDate) {
-            return rowDate.getTime() >= filterDate.getTime();
-        }
+        if (rowDate && filterDate) return rowDate.getTime() >= filterDate.getTime();
     }
 
     return filterFn_greaterThanOrEqualTo(row, columnId, filterValue);
@@ -112,9 +104,7 @@ const filterFn_enhancedLessThan: FilterFn<typeof features, any> = (row, columnId
         const rowDate = toDate(rowValue);
         const filterDate = toDate(filterValue);
 
-        if (rowDate && filterDate) {
-            return rowDate.getTime() < filterDate.getTime();
-        }
+        if (rowDate && filterDate) return rowDate.getTime() < filterDate.getTime();
     }
 
     return filterFn_lessThan(row, columnId, filterValue);
@@ -133,9 +123,7 @@ const filterFn_enhancedLessThanOrEqualTo: FilterFn<typeof features, any> = (
         const rowDate = toDate(rowValue);
         const filterDate = toDate(filterValue);
 
-        if (rowDate && filterDate) {
-            return rowDate.getTime() <= filterDate.getTime();
-        }
+        if (rowDate && filterDate) return rowDate.getTime() <= filterDate.getTime();
     }
 
     return filterFn_lessThanOrEqualTo(row, columnId, filterValue);
@@ -213,21 +201,16 @@ const filterFn_isRelativeToToday: FilterFn<typeof features, any> = (row, columnI
 
     const diffInDays = Math.floor((rowDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
-    if (typeof filterValue === 'number') {
-        return diffInDays === filterValue;
-    } else if (typeof filterValue === 'string') {
+    if (typeof filterValue === 'number') return diffInDays === filterValue;
+    else if (typeof filterValue === 'string') {
         const numValue = Number.parseInt(filterValue, 10);
-        if (!Number.isNaN(numValue)) {
-            return diffInDays === numValue;
-        }
+        if (!Number.isNaN(numValue)) return diffInDays === numValue;
     } else if (Array.isArray(filterValue) && filterValue.length === 2) {
         const [min, max] = filterValue;
         const minDays = typeof min === 'number' ? min : Number.parseInt(min as string, 10);
         const maxDays = typeof max === 'number' ? max : Number.parseInt(max as string, 10);
 
-        if (!Number.isNaN(minDays) && !Number.isNaN(maxDays)) {
-            return diffInDays >= minDays && diffInDays <= maxDays;
-        }
+        if (!Number.isNaN(minDays) && !Number.isNaN(maxDays)) return diffInDays >= minDays && diffInDays <= maxDays;
     }
 
     return false;
@@ -246,17 +229,13 @@ export const dynamicFilterFn: FilterFn<typeof features, any> = (row, columnId: s
 
     if (!filters.length) return true;
 
-    if (filters[0]?.joinOperator) {
-        joinOperator = filters[0].joinOperator;
-    }
+    if (filters[0]?.joinOperator) joinOperator = filters[0].joinOperator;
 
     return filters.reduce((pass, filter, index) => {
         operator = filter.operator ?? 'includesString';
         value = filter.value;
 
-        if (isFalsy(value) && operator !== 'isEmpty' && operator !== 'isNotEmpty') {
-            return pass;
-        }
+        if (isFalsy(value) && operator !== 'isEmpty' && operator !== 'isNotEmpty') return pass;
 
         let result: boolean;
         switch (operator) {

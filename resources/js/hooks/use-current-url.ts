@@ -44,9 +44,7 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const comparePath = (path: string): boolean =>
             startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
 
-        if (!urlString.startsWith('http')) {
-            return comparePath(urlString);
-        }
+        if (!urlString.startsWith('http')) return comparePath(urlString);
 
         try {
             const absoluteUrl = new URL(urlString);

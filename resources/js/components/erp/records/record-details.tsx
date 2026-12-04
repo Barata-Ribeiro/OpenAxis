@@ -58,7 +58,7 @@ export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>)
                                     key={id}
                                     className="aspect-square w-28 rounded-md border object-cover"
                                     src={url}
-                                    alt={'Product image ' + (index + 1)}
+                                    alt={`Product image ${index + 1}`}
                                 />
                             ),
                     )}

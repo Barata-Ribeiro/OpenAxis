@@ -29,13 +29,9 @@ export function useResizeObserver<T extends HTMLElement = any>(
                 observerRef.current = null;
             }
 
-            if (frameID.current) {
-                cancelAnimationFrame(frameID.current);
-            }
+            if (frameID.current) cancelAnimationFrame(frameID.current);
 
-            if (!node) {
-                return;
-            }
+            if (!node) return;
 
             observerRef.current = new ResizeObserver((entries) => {
                 const entry = entries[0];
@@ -59,9 +55,7 @@ export function useResizeObserver<T extends HTMLElement = any>(
                                 bottom: entry.contentRect.bottom,
                                 right: entry.contentRect.right,
                             });
-                        } else {
-                            setRect(entry.contentRect);
-                        }
+                        } else setRect(entry.contentRect);
                     });
                 }
             });

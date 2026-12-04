@@ -22,9 +22,9 @@ export function InputField({ label, name, error, ...props }: Readonly<InputField
                 id={id}
                 name={name}
                 aria-invalid={Boolean(error)}
-                aria-describedby={error ? id + '-error' : undefined}
+                aria-describedby={error ? `${id}-error` : undefined}
             />
-            <InputError id={id + '-error'} message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </Field>
     );
 }
@@ -49,9 +49,9 @@ export function TextareaField({
                 name={name}
                 defaultValue={defaultValue}
                 aria-invalid={Boolean(error)}
-                aria-describedby={error ? id + '-error' : undefined}
+                aria-describedby={error ? `${id}-error` : undefined}
             />
-            <InputError id={id + '-error'} message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </Field>
     );
 }
@@ -80,7 +80,7 @@ export function SelectField({
                 defaultValue={defaultValue == null || defaultValue === '' ? null : String(defaultValue)}
                 isRequired={required}
                 isInvalid={Boolean(error)}
-                aria-describedby={error ? id + '-error' : undefined}
+                aria-describedby={error ? `${id}-error` : undefined}
             >
                 <Label>{label}</Label>
                 <SelectTrigger>
@@ -95,7 +95,7 @@ export function SelectField({
                     ))}
                 </SelectContent>
             </Select>
-            <InputError id={id + '-error'} message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </Field>
     );
 }
@@ -121,12 +121,12 @@ export function CheckboxField({
                     value="1"
                     defaultSelected={defaultSelected}
                     aria-label={label}
-                    aria-describedby={error ? id + '-error' : undefined}
+                    aria-describedby={error ? `${id}-error` : undefined}
                     isInvalid={Boolean(error)}
                 />
                 <Label htmlFor={id}>{label}</Label>
             </div>
-            <InputError id={id + '-error'} message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </Field>
     );
 }
@@ -146,17 +146,17 @@ export function CheckboxList({
 }>) {
     const id = useId();
     return (
-        <FieldSet aria-invalid={Boolean(error)} aria-describedby={error ? id + '-error' : undefined}>
+        <FieldSet aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
             <FieldLegend variant="label">{label}</FieldLegend>
             <div className="max-h-40 space-y-2 overflow-y-auto rounded-md border p-3">
                 {options.length === 0 && <p className="text-sm text-muted-foreground">No options available.</p>}
                 {options.map((option) => {
-                    const optionId = id + '-' + option.id;
+                    const optionId = `${id}-${option.id}`;
                     return (
                         <div key={option.id} className="flex items-center gap-2">
                             <Checkbox
                                 id={optionId}
-                                name={name + '[]'}
+                                name={`${name}[]`}
                                 value={String(option.id)}
                                 defaultSelected={selected.some((value) => String(value) === String(option.id))}
                                 aria-label={option.name}
@@ -166,7 +166,7 @@ export function CheckboxList({
                     );
                 })}
             </div>
-            <InputError id={id + '-error'} message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </FieldSet>
     );
 }

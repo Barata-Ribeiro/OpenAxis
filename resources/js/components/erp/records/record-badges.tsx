@@ -6,9 +6,7 @@ export type RecordBadge = {
 };
 
 export function RecordBadges({ badges }: Readonly<{ badges: RecordBadge[] }>) {
-    if (badges.length === 0) {
-        return '—';
-    }
+    if (badges.length === 0) return '—';
 
     return (
         <ul role="list" className="flex flex-wrap gap-1">

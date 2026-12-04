@@ -237,9 +237,7 @@ export default function TwoFactorSetupModal({
     }, [twoFactorEnabled, showVerificationStep]);
 
     const resetModalState = useCallback(() => {
-        if (twoFactorEnabled) {
-            clearSetupData();
-        }
+        if (twoFactorEnabled) clearSetupData();
 
         setShowVerificationStep(false);
     }, [clearSetupData, twoFactorEnabled]);
@@ -267,9 +265,7 @@ export default function TwoFactorSetupModal({
     }, [fetchSetupData]);
 
     useEffect(() => {
-        if (isOpen && !qrCodeSvg) {
-            void fetchSetupDataRef.current();
-        }
+        if (isOpen && !qrCodeSvg) void fetchSetupDataRef.current();
     }, [isOpen, qrCodeSvg]);
 
     return (

@@ -126,11 +126,8 @@ export function ActionsCell({
             })
             .join('\t');
 
-        if (await copy(text)) {
-            toast.success('Row copied');
-        } else {
-            toast.error('Could not copy row');
-        }
+        if (await copy(text)) toast.success('Row copied');
+        else toast.error('Could not copy row');
     }
 
     return (

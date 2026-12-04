@@ -18,9 +18,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
 
     const toggleCodesVisibility = useCallback(async () => {
-        if (!codesAreVisible && !recoveryCodesList.length) {
-            await fetchRecoveryCodes();
-        }
+        if (!codesAreVisible && !recoveryCodesList.length) await fetchRecoveryCodes();
 
         setCodesAreVisible(!codesAreVisible);
 
@@ -35,9 +33,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
     }, [codesAreVisible, recoveryCodesList.length, fetchRecoveryCodes]);
 
     useEffect(() => {
-        if (!recoveryCodesList.length) {
-            void fetchRecoveryCodes();
-        }
+        if (!recoveryCodesList.length) void fetchRecoveryCodes();
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
 
     const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
