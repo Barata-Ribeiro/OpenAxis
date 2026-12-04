@@ -1,8 +1,7 @@
 import { ErpDate, ErpFee, ErpMoney } from '@/components/erp/format';
+import { RecordBadges, type RecordBadge } from '@/components/erp/records/record-badges';
 import type { ProductImage } from '@/types/erp/products';
 import { cn } from 'cn';
-import { RecordBadges } from './record-badges';
-import type { RecordBadge } from './record-badges';
 
 type Detail =
     | string

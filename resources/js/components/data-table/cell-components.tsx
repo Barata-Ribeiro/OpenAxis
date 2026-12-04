@@ -51,7 +51,7 @@ export function SelectCell(): React.ReactNode {
 export function TextCell(): React.ReactNode {
     const cell = useCellContext<string | undefined>();
     const value = cell.getValue();
-    return value == null ? null : <>{String(value)}</>;
+    return value === null || value === undefined ? null : String(value);
 }
 
 export function DateCell(): React.ReactNode {
@@ -93,7 +93,7 @@ export function JoinDateAggregatedCell(): React.ReactNode {
 export function ActiveBadgeCell(): React.ReactNode {
     const cell = useCellContext<boolean>();
     const value = cell.getValue();
-    if (value == null) return null;
+    if (value === null || value === undefined) return null;
 
     const activeBadgeClass = cn('bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300');
     const inactiveBadgeClass = cn('bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300');
@@ -122,7 +122,9 @@ export function ActionsCell({
         const text = visibleDataCells
             .map((valueCell) => {
                 const value = valueCell.getValue();
-                return value == null || typeof value === 'string' ? value : JSON.stringify(value);
+                return value === null || value === undefined || typeof value === 'string'
+                    ? value
+                    : JSON.stringify(value);
             })
             .join('\t');
 

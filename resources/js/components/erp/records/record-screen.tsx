@@ -1,8 +1,7 @@
 import Modal from '@/components/custom-ui/modal';
 import { Card, CardContent } from '@/components/ui/card';
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 export type RecordScreenProps = { title: string; modal?: boolean };
 

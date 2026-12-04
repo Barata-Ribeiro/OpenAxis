@@ -5,8 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { ComponentProps } from 'react';
-import { useId } from 'react';
+import { useId, type ComponentProps } from 'react';
 
 import type { Option } from '@/types/erp/forms';
 
@@ -72,12 +71,14 @@ export function SelectField({
     error?: string;
 }>) {
     const id = useId();
+    const hasDefaultValue = defaultValue !== null && defaultValue !== undefined && defaultValue !== '';
+
     return (
         <Field data-invalid={Boolean(error)}>
             <Select
                 className="grid w-full gap-2"
                 name={name}
-                defaultValue={defaultValue == null || defaultValue === '' ? null : String(defaultValue)}
+                defaultValue={hasDefaultValue ? String(defaultValue) : null}
                 isRequired={required}
                 isInvalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}

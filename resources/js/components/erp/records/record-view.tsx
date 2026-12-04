@@ -1,8 +1,6 @@
+import { RecordDetails, type RecordDetailsProps } from '@/components/erp/records/record-details';
+import { RecordScreen, type RecordScreenProps } from '@/components/erp/records/record-screen';
 import { toReadableString } from '@/lib/utils';
-import type { RecordDetailsProps } from './record-details';
-import { RecordDetails } from './record-details';
-import type { RecordScreenProps } from './record-screen';
-import { RecordScreen } from './record-screen';
 
 export type RecordViewProps = RecordScreenProps & RecordDetailsProps;
 

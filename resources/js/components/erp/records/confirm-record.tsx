@@ -1,11 +1,9 @@
 import InputError from '@/components/common/input-error';
+import { RecordScreen, type RecordScreenProps } from '@/components/erp/records/record-screen';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { FormTarget } from '@/types/erp/forms';
 import { Form } from '@inertiajs/react';
-
-import { RecordScreen } from './record-screen';
-import type { RecordScreenProps } from './record-screen';
 
 export type ConfirmRecordProps = RecordScreenProps & { id: number };
 

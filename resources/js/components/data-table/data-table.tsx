@@ -8,8 +8,14 @@ import { useDebouncedCallback } from '@/hooks/use-debounce-callback';
 import { cn } from '@/lib/utils';
 import type { ExtendedColumnFilter } from '@/types/data-table';
 import { router } from '@inertiajs/react';
-import { functionalUpdate } from '@tanstack/react-table';
-import type { Column, ColumnDef, ColumnPinningState, PaginationState, SortingState } from '@tanstack/react-table';
+import {
+    functionalUpdate,
+    type Column,
+    type ColumnDef,
+    type ColumnPinningState,
+    type PaginationState,
+    type SortingState,
+} from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
 import { useState } from 'react';
 

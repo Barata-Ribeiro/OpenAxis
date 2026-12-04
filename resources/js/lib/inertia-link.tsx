@@ -1,5 +1,4 @@
-import { Link } from '@inertiajs/react';
-import type { InertiaLinkProps } from '@inertiajs/react';
+import { Link, type InertiaLinkProps } from '@inertiajs/react';
 import type { ComponentProps } from 'react';
 
 type AriaLinkDOMProps = ComponentProps<'a'> | ComponentProps<'span'> | ComponentProps<'div'>;

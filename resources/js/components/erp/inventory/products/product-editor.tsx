@@ -1,6 +1,5 @@
 import InputError from '@/components/common/input-error';
-import { RecordScreen } from '@/components/erp/records/record-screen';
-import type { RecordScreenProps } from '@/components/erp/records/record-screen';
+import { RecordScreen, type RecordScreenProps } from '@/components/erp/records/record-screen';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useProductImages } from '@/hooks/erp/use-product-images';

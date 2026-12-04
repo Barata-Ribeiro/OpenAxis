@@ -1,5 +1,4 @@
-import type { ServerTableData } from '@/components/data-table/data-table';
-import DataTable from '@/components/data-table/data-table';
+import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
 import { Metrics } from '@/components/erp/metrics';
 import { buttonVariants } from '@/components/ui/button';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
@@ -11,8 +10,7 @@ import products from '@/routes/erp/inventory/products';
 import { Head, Link } from '@inertiajs/react';
 import { PackagePlus, Plus } from 'lucide-react';
 
-import type { ProductRow } from '@/components/erp/inventory/products/columns';
-import { columns } from '@/components/erp/inventory/products/columns';
+import { columns, type ProductRow } from '@/components/erp/inventory/products/columns';
 import { Activity } from 'react';
 
 type Summary = Record<'products' | 'critical' | 'in_stock' | 'expiring' | 'expired', number>;

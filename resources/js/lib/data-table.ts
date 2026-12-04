@@ -1,7 +1,6 @@
 import type { features } from '@/hooks/data-table/features';
 import type { ExtendedColumnFilter, FilterOperator, JoinOperator } from '@/types/data-table';
 import { rankItem } from '@tanstack/match-sorter-utils';
-import type { FilterFn } from '@tanstack/react-table';
 import {
     filterFn_arrIncludes,
     filterFn_equals,
@@ -11,6 +10,7 @@ import {
     filterFn_includesString,
     filterFn_lessThan,
     filterFn_lessThanOrEqualTo,
+    type FilterFn,
 } from '@tanstack/react-table';
 
 export const fuzzyFilter: FilterFn<typeof features, any> = (row, columnId, value, addMeta) => {
