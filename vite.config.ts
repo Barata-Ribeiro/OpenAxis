@@ -74,6 +74,13 @@ export default defineConfig({
         rules: {
             'vite-plus/prefer-vite-plus-imports': 'error',
             '@shadcn/lint/no-arbitrary-values': 'error',
+
+            // Bug & Logic Error Prevention
+            eqeqeq: ['error', 'always'],
+            'no-await-in-loop': 'error',
+            'array-callback-return': 'error',
+            'no-param-reassign': 'error',
+            'no-constant-binary-expression': 'error',
             'typescript/consistent-type-imports': [
                 'error',
                 {
@@ -82,6 +89,17 @@ export default defineConfig({
                     prefer: 'type-imports',
                 },
             ],
+
+            // Modern ES6+ & Best Practices
+            'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+            'no-console': ['warn', { allow: ['warn', 'error'] }],
+            'import/no-self-import': 'error',
+            'prefer-const': 'error',
+            'no-var': 'error',
+            'prefer-template': 'error',
+            'object-shorthand': 'error',
+            curly: ['error', 'multi-or-nest'],
+            'no-duplicate-imports': 'error',
         },
         ignorePatterns: IGNORE_PATTERNS,
         options: { denyWarnings: true, typeAware: true },
