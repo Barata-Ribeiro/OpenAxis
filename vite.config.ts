@@ -7,6 +7,23 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+const IGNORE_PATTERNS = [
+    '.github/**',
+    '**/.agents/**',
+    '**/.claude/**',
+    '**/.cursor/**',
+    '**/.junie/**',
+    '**/vendor/**',
+    'node_modules/**',
+    'public/**',
+    'bootstrap/ssr/**',
+    'tailwind.config.js',
+    'resources/js/actions/**',
+    'resources/js/components/ui/*',
+    'resources/js/routes/**',
+    'resources/js/wayfinder/**',
+];
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
@@ -46,7 +63,7 @@ export default defineConfig({
         hmr: { host: 'openaxis.test', overlay: false },
         watch: {
             usePolling: false,
-            ignored: ['**/.agents/**', '**/.claude/**', '**/.cursor/**', '**/.junie/**', '**/vendor/**'],
+            ignored: IGNORE_PATTERNS,
         },
     },
     lint: {
@@ -66,17 +83,7 @@ export default defineConfig({
                 },
             ],
         },
-        ignorePatterns: [
-            'vendor/**',
-            'node_modules/**',
-            'public/**',
-            'bootstrap/ssr/**',
-            'tailwind.config.js',
-            'resources/js/actions/**',
-            'resources/js/components/ui/*',
-            'resources/js/routes/**',
-            'resources/js/wayfinder/**',
-        ],
+        ignorePatterns: IGNORE_PATTERNS,
         options: { denyWarnings: true, typeAware: true },
     },
     fmt: {
@@ -86,7 +93,7 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
-        ignorePatterns: ['.github/**', 'composer.json', 'resources/js/components/ui/*', 'resources/views/mail/*'],
+        ignorePatterns: IGNORE_PATTERNS,
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],
             stylesheet: 'resources/css/app.css',
