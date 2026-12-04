@@ -35,3 +35,36 @@ export type TwoFactorSetupData = {
 export type TwoFactorSecretKey = {
     secretKey: string;
 };
+
+export type Session = {
+    id: string;
+    user_id: number;
+    ip_address: string;
+    is_current_device: boolean;
+    user_agent: string;
+    last_activity: string;
+    last_activity_label: string;
+};
+
+export type LoginAttempt = {
+    id: number;
+    authenticatable_type: string;
+    authenticatable_id: number;
+    guard: string;
+    identifier: string;
+    successful: boolean;
+    blocked: boolean;
+    ip_address: string;
+    user_agent: string;
+    device_fingerprint: string;
+    country_code: string;
+    city: string;
+    latitude: string;
+    longitude: string;
+    risk_score: number;
+    risk_level: string;
+    reasons: string[];
+    properties: string;
+    created_at: string;
+    updated_at: string;
+};
