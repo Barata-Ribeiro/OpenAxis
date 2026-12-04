@@ -6,9 +6,7 @@ interface IconProps {
 }
 
 export function Icon({ iconNode: IconComponent, className }: Readonly<IconProps>) {
-    if (!IconComponent) {
-        return null;
-    }
+    if (!IconComponent) return null;
 
     return <IconComponent className={className} />;
 }
