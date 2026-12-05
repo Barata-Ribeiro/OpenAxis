@@ -26,7 +26,7 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
 
             <h1 className="sr-only">Profile settings</h1>
 
-            <div className="space-y-6">
+            <div className="max-w-xl space-y-6">
                 <Heading variant="small" title="Profile" description="Update your name and email address" />
 
                 <Form

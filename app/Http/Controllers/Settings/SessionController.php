@@ -41,18 +41,22 @@ class SessionController
     public function destroy(string $sessionId): RedirectResponse
     {
         try {
-            DB::table('sessions')
-                ->where('id', $sessionId)
-                ->where('user_id', Auth::id())
-                ->delete();
+            DB::transaction(function () use ($sessionId) {
+                DB::table('sessions')
+                    ->where('id', $sessionId)
+                    ->where('user_id', Auth::id())
+                    ->delete();
+            });
 
             Inertia::flash('toast', ['type' => 'success', 'message' => 'Session deleted successfully']);
 
             return redirect()->back();
         } catch (Exception $e) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Failed to terminate session']);
+
             Log::error('Failed to terminate session.', ['action_user_id' => Auth::id(), 'session_id' => $sessionId, 'error' => $e->getMessage()]);
 
-            return to_route('sessions.index')->with('error', 'Failed to terminate session.');
+            return to_route('sessions.index');
         }
     }
 

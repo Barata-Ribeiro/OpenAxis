@@ -41,7 +41,7 @@ export default function ManageTwoFactor(props: Readonly<Props>) {
     if (!(props.canManageTwoFactor ?? false)) return null;
 
     return (
-        <div className="space-y-6">
+        <div className="max-w-xl space-y-6">
             <Heading
                 variant="small"
                 title="Two-factor authentication"
