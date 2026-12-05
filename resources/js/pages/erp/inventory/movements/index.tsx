@@ -1,13 +1,11 @@
-import DataTable from '@/components/data-table/data-table';
-import type { ServerTableData } from '@/components/data-table/data-table';
+import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
 import { buttonVariants } from '@/components/ui/button';
 import { usePermission } from '@/hooks/use-permission';
 import { dashboard } from '@/routes';
 import movements from '@/routes/erp/inventory/movements';
 import { Head, Link } from '@inertiajs/react';
 
-import { columns } from '@/components/erp/inventory/movements/columns';
-import type { MovementRow } from '@/components/erp/inventory/movements/columns';
+import { columns, type MovementRow } from '@/components/erp/inventory/movements/columns';
 
 export default function Movements({ table }: Readonly<{ table: ServerTableData<MovementRow> }>) {
     const { can } = usePermission();

@@ -1,5 +1,5 @@
-import DataTable from '@/components/data-table/data-table';
-import type { ServerTableData } from '@/components/data-table/data-table';
+import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
+import { columns, type ProductRow } from '@/components/erp/inventory/products/columns';
 import { ArchiveLinks } from '@/components/erp/records/archive-links';
 import { buttonVariants } from '@/components/ui/button';
 import { usePermission } from '@/hooks/use-permission';
@@ -8,9 +8,6 @@ import { index as inventory } from '@/routes/erp/inventory';
 import products from '@/routes/erp/inventory/products';
 import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-
-import { columns } from '@/components/erp/inventory/products/columns';
-import type { ProductRow } from '@/components/erp/inventory/products/columns';
 
 export default function ProductsIndex({
     archived,

@@ -7,9 +7,7 @@ type Props = React.ComponentProps<'main'> & {
 };
 
 export function AppContent({ variant = 'sidebar', children, ...props }: Props) {
-    if (variant === 'sidebar') {
-        return <SidebarInset {...props}>{children}</SidebarInset>;
-    }
+    if (variant === 'sidebar') return <SidebarInset {...props}>{children}</SidebarInset>;
 
     return (
         <main

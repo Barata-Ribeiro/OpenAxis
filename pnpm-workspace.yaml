@@ -15,15 +15,42 @@ supportedArchitectures:
         - arm64
 
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.0
     vitest: 5.1.2
-    vite-plus: 1.8.0
+    vite-plus: 1.9.0
 overrides:
     vite@*: 'catalog:'
 
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-    - lucide-react@1.81.0
     - '@types/node@26.6.11'
     - '@types/react@19.3.3'
     - fontaine@1.1.0
+    - '@tanstack/intent@0.5.7'
+permissions:
+    '@tanstack/charts':
+        skills:
+            [
+                build-chart-interactions,
+                compose-marks-and-views,
+                configure-scales-guides-color,
+                coordinate-charts-with-tanstack,
+                debug-and-verify-charts,
+                design-a-chart,
+                design-responsive-charts,
+                extend-tanstack-charts,
+                migrate-to-tanstack-charts,
+                prepare-chart-data,
+                ship-accessible-charts,
+                update-and-animate-charts,
+            ]
+    '@tanstack/match-sorter-utils':
+        skills: true
+    '@tanstack/react-table':
+        skills: [getting-started, table-state]
+skills:
+    dirs:
+        - .agents/skills
+        - .claude/skills
+        - .cursor/skills
+        - .github/skills

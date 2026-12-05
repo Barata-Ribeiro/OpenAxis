@@ -90,9 +90,7 @@ export function FormEditor({
             ),
         );
 
-        for (const { name, type } of fields) {
-            if (type === 'checkbox') scaled[name] = data[name] === '1';
-        }
+        for (const { name, type } of fields) if (type === 'checkbox') scaled[name] = data[name] === '1';
 
         return { ...scaled, ...hidden };
     }

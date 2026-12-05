@@ -1,8 +1,7 @@
 import { ErpDate, ErpFee, ErpMoney } from '@/components/erp/format';
+import { RecordBadges, type RecordBadge } from '@/components/erp/records/record-badges';
 import type { ProductImage } from '@/types/erp/products';
 import { cn } from 'cn';
-import { RecordBadges } from './record-badges';
-import type { RecordBadge } from './record-badges';
 
 type Detail =
     | string
@@ -58,7 +57,7 @@ export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>)
                                     key={id}
                                     className="aspect-square w-28 rounded-md border object-cover"
                                     src={url}
-                                    alt={'Product image ' + (index + 1)}
+                                    alt={`Product image ${index + 1}`}
                                 />
                             ),
                     )}

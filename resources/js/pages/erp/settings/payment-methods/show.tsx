@@ -1,5 +1,4 @@
-import { RecordView } from '@/components/erp/records/record-view';
-import type { RecordViewProps } from '@/components/erp/records/record-view';
+import { RecordView, type RecordViewProps } from '@/components/erp/records/record-view';
 import { recordLayout } from '@/lib/erp/navigation';
 import routes from '@/routes/erp/settings/payment-methods';
 

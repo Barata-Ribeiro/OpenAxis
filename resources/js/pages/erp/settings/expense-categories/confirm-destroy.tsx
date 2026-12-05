@@ -1,5 +1,4 @@
-import { ConfirmRecord } from '@/components/erp/records/confirm-record';
-import type { ConfirmRecordProps } from '@/components/erp/records/confirm-record';
+import { ConfirmRecord, type ConfirmRecordProps } from '@/components/erp/records/confirm-record';
 import { recordLayout } from '@/lib/erp/navigation';
 import routes from '@/routes/erp/settings/expense-categories';
 

@@ -1,7 +1,5 @@
-import { createUserColumns } from '@/components/erp/administrative/users/columns';
-import type { UserRole, UserRow } from '@/components/erp/administrative/users/columns';
-import { RecordTable } from '@/components/erp/records/record-table';
-import type { RecordTableProps } from '@/components/erp/records/record-table';
+import { createUserColumns, type UserRole, type UserRow } from '@/components/erp/administrative/users/columns';
+import { RecordTable, type RecordTableProps } from '@/components/erp/records/record-table';
 import { administrativeSections } from '@/lib/erp/administrative/sections';
 import { dashboard } from '@/routes';
 import routes from '@/routes/erp/administrative/users';

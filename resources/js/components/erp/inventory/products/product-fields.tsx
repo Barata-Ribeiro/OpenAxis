@@ -112,15 +112,15 @@ export function ProductFields({
                     <legend className="text-sm font-medium">Current images</legend>
                     <div className="flex flex-wrap gap-3">
                         {images.map((image, index) => {
-                            const checkboxId = id + '-image-' + image.id;
-                            const label = 'Remove image ' + (index + 1);
+                            const checkboxId = `${id}-image-${image.id}`;
+                            const label = `Remove image ${index + 1}`;
                             return (
                                 <div key={image.id} className="w-28 space-y-2">
                                     {image.url && (
                                         <img
                                             className="aspect-square w-full rounded-md border object-cover"
                                             src={image.url}
-                                            alt={'Product image ' + (index + 1)}
+                                            alt={`Product image ${index + 1}`}
                                         />
                                     )}
                                     <div className="flex items-center gap-2">

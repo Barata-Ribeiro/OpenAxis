@@ -42,7 +42,7 @@ function formatBytes(bytes: number): string {
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    return `${Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }
 
 function FileIcon({ type, name }: Readonly<{ type: string; name: string }>) {
@@ -129,21 +129,17 @@ export function FileUploadArea({
             e.stopPropagation();
             setIsDragging(false);
 
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0)
                 onFilesSelect(Array.from(e.dataTransfer.files));
-            }
         },
         [onFilesSelect],
     );
 
     const handleFileSelect = useCallback(
         (e: React.ChangeEvent<HTMLInputElement>) => {
-            if (e.target.files && e.target.files.length > 0) {
-                onFilesSelect(Array.from(e.target.files));
-            }
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
+            if (e.target.files && e.target.files.length > 0) onFilesSelect(Array.from(e.target.files));
+
+            if (fileInputRef.current) fileInputRef.current.value = '';
         },
         [onFilesSelect],
     );

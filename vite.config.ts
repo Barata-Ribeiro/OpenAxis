@@ -7,6 +7,23 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+const IGNORE_PATTERNS = [
+    '.github/**',
+    '**/.agents/**',
+    '**/.claude/**',
+    '**/.cursor/**',
+    '**/.junie/**',
+    '**/vendor/**',
+    'node_modules/**',
+    'public/**',
+    'bootstrap/ssr/**',
+    'tailwind.config.js',
+    'resources/js/actions/**',
+    'resources/js/components/ui/*',
+    'resources/js/routes/**',
+    'resources/js/wayfinder/**',
+];
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
@@ -46,7 +63,7 @@ export default defineConfig({
         hmr: { host: 'openaxis.test', overlay: false },
         watch: {
             usePolling: false,
-            ignored: ['**/.agents/**', '**/.claude/**', '**/.cursor/**', '**/.junie/**', '**/vendor/**'],
+            ignored: IGNORE_PATTERNS,
         },
     },
     lint: {
@@ -57,6 +74,13 @@ export default defineConfig({
         rules: {
             'vite-plus/prefer-vite-plus-imports': 'error',
             '@shadcn/lint/no-arbitrary-values': 'error',
+
+            // Bug & Logic Error Prevention
+            eqeqeq: ['error', 'always'],
+            'no-await-in-loop': 'error',
+            'array-callback-return': 'error',
+            'no-param-reassign': 'error',
+            'no-constant-binary-expression': 'error',
             'typescript/consistent-type-imports': [
                 'error',
                 {
@@ -65,18 +89,19 @@ export default defineConfig({
                     prefer: 'type-imports',
                 },
             ],
+
+            // Modern ES6+ & Best Practices
+            'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+            'no-console': ['warn', { allow: ['warn', 'error'] }],
+            'import/no-self-import': 'error',
+            'prefer-const': 'error',
+            'no-var': 'error',
+            'prefer-template': 'error',
+            'object-shorthand': 'error',
+            curly: ['error', 'multi-or-nest'],
+            'no-duplicate-imports': 'error',
         },
-        ignorePatterns: [
-            'vendor/**',
-            'node_modules/**',
-            'public/**',
-            'bootstrap/ssr/**',
-            'tailwind.config.js',
-            'resources/js/actions/**',
-            'resources/js/components/ui/*',
-            'resources/js/routes/**',
-            'resources/js/wayfinder/**',
-        ],
+        ignorePatterns: IGNORE_PATTERNS,
         options: { denyWarnings: true, typeAware: true },
     },
     fmt: {
@@ -86,7 +111,7 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
-        ignorePatterns: ['.github/**', 'composer.json', 'resources/js/components/ui/*', 'resources/views/mail/*'],
+        ignorePatterns: IGNORE_PATTERNS,
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],
             stylesheet: 'resources/css/app.css',

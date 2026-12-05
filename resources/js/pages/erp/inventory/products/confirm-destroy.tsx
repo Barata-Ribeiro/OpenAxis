@@ -1,5 +1,4 @@
-import { ConfirmRecord } from '@/components/erp/records/confirm-record';
-import type { ConfirmRecordProps } from '@/components/erp/records/confirm-record';
+import { ConfirmRecord, type ConfirmRecordProps } from '@/components/erp/records/confirm-record';
 import { recordLayout } from '@/lib/erp/navigation';
 import { index as inventory } from '@/routes/erp/inventory';
 import products from '@/routes/erp/inventory/products';

@@ -45,9 +45,7 @@ export default function PasskeyRegistration({ onSuccess }: Readonly<Props>) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!name.trim()) {
-            return;
-        }
+        if (!name.trim()) return;
 
         await register(name);
     };
@@ -57,9 +55,8 @@ export default function PasskeyRegistration({ onSuccess }: Readonly<Props>) {
         setName('');
     };
 
-    if (!isSupported) {
+    if (!isSupported)
         return <div className="text-sm text-muted-foreground">Passkeys are not supported in this browser.</div>;
-    }
 
     if (!showForm) {
         return (

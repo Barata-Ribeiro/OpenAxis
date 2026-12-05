@@ -1,10 +1,7 @@
-import { SettingsTable } from '@/components/erp/settings/settings-table';
-import type { SettingsTableProps } from '@/components/erp/settings/settings-table';
+import { SettingsTable, type SettingsTableProps } from '@/components/erp/settings/settings-table';
 import { dashboard } from '@/routes';
 import routes from '@/routes/erp/settings/expense-categories';
-
-import { columns } from '@/components/erp/settings/expense-categories/columns';
-import type { ExpenseCategoryRow } from '@/components/erp/settings/expense-categories/columns';
+import { columns, type ExpenseCategoryRow } from '@/components/erp/settings/expense-categories/columns';
 
 export default function ExpenseCategoryIndex(props: Readonly<SettingsTableProps<ExpenseCategoryRow>>) {
     return <SettingsTable section="expense-categories" columns={columns} {...props} />;

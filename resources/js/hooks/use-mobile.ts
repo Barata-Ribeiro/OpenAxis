@@ -45,22 +45,18 @@ export const useIsMobile = (): UseIsMobileReturn => {
         const mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
         const handleChange = () => checkIsMobile();
 
-        if (mediaQuery.addEventListener) {
-            mediaQuery.addEventListener('change', handleChange);
-        } else {
+        if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', handleChange);
+        else
             // Fallback for older browsers
             mediaQuery.addListener(handleChange);
-        }
 
         // Listen for window resize
         window.addEventListener('resize', checkIsMobile);
 
         return () => {
-            if (mediaQuery.removeEventListener) {
-                mediaQuery.removeEventListener('change', handleChange);
-            } else {
-                mediaQuery.removeListener(handleChange);
-            }
+            if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', handleChange);
+            else mediaQuery.removeListener(handleChange);
+
             window.removeEventListener('resize', checkIsMobile);
         };
     }, []);

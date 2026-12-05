@@ -1,13 +1,8 @@
-import type { ServerTableData } from '@/components/data-table/data-table';
-import DataTable from '@/components/data-table/data-table';
-import type { ExpenseRow } from '@/components/erp/cash-flow/entries/expense-columns';
-import { columns as expenseColumns } from '@/components/erp/cash-flow/entries/expense-columns';
-import type { ReceiptRow } from '@/components/erp/cash-flow/entries/receipt-columns';
-import { columns as receiptColumns } from '@/components/erp/cash-flow/entries/receipt-columns';
-import type { PayableRow } from '@/components/erp/cash-flow/payables/columns';
-import { columns as payableColumns } from '@/components/erp/cash-flow/payables/columns';
-import CashFlowSummaryChart from '@/components/erp/charts/cash-flow-summary-chart';
-import type { CashFlowChartDay } from '@/components/erp/charts/cash-flow-summary-chart';
+import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
+import { columns as expenseColumns, type ExpenseRow } from '@/components/erp/cash-flow/entries/expense-columns';
+import { columns as receiptColumns, type ReceiptRow } from '@/components/erp/cash-flow/entries/receipt-columns';
+import { columns as payableColumns, type PayableRow } from '@/components/erp/cash-flow/payables/columns';
+import CashFlowSummaryChart, { type CashFlowChartDay } from '@/components/erp/charts/cash-flow-summary-chart';
 import { ErpDate } from '@/components/erp/format';
 import { Metrics } from '@/components/erp/metrics';
 import { Button, buttonVariants } from '@/components/ui/button';

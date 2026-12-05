@@ -1,5 +1,4 @@
-import DataTable from '@/components/data-table/data-table';
-import type { ServerTableData } from '@/components/data-table/data-table';
+import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
 import { ArchiveLinks } from '@/components/erp/records/archive-links';
 import { buttonVariants } from '@/components/ui/button';
 import type { features } from '@/hooks/data-table/features';

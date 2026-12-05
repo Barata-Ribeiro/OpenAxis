@@ -71,9 +71,7 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
                     };
 
                     const flush = () => {
-                        if (debounceTimerRef.current !== 0) {
-                            clearTimeoutAndLeadingRef();
-                        }
+                        if (debounceTimerRef.current !== 0) clearTimeoutAndLeadingRef();
                     };
 
                     const cancel = () => {
@@ -142,11 +140,8 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
 
     useEffect(
         () => () => {
-            if (flushOnUnmount) {
-                lastCallback.flush();
-            } else {
-                lastCallback.cancel();
-            }
+            if (flushOnUnmount) lastCallback.flush();
+            else lastCallback.cancel();
         },
         [lastCallback, flushOnUnmount],
     );

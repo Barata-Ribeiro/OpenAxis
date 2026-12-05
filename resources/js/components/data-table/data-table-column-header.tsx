@@ -24,9 +24,7 @@ export function ColumnHeader({ title, className }: Readonly<{ title?: string; cl
     const canPin = column.getCanPin();
     const canGroup = column.getCanGroup();
 
-    if (!canSort && !canHide && !canPin && !canGroup) {
-        return <div className={cn(className)}>{displayTitle}</div>;
-    }
+    if (!canSort && !canHide && !canPin && !canGroup) return <div className={cn(className)}>{displayTitle}</div>;
 
     return (
         <div className={cn('flex items-center gap-2', className)}>

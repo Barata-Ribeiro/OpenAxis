@@ -1,6 +1,5 @@
 import { FormEditor } from '@/components/erp/forms/form-editor';
-import { RecordDetails } from '@/components/erp/records/record-details';
-import type { RecordDetailsProps } from '@/components/erp/records/record-details';
+import { RecordDetails, type RecordDetailsProps } from '@/components/erp/records/record-details';
 import { paymentFields } from '@/lib/erp/cash-flow/fields';
 import { recordLayout } from '@/lib/erp/navigation';
 import cash from '@/routes/erp/cash-flow';

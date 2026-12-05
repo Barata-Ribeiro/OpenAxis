@@ -2,10 +2,8 @@ import SecurityController from '@/actions/App/Http/Controllers/Settings/Security
 import Heading from '@/components/common/heading';
 import InputError from '@/components/common/input-error';
 import PasswordInput from '@/components/common/password-input';
-import type { Props as ManagePasskeysProps } from '@/components/helpers/passkey/manage-passkeys';
-import ManagePasskeys from '@/components/helpers/passkey/manage-passkeys';
-import type { Props as ManageTwoFactorProps } from '@/components/helpers/two-factor/manage-two-factor';
-import ManageTwoFactor from '@/components/helpers/two-factor/manage-two-factor';
+import ManagePasskeys, { type Props as ManagePasskeysProps } from '@/components/helpers/passkey/manage-passkeys';
+import ManageTwoFactor, { type Props as ManageTwoFactorProps } from '@/components/helpers/two-factor/manage-two-factor';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
@@ -43,13 +41,9 @@ export default function Security(props: Props) {
                     resetOnError={['password', 'password_confirmation', 'current_password']}
                     resetOnSuccess
                     onError={(errors) => {
-                        if (errors['password']) {
-                            passwordInput.current?.focus();
-                        }
+                        if (errors['password']) passwordInput.current?.focus();
 
-                        if (errors['current_password']) {
-                            currentPasswordInput.current?.focus();
-                        }
+                        if (errors['current_password']) currentPasswordInput.current?.focus();
                     }}
                     disableWhileProcessing
                     className="space-y-6 inert:pointer-events-none inert:grayscale-100"

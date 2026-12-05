@@ -8,8 +8,14 @@ import { useDebouncedCallback } from '@/hooks/use-debounce-callback';
 import { cn } from '@/lib/utils';
 import type { ExtendedColumnFilter } from '@/types/data-table';
 import { router } from '@inertiajs/react';
-import { functionalUpdate } from '@tanstack/react-table';
-import type { Column, ColumnDef, ColumnPinningState, PaginationState, SortingState } from '@tanstack/react-table';
+import {
+    functionalUpdate,
+    type Column,
+    type ColumnDef,
+    type ColumnPinningState,
+    type PaginationState,
+    type SortingState,
+} from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
 import { useState } from 'react';
 
@@ -85,24 +91,23 @@ export default function DataTable<TData extends { id: string | number }>({
             if (term.trim()) query.searchParams.set('table[search]', term.trim());
 
             nextFilters.filter(activeFilter).forEach((filter, index) => {
-                const key = 'table[filters][' + index + ']';
-                query.searchParams.set(key + '[id]', filter.id);
-                query.searchParams.set(key + '[operator]', filter.operator ?? 'includesString');
-                query.searchParams.set(key + '[joinOperator]', filter.joinOperator ?? 'and');
-                if (filter.filterId) query.searchParams.set(key + '[filterId]', filter.filterId);
+                const key = `table[filters][${index}]`;
+                query.searchParams.set(`${key}[id]`, filter.id);
+                query.searchParams.set(`${key}[operator]`, filter.operator ?? 'includesString');
+                query.searchParams.set(`${key}[joinOperator]`, filter.joinOperator ?? 'and');
+                if (filter.filterId) query.searchParams.set(`${key}[filterId]`, filter.filterId);
                 if (Array.isArray(filter.value)) {
                     filter.value.forEach((value, slot) =>
-                        query.searchParams.set(key + '[value][' + slot + ']', String(value ?? '')),
+                        query.searchParams.set(`${key}[value][${slot}]`, String(value ?? '')),
                     );
-                } else if (typeof filter.value === 'string' || typeof filter.value === 'number') {
-                    query.searchParams.set(key + '[value]', String(filter.value));
-                }
+                } else if (typeof filter.value === 'string' || typeof filter.value === 'number')
+                    query.searchParams.set(`${key}[value]`, String(filter.value));
             });
 
             nextSorting.forEach((sort, index) => {
-                const key = 'table[sorting][' + index + ']';
-                query.searchParams.set(key + '[id]', sort.id);
-                query.searchParams.set(key + '[desc]', sort.desc ? '1' : '0');
+                const key = `table[sorting][${index}]`;
+                query.searchParams.set(`${key}[id]`, sort.id);
+                query.searchParams.set(`${key}[desc]`, sort.desc ? '1' : '0');
             });
 
             router.get(
@@ -258,7 +263,7 @@ export default function DataTable<TData extends { id: string | number }>({
                         >
                             {(row) => (
                                 <TableRow
-                                    id={'row:' + row.id}
+                                    id={`row:${row.id}`}
                                     columns={row.getVisibleCells()}
                                     dependencies={columnLayout}
                                     className="group/table-row"
@@ -267,7 +272,7 @@ export default function DataTable<TData extends { id: string | number }>({
                                         const pinningStyles = getCommonPinningStyles(cell.column);
                                         return (
                                             <TableCell
-                                                id={'cell:' + cell.id}
+                                                id={`cell:${cell.id}`}
                                                 className={cn(
                                                     'border-b px-3 group-last/table-row:border-b-0',
                                                     pinningStyles &&

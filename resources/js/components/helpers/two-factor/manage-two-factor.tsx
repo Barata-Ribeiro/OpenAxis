@@ -33,16 +33,12 @@ export default function ManageTwoFactor(props: Readonly<Props>) {
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
     useEffect(() => {
-        if (prevTwoFactorEnabled.current && !twoFactorEnabled) {
-            clearTwoFactorAuthData();
-        }
+        if (prevTwoFactorEnabled.current && !twoFactorEnabled) clearTwoFactorAuthData();
 
         prevTwoFactorEnabled.current = twoFactorEnabled;
     }, [twoFactorEnabled, clearTwoFactorAuthData]);
 
-    if (!(props.canManageTwoFactor ?? false)) {
-        return null;
-    }
+    if (!(props.canManageTwoFactor ?? false)) return null;
 
     return (
         <div className="space-y-6">

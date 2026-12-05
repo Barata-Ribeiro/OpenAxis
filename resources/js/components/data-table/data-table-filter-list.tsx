@@ -68,9 +68,7 @@ export function DataTableFilterList(): React.ReactNode {
 
     const getColumnFilterVariant = React.useCallback(
         (column: Column<typeof features, RowData>) => {
-            if (column.columnDef.meta?.variant) {
-                return column.columnDef.meta.variant;
-            }
+            if (column.columnDef.meta?.variant) return column.columnDef.meta.variant;
 
             const firstValue = table.getPreFilteredRowModel().flatRows[0]?.getValue(column.id);
 
@@ -108,9 +106,7 @@ export function DataTableFilterList(): React.ReactNode {
         const firstFilterableColumn = filterableColumns[0];
 
         const newFilter = firstFilterableColumn && onFilterAddImpl(firstFilterableColumn.id);
-        if (newFilter) {
-            setColumnFilters([...columnFilters, newFilter]);
-        }
+        if (newFilter) setColumnFilters([...columnFilters, newFilter]);
     }, [columnFilters, onFilterAddImpl, filterableColumns, table]);
 
     const onFilterUpdate = React.useCallback(
@@ -136,9 +132,9 @@ export function DataTableFilterList(): React.ReactNode {
                         const column = filterableColumns.find((col) => col.id === filter.id);
                         if (column && ['date', 'number'].includes(getColumnFilterVariant(column))) {
                             const currentValue = filter.value;
-                            if (updates.operator === 'isRelativeToToday' || filter.operator === 'isRelativeToToday') {
+                            if (updates.operator === 'isRelativeToToday' || filter.operator === 'isRelativeToToday')
                                 return { ...filter, ...updates, value: '' };
-                            }
+
                             if (updates.operator === 'inRange' && !Array.isArray(currentValue)) {
                                 return {
                                     ...filter,
@@ -202,7 +198,7 @@ export function DataTableFilterList(): React.ReactNode {
                                 min={-36500}
                                 max={36500}
                                 step={1}
-                                aria-label={columnLabel + ' days from today'}
+                                aria-label={`${columnLabel} days from today`}
                                 placeholder="Days from today"
                                 value={
                                     typeof currentFilter?.value === 'string' || typeof currentFilter?.value === 'number'
@@ -319,9 +315,7 @@ export function DataTableFilterList(): React.ReactNode {
                         <Faceted
                             value={typeof currentFilter?.value === 'string' ? currentFilter.value : undefined}
                             onValueChange={(value) => {
-                                if (filterId) {
-                                    onFilterUpdate(filterId, { value });
-                                }
+                                if (filterId) onFilterUpdate(filterId, { value });
                             }}
                         >
                             <FacetedTrigger>
@@ -377,9 +371,7 @@ export function DataTableFilterList(): React.ReactNode {
                             multiple
                             value={selectedValues}
                             onValueChange={(value) => {
-                                if (filterId) {
-                                    onFilterUpdate(filterId, { value });
-                                }
+                                if (filterId) onFilterUpdate(filterId, { value });
                             }}
                         >
                             <FacetedTrigger>
@@ -467,7 +459,7 @@ export function DataTableFilterList(): React.ReactNode {
             const joinOperatorSelect =
                 groupIndex === 1 ? (
                     <Select
-                        aria-label={'Select join operator for ' + (column.columnDef.meta?.label ?? column.id)}
+                        aria-label={`Select join operator for ${column.columnDef.meta?.label ?? column.id}`}
                         selectedKey={join}
                         onSelectionChange={(value) => {
                             if (value === 'and' || value === 'or') {
