@@ -46,6 +46,12 @@ export type Session = {
     last_activity_label: string;
 };
 
+export type RiskReason = {
+    check: string;
+    score: number;
+    reason: string;
+};
+
 export type LoginAttempt = {
     id: number;
     authenticatable_type: string;
@@ -63,7 +69,7 @@ export type LoginAttempt = {
     longitude: string;
     risk_score: number;
     risk_level: string;
-    reasons: string[];
+    reasons: RiskReason[];
     properties: string;
     created_at: string;
     updated_at: string;
