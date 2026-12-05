@@ -1,13 +1,14 @@
 import Heading from '@/components/common/heading';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import loginAttempts from '@/routes/login-attempts';
 import type { LoginAttempt } from '@/types/auth';
-import { Deferred, Head, router, usePage } from '@inertiajs/react';
+import { Deferred, Head, Link, router, usePage } from '@inertiajs/react';
 import { cn } from 'cn';
 import { intlFormat } from 'date-fns';
-import { RefreshCcwDot } from 'lucide-react';
+import { RefreshCcwDot, Trash } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { FocusableElement } from 'react-aria-components';
 
@@ -36,9 +37,21 @@ export default function LoginAttempts({ attempts }: Readonly<PageProps>) {
                     description="Verify all suspicious login attempts in your account"
                 />
 
-                <Button variant="secondary" className="ml-auto" onClick={handleRefresh}>
-                    <RefreshCcwDot aria-hidden data-icon="inline-start" /> Refresh
-                </Button>
+                <div className="ml-auto inline-flex gap-2">
+                    <Button variant="secondary" onClick={handleRefresh}>
+                        <RefreshCcwDot aria-hidden data-icon="inline-start" /> Refresh
+                    </Button>
+
+                    <Link
+                        href={loginAttempts.destroy()}
+                        as="button"
+                        method="delete"
+                        className={buttonVariants({ variant: 'destructive' })}
+                        disabled={attempts?.length <= 0}
+                    >
+                        <Trash aria-hidden data-icon="inline-start" /> Clear All
+                    </Link>
+                </div>
                 <div className="rounded-lg border">
                     <Table aria-label="Login Attempts Table">
                         <TableHeader className="bg-muted">
@@ -53,7 +66,7 @@ export default function LoginAttempts({ attempts }: Readonly<PageProps>) {
                             {({ reloading }) => (
                                 <TableBody
                                     items={attempts}
-                                    renderEmptyState={() => 'No active sessions found.'}
+                                    renderEmptyState={() => 'No login attempts registered yet.'}
                                     inert={reloading}
                                     className="transition-opacity duration-200 inert:pointer-events-none inert:opacity-50 inert:grayscale"
                                 >
@@ -103,9 +116,17 @@ export default function LoginAttempts({ attempts }: Readonly<PageProps>) {
                                                     <RiskBadge riskScore={attempt.risk_score} />
                                                 </TableCell>
                                                 <TableCell>
-                                                    <ul className="list-inside list-disc">
-                                                        {attempt.reasons.map((reason, index) => (
-                                                            <li key={`reason-${index}-${attempt.id}`}>{reason}</li>
+                                                    <ul className="list-inside">
+                                                        {attempt.reasons.map((item, index) => (
+                                                            <li
+                                                                key={`reason-${item.check}-${item.reason}-${index}`}
+                                                                className="inline-flex gap-1"
+                                                            >
+                                                                <Badge variant="outline" className="bg-muted text-sm">
+                                                                    +{item.score}
+                                                                </Badge>
+                                                                <span className="text-sm">{item.reason}</span>
+                                                            </li>
                                                         ))}
                                                     </ul>
                                                 </TableCell>
