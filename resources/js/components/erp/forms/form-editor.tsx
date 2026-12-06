@@ -1,5 +1,12 @@
 import InputError from '@/components/common/input-error';
-import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
+import {
+    CalendarField,
+    CheckboxField,
+    CheckboxList,
+    InputField,
+    SelectField,
+    TextareaField,
+} from '@/components/erp/forms/fields';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
@@ -22,6 +29,18 @@ function RecordField({
     const text = typeof value === 'string' || typeof value === 'number' ? value : undefined;
 
     switch (type) {
+        case 'date':
+        case 'datetime-local':
+            return (
+                <CalendarField
+                    name={name}
+                    label={label}
+                    required={required}
+                    error={error}
+                    defaultValue={typeof value === 'string' ? value : undefined}
+                    timePicker={type === 'datetime-local'}
+                />
+            );
         case 'textarea':
             return <TextareaField name={name} label={label} error={error} defaultValue={String(text ?? '')} />;
         case 'checkbox':

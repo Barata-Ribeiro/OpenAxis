@@ -1,13 +1,13 @@
 import InputError from '@/components/common/input-error';
-import { InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
-import { scaleFields } from '@/lib/erp/forms';
-import type { Option } from '@/types/erp/forms';
+import { CalendarField, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { scaleFields } from '@/lib/erp/forms';
 import { dashboard } from '@/routes';
 import movements from '@/routes/erp/inventory/movements';
+import type { Option } from '@/types/erp/forms';
 import { Form, Head } from '@inertiajs/react';
 import { Activity } from 'react';
 
@@ -66,24 +66,24 @@ export default function CreateMovement({ direction, options, locations, occurred
                                             required
                                             error={errors['quantity_milliunits']}
                                         />
-                                        <InputField
+                                        <CalendarField
                                             name="occurred_at"
                                             label="Date and time (UTC)"
-                                            type="datetime-local"
+                                            timePicker
                                             defaultValue={occurredAt}
                                             required
                                             error={errors['occurred_at']}
                                         />
+
                                         <Activity mode={receipt ? 'visible' : 'hidden'}>
                                             <InputField
                                                 name="supplier_lot_code"
                                                 label="Supplier lot code"
                                                 error={errors['supplier_lot_code']}
                                             />
-                                            <InputField
+                                            <CalendarField
                                                 name="expires_on"
                                                 label="Expiry date"
-                                                type="date"
                                                 error={errors['expires_on']}
                                             />
                                             <InputField
