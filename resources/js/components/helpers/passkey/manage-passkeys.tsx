@@ -40,7 +40,7 @@ export default function ManagePasskeys(props: Readonly<Props>) {
     if (!(props.canManagePasskeys ?? false)) return null;
 
     return (
-        <div className="space-y-6">
+        <div className="max-w-xl space-y-6">
             <Heading variant="small" title="Passkeys" description="Manage your passkeys for passwordless sign-in" />
 
             <div className="overflow-hidden rounded-lg border border-border">

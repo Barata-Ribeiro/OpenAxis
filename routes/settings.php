@@ -31,6 +31,7 @@ Route::middleware(['auth', 'verified'])->prefix('settings')->group(function () {
     Route::delete('sessions/{session_id}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 
     Route::get('login-attempts', [LoginAttemptsController::class, 'index'])->name('login-attempts.index');
+    Route::delete('login-attempts', [LoginAttemptsController::class, 'destroy'])->name('login-attempts.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

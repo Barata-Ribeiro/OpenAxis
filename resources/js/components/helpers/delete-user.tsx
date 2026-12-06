@@ -20,7 +20,7 @@ export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <div className="space-y-6">
+        <div className="max-w-xl space-y-6">
             <Heading
                 variant="small"
                 title="Delete account"
