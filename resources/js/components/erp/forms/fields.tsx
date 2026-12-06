@@ -1,8 +1,7 @@
 import InputError from '@/components/common/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldLegend, FieldSet } from '@/components/ui/field';
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useId, type ComponentProps } from 'react';
@@ -15,7 +14,7 @@ export function InputField({ label, name, error, ...props }: Readonly<InputField
     const id = useId();
     return (
         <Field data-invalid={Boolean(error)}>
-            <Label htmlFor={id}>{label}</Label>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <Input
                 {...props}
                 id={id}
@@ -42,7 +41,7 @@ export function TextareaField({
     const id = useId();
     return (
         <Field data-invalid={Boolean(error)}>
-            <Label htmlFor={id}>{label}</Label>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <Textarea
                 id={id}
                 name={name}
@@ -83,7 +82,7 @@ export function SelectField({
                 isInvalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
             >
-                <Label>{label}</Label>
+                <FieldLabel>{label}</FieldLabel>
                 <SelectTrigger>
                     <SelectValue />
                 </SelectTrigger>
@@ -114,20 +113,17 @@ export function CheckboxField({
 }>) {
     const id = useId();
     return (
-        <Field data-invalid={Boolean(error)}>
-            <div className="flex items-center gap-2">
-                <Checkbox
-                    id={id}
-                    name={name}
-                    value="1"
-                    defaultSelected={defaultSelected}
-                    aria-label={label}
-                    aria-describedby={error ? `${id}-error` : undefined}
-                    isInvalid={Boolean(error)}
-                />
-                <Label htmlFor={id}>{label}</Label>
-            </div>
-            <InputError id={`${id}-error`} message={error} />
+        <Field orientation="horizontal" data-invalid={Boolean(error)}>
+            <Checkbox
+                id={id}
+                name={name}
+                value="1"
+                defaultSelected={defaultSelected}
+                aria-label={label}
+                aria-describedby={error ? `${id}-error` : undefined}
+                isInvalid={Boolean(error)}
+            />
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
         </Field>
     );
 }
@@ -149,24 +145,23 @@ export function CheckboxList({
     return (
         <FieldSet aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
             <FieldLegend variant="label">{label}</FieldLegend>
-            <div className="max-h-40 space-y-2 overflow-y-auto rounded-md border p-3">
-                {options.length === 0 && <p className="text-sm text-muted-foreground">No options available.</p>}
+            <FieldGroup className="max-h-40 overflow-y-auto rounded-md border p-3">
+                {options?.length === 0 && <p className="text-sm text-muted-foreground">No options available.</p>}
                 {options.map((option) => {
                     const optionId = `${id}-${option.id}`;
                     return (
-                        <div key={option.id} className="flex items-center gap-2">
+                        <Field key={option.id} orientation="horizontal" className="w-fit">
                             <Checkbox
                                 id={optionId}
                                 name={`${name}[]`}
                                 value={String(option.id)}
                                 defaultSelected={selected.some((value) => String(value) === String(option.id))}
-                                aria-label={option.name}
                             />
-                            <Label htmlFor={optionId}>{option.name}</Label>
-                        </div>
+                            <FieldLabel htmlFor={optionId}>{option.name}</FieldLabel>
+                        </Field>
                     );
                 })}
-            </div>
+            </FieldGroup>
             <InputError id={`${id}-error`} message={error} />
         </FieldSet>
     );
