@@ -9,7 +9,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
+import {
+    Field,
+    FieldContent,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+    FieldLegend,
+    FieldSet,
+    FieldTitle,
+} from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -115,29 +124,40 @@ export function SelectField({
 
 export function CheckboxField({
     label,
+    description,
     name,
     defaultSelected,
     error,
 }: Readonly<{
     label: string;
+    description?: string;
     name: string;
     defaultSelected?: boolean;
     error?: string;
 }>) {
     const id = useId();
     return (
-        <Field orientation="horizontal" data-invalid={Boolean(error)}>
-            <Checkbox
-                id={id}
-                name={name}
-                value="1"
-                defaultSelected={defaultSelected}
-                aria-label={label}
-                aria-describedby={error ? `${id}-error` : undefined}
-                isInvalid={Boolean(error)}
-            />
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        </Field>
+        <FieldGroup>
+            <FieldLabel htmlFor={id}>
+                <Field orientation="horizontal" data-invalid={Boolean(error)}>
+                    <Checkbox
+                        id={id}
+                        name={name}
+                        value="1"
+                        defaultSelected={defaultSelected}
+                        aria-label={label}
+                        aria-describedby={error ? `${id}-error` : undefined}
+                        isInvalid={Boolean(error)}
+                    />
+                    <FieldContent>
+                        <FieldTitle>{label}</FieldTitle>
+                        <Activity mode={description ? 'visible' : 'hidden'}>
+                            <FieldDescription>{description}</FieldDescription>
+                        </Activity>
+                    </FieldContent>
+                </Field>
+            </FieldLabel>
+        </FieldGroup>
     );
 }
 
