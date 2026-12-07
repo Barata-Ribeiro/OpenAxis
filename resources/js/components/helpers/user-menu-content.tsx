@@ -43,6 +43,7 @@ export function UserMenuContent({ user }: Readonly<Props>) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup aria-label="Session">
                 <DropdownMenuItem
+                    variant="destructive"
                     className="cursor-pointer"
                     textValue="Log out"
                     onAction={handleLogout}
