@@ -1,6 +1,7 @@
-import * as React from 'react';
 import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
+import { CheckIcon, ChevronRightIcon } from 'lucide-react';
+import * as React from 'react';
 import {
     composeRenderProps,
     Header as HeaderPrimitive,
@@ -14,7 +15,6 @@ import {
     type MenuItemProps as MenuItemPrimitiveProps,
     type MenuSectionProps as MenuSectionPrimitiveProps,
 } from 'react-aria-components';
-import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
 function DropdownMenuTrigger({ ...props }: Readonly<React.ComponentProps<typeof MenuTriggerPrimitive>>) {
     return <MenuTriggerPrimitive data-slot="dropdown-menu-trigger" {...props} />;
@@ -78,11 +78,11 @@ function DropdownMenuLabel({
 }
 
 const dropdownMenuItemVariants = cva(
-    'group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    'group/dropdown-menu-item relative flex cursor-default items-center outline-hidden transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     {
         variants: {
             selectionMode: {
-                none: "gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+                none: "gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive-foreground data-[variant=destructive]:focus:bg-destructive/90 data-[variant=destructive]:focus:text-destructive-foreground dark:data-[variant=destructive]:focus:bg-destructive/80 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive data-[variant=destructive]:hover:*:[svg]:text-destructive-foreground",
                 single: "gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 [&_svg:not([class*='size-'])]:size-4",
                 multiple:
                     "gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 [&_svg:not([class*='size-'])]:size-4",
@@ -212,14 +212,14 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'spa
 }
 
 export {
-    DropdownMenuTrigger,
     DropdownMenu,
     DropdownMenuGroup,
-    DropdownMenuLabel,
     DropdownMenuItem,
+    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuShortcut,
     DropdownMenuSub,
-    DropdownMenuSubTrigger,
     DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
+    DropdownMenuTrigger,
 };
