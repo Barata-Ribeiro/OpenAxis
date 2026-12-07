@@ -1,14 +1,14 @@
-import InputError from '@/components/common/input-error';
 import { FileUploadArea, type FileEntry } from '@/components/common/file-upload';
+import InputError from '@/components/common/input-error';
+import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import type { useProductImages } from '@/hooks/erp/use-product-images';
 import { fieldError, productImageTypes, scaledInput } from '@/lib/erp/forms';
 import type { FormErrors } from '@/types/erp/forms';
 import type { ProductFormData } from '@/types/erp/products';
-import { useId } from 'react';
+import { Activity, useId } from 'react';
 
 export function ProductFields({
     data,
@@ -30,18 +30,17 @@ export function ProductFields({
     return (
         <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2">
-                {!product && (
-                    <>
-                        <InputField name="sku" label="SKU" required maxLength={64} error={errors['sku']} />
-                        <SelectField
-                            name="unit_of_measure_id"
-                            label="Unit of measure"
-                            options={units}
-                            required
-                            error={errors['unit_of_measure_id']}
-                        />
-                    </>
-                )}
+                <Activity mode={!product ? 'visible' : 'hidden'}>
+                    <InputField name="sku" label="SKU" required maxLength={64} error={errors['sku']} />
+                    <SelectField
+                        name="unit_of_measure_id"
+                        label="Unit of measure"
+                        options={units}
+                        required
+                        error={errors['unit_of_measure_id']}
+                    />
+                </Activity>
+
                 <InputField
                     name="name"
                     label="Name"
@@ -90,6 +89,7 @@ export function ProductFields({
                 <CheckboxField
                     name="is_active"
                     label="Active"
+                    description="Indicates whether the product is active."
                     defaultSelected={product?.is_active ?? true}
                     error={errors['is_active']}
                 />
@@ -120,7 +120,7 @@ export function ProductFields({
                                         <img
                                             className="aspect-square w-full rounded-md border object-cover"
                                             src={image.url}
-                                            alt={`Product image ${index + 1}`}
+                                            alt={`Product ${index + 1}`}
                                         />
                                     )}
                                     <div className="flex items-center gap-2">
