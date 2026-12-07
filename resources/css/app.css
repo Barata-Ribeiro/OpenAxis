@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@inertiaui/modal-react/theme.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source "../node_modules/@inertiaui/modal-react/src";
 
 @custom-variant dark (&:is(.dark *));
 
