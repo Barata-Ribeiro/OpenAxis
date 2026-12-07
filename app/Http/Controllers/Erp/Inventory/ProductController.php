@@ -58,7 +58,7 @@ final class ProductController extends Controller
     {
         $product->load(['categories:id,name', 'unitOfMeasure', 'storageLocation']);
 
-        return $this->renderResource($request, 'erp/inventory/products/show', $this->indexRoute($request), 'product.index', [
+        return $this->renderResource($request, 'erp/inventory/products/show', $this->indexRoute(), 'product.index', [
             'title' => $product->name,
             'images' => $this->images($product),
             'details' => [
@@ -77,7 +77,7 @@ final class ProductController extends Controller
 
     public function edit(Request $request, Product $product): Modal|Response
     {
-        return $this->renderResource($request, 'erp/inventory/products/edit', $this->indexRoute($request), 'product.index', [
+        return $this->renderResource($request, 'erp/inventory/products/edit', $this->indexRoute(), 'product.index', [
             'title' => 'Edit '.$product->name,
             'id' => $product->id,
             'productForm' => $this->formData($product),
@@ -93,7 +93,7 @@ final class ProductController extends Controller
 
     public function archive(Request $request, Product $product): Modal|Response
     {
-        return $this->renderResource($request, 'erp/inventory/products/confirm-destroy', $this->indexRoute($request), 'product.index', [
+        return $this->renderResource($request, 'erp/inventory/products/confirm-destroy', $this->indexRoute(), 'product.index', [
             'title' => 'Archive '.$product->name,
             'id' => $product->getKey(),
         ]);
@@ -218,14 +218,12 @@ final class ProductController extends Controller
 
     private function redirect(Request $request, string $message): RedirectResponse
     {
-        return $this->resourceRedirect($request, $this->indexRoute($request), 'product.index', $message);
+        return $this->resourceRedirect($request, $this->indexRoute(), 'product.index', $message);
     }
 
-    private function indexRoute(Request $request): string
+    private function indexRoute(): string
     {
-        $previous = $request->header(Modal::HEADER_BASE_URL) ?? url()->previous();
-
-        return strtok($previous, '?') === route('erp.inventory.products.index')
+        return strtok(url()->previous(), '?') === route('erp.inventory.products.index')
             ? 'erp.inventory.products.index'
             : 'erp.inventory.index';
     }

@@ -5,12 +5,18 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { createInertiaApp } from '@inertiajs/react';
 import { echo } from '@inertiajs/react/echo';
-import { withModal } from '@inertiaui/modal-react';
+import { putConfig, withModal } from '@inertiaui/modal-react';
 import { configureEcho } from '@laravel/echo-react';
 
 configureEcho({ broadcaster: 'reverb' });
 
 const appName = import.meta.env['VITE_APP_NAME'] || 'Laravel';
+
+putConfig({
+    modal: {
+        maxWidth: '2xl',
+    },
+});
 
 void createInertiaApp({
     strictMode: true,

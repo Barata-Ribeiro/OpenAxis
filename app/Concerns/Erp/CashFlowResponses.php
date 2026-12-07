@@ -59,11 +59,8 @@ trait CashFlowResponses
             return to_route('dashboard');
         }
 
-        $base = route('erp.cash-flow.index');
-        $previous = $request->header(Modal::HEADER_BASE_URL) ?? url()->previous();
-
-        if (strtok($previous, '?') === $base) {
-            return redirect()->to($previous);
+        if (strtok(url()->previous(), '?') === route('erp.cash-flow.index')) {
+            return back()->closeModal();
         }
 
         return to_route('erp.cash-flow.index', ['tab' => match (true) {

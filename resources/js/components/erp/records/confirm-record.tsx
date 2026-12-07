@@ -23,7 +23,6 @@ export function ConfirmRecord({
                     options={{ preserveScroll: true }}
                     onStart={() => setProcessing(true)}
                     onFinish={() => setProcessing(false)}
-                    onSuccess={close}
                 >
                     {({ errors, processing }) => (
                         <>

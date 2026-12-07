@@ -1,6 +1,6 @@
-import Modal from '@/components/custom-ui/modal';
 import { Card, CardContent } from '@/components/ui/card';
 import { Head } from '@inertiajs/react';
+import { Modal } from '@inertiaui/modal-react';
 import { useState, type ReactNode } from 'react';
 
 export type RecordScreenProps = { title: string; modal?: boolean };
@@ -20,8 +20,14 @@ export function RecordScreen({
 
     if (modal) {
         return (
-            <Modal title={title} description={description} processing={processing}>
-                {(close) => children({ close, setProcessing })}
+            <Modal
+                title={title}
+                description={description}
+                scroll="inside"
+                closeButton={!processing}
+                closeExplicitly={processing}
+            >
+                {({ close }) => children({ close, setProcessing })}
             </Modal>
         );
     }
