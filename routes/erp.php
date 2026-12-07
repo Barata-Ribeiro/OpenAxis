@@ -31,7 +31,6 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
             Route::get('{product}', 'show')->withTrashed()->middleware('permission:product.show')->name('show');
             Route::get('{product}/edit', 'edit')->middleware('permission:product.edit')->name('edit');
             Route::patch('{product}', 'update')->middleware('permission:product.edit')->name('update');
-            Route::get('{product}/archive', 'archive')->middleware('permission:product.destroy')->name('archive');
             Route::patch('{product}/restore', 'restore')->withTrashed()->middleware('permission:product.destroy')->name('restore');
             Route::delete('{product}', 'destroy')->middleware('permission:product.destroy')->name('destroy');
         });
@@ -67,7 +66,6 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
             Route::get('{financialAccount}', 'show')->middleware('permission:financial-account.show')->name('show');
             Route::get('{financialAccount}/edit', 'edit')->middleware('permission:financial-account.edit')->name('edit');
             Route::patch('{financialAccount}', 'update')->middleware('permission:financial-account.edit')->defaults('kind', FinancialAccountType::Payable->value)->name('update');
-            Route::get('{financialAccount}/cancel', 'confirmDestroy')->middleware('permission:financial-account.cancel')->name('cancel');
             Route::delete('{financialAccount}', 'destroy')->middleware('permission:financial-account.cancel')->name('destroy');
             Route::controller(PayablePaymentController::class)->middleware(['permission:cash-entry.create', 'permission:financial-account.show'])->group(function (): void {
                 Route::get('{financialAccount}/payment', 'create')->name('confirm-payment');
@@ -89,9 +87,6 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
             $record = "$resource/{{$parameter}}";
             $canDestroy = "permission:$permission.destroy";
 
-            Route::get("$record/archive", [$controller, 'archive'])
-                ->whereNumber($parameter)->middleware($canDestroy)->name("$resource.archive");
-
             Route::patch("$record/restore", [$controller, 'restore'])
                 ->whereNumber($parameter)->name("$resource.restore")->withTrashed()->middleware($canDestroy);
 
@@ -111,13 +106,6 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
     Route::prefix('administrative')->name('administrative.')->group(function (): void {
         foreach (['user' => UserController::class, 'role' => RoleController::class] as $permission => $controller) {
             $resource = $permission.'s';
-            $record = "$resource/{{$permission}}";
-            $canDestroy = "permission:$permission.destroy";
-
-            Route::get("$record/archive", [$controller, 'confirmDestroy'])
-                ->whereNumber($permission)->middleware($canDestroy)->name("$resource.archive");
-            Route::get("$record/delete", [$controller, 'confirmDestroy'])
-                ->whereNumber($permission)->middleware($canDestroy)->name("$resource.confirm-destroy");
 
             Route::resource($resource, $controller)
                 ->parameters([$resource => $permission])
@@ -126,7 +114,7 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
                 ->middlewareFor(['create', 'store'], "permission:$permission.create")
                 ->middlewareFor('show', "permission:$permission.show")
                 ->middlewareFor(['edit', 'update'], "permission:$permission.edit")
-                ->middlewareFor('destroy', $canDestroy)
+                ->middlewareFor('destroy', "permission:$permission.destroy")
                 ->register();
         }
     });

@@ -84,14 +84,6 @@ final class StorageLocationController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Storage location updated.'));
     }
 
-    public function archive(Request $request, StorageLocation $location): Modal|Response
-    {
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Archive '.$location->name,
-            'id' => $location->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, StorageLocation $location): RedirectResponse
     {
         $this->writeResource(function () use ($location): void {

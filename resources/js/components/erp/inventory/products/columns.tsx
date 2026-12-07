@@ -122,10 +122,16 @@ export const columns = columnHelper.columns([
                     !row.deleted_at &&
                         row.quantity === 0 && {
                             label: 'Archive',
-                            href: products.archive.url(row.id),
+                            href: products.destroy.url(row.id),
+                            method: 'delete',
                             permissions: ['product.destroy'],
                             icon: Trash,
-                            destructive: true,
+                            confirmation: {
+                                title: `Archive ${row.name}?`,
+                                description: 'You can restore this product from the archive.',
+                                confirmText: 'Archive',
+                                variant: 'destructive',
+                            },
                         },
                     Boolean(row.deleted_at) && {
                         label: 'Restore',

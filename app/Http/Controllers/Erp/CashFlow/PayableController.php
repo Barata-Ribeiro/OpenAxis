@@ -68,16 +68,6 @@ final class PayableController extends Controller
         return $this->redirect($request, FinancialAccountType::Payable->value, __('Payable updated.'));
     }
 
-    public function confirmDestroy(Request $request, FinancialAccount $financialAccount): Modal|Response
-    {
-        $this->ensurePayable($financialAccount);
-
-        return $this->modal($request, 'erp/cash-flow/payables/confirm-destroy', [
-            'title' => 'Cancel '.$financialAccount->description,
-            'id' => $financialAccount->id,
-        ]);
-    }
-
     public function destroy(Request $request, FinancialAccount $financialAccount): RedirectResponse
     {
         $this->ensurePayable($financialAccount);

@@ -116,7 +116,7 @@ export function FormEditor({
 
     return (
         <RecordScreen {...props} description="Complete the fields below">
-            {({ close, setProcessing }) => (
+            {({ setProcessing }) => (
                 <Form
                     {...target}
                     transform={transform}
@@ -125,7 +125,6 @@ export function FormEditor({
                     options={{ preserveScroll: true }}
                     onStart={() => setProcessing(true)}
                     onFinish={() => setProcessing(false)}
-                    onSuccess={close}
                 >
                     {({ errors, processing }) => (
                         <>

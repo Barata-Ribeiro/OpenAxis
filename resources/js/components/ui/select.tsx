@@ -1,3 +1,4 @@
+import { useModal } from '@inertiaui/modal-react';
 import * as React from 'react';
 import { cn } from 'cn';
 import {
@@ -102,9 +103,12 @@ function SelectPopover({
     className?: string;
     children?: React.ReactNode;
 }) {
+    const modal = useModal();
+
     return (
         <PopoverPrimitive
             data-slot="select-content"
+            UNSTABLE_portalContainer={modal?.portalContainer ?? undefined}
             placement={placement}
             offset={offset}
             crossOffset={crossOffset}

@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\Testing\AssertableInertia as Assert;
 use InertiaUI\Modal\Modal;
+use InertiaUI\Modal\ModalServiceProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -38,13 +39,7 @@ it('lists archived records separately and restores them with the corresponding r
     $activeUrl = route("$resource.index", $filter);
     $archivedUrl = route("$resource.index", ['trashed' => 'only', ...$filter]);
 
-    $this->actingAs($actor)->get(route("$resource.archive", $id), [Modal::HEADER_BASE_URL => $activeUrl])
-        ->assertInertia(fn (Assert $response) => $response
-            ->component("$page/index")
-            ->where('_inertiaui_modal.component', "$page/confirm-destroy")
-            ->where('_inertiaui_modal.props.id', $id));
-
-    $this->from($activeUrl)->delete(route("$resource.destroy", $id))
+    $this->actingAs($actor)->from($activeUrl)->delete(route("$resource.destroy", $id))
         ->assertRedirect($activeUrl)
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => "$title archived."]);
     $this->assertSoftDeleted($record);
@@ -62,11 +57,8 @@ it('lists archived records separately and restores them with the corresponding r
 
     $this->get(route("$resource.show", $id), [
         Modal::HEADER_BASE_URL => $archivedUrl,
-    ])->assertInertia(fn (Assert $response) => $response
-        ->component("$page/index")
-        ->where('_inertiaui_modal.component', "$page/show")
-        ->where('_inertiaui_modal.props.title', $name)
-        ->where('_inertiaui_modal.props.modal', true));
+    ])->assertModal("$page/show", route("$resource.index", ['trashed' => 'only', ...$filter], absolute: false))
+        ->assertInertia(fn (Assert $response) => $response->where('title', $name)->where('modal', true));
     $this->get(route("$resource.edit", $id))->assertNotFound();
 
     $this->from($archivedUrl)->patch(route("$resource.restore", $id))
@@ -107,6 +99,7 @@ it('uses the payment method pages and validates updates against the bound record
     $values = ['name' => 'Test terminal', 'fee_type' => 'percentage', 'fee_rate' => 150, 'is_active' => true];
     $this->post(route('erp.settings.payment-methods.store'), $values)
         ->assertRedirect(route('dashboard'))
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE)
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment method created.']);
     $method = PaymentMethod::query()->where('name', $values['name'])->firstOrFail();
     $other = PaymentMethod::factory()->create();
@@ -162,10 +155,9 @@ it('shows every assigned permission with its title in the administrative role de
     $role = Role::create(['name' => 'User manager'])->givePermissionTo([$list, $create]);
 
     $this->actingAs($actor)->get(route('erp.administrative.roles.show', $role))
+        ->assertModal('erp/administrative/roles/show', route('erp.administrative.roles.index', absolute: false))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('erp/administrative/roles/index')
-            ->where('_inertiaui_modal.component', 'erp/administrative/roles/show')
-            ->where('_inertiaui_modal.props.details.Permissions.badges', [
+            ->where('details.Permissions.badges', [
                 ['id' => $create->id, 'label' => 'Create user'],
                 ['id' => $list->id, 'label' => 'List users'],
             ]));
@@ -232,16 +224,12 @@ it('rejects a malformed role selection in the administrative users filter', func
     ]]))->assertUnprocessable()->assertJsonValidationErrors('table.filters');
 });
 
-it('uses permanent deletion confirmations for users and roles while enforcing protected records', function (): void {
+it('permanently deletes users and roles while enforcing protected records', function (): void {
     $actor = User::factory()->create()->givePermissionTo(['user.index', 'user.destroy', 'role.index', 'role.destroy']);
     $role = Role::create(['name' => 'Temporary role']);
     $user = User::factory()->create()->assignRole($role);
     $this->actingAs($actor);
 
-    $this->get(route('erp.administrative.roles.confirm-destroy', $role))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('erp/administrative/roles/index')
-            ->where('_inertiaui_modal.component', 'erp/administrative/roles/confirm-destroy'));
     $this->deleteJson(route('erp.administrative.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
     $this->deleteJson(route('erp.administrative.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
     $this->deleteJson(route('erp.administrative.roles.destroy', Role::findByName('super-admin')))->assertForbidden();

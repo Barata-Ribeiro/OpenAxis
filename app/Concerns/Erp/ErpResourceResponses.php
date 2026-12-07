@@ -66,10 +66,11 @@ trait ErpResourceResponses
             return to_route('dashboard');
         }
 
-        $base = route($index);
-        $previous = $request->header(Modal::HEADER_BASE_URL) ?? url()->previous();
+        if (strtok(url()->previous(), '?') === route($index)) {
+            return back()->closeModal();
+        }
 
-        return redirect()->to(strtok($previous, '?') === $base ? $previous : $base);
+        return to_route($index);
     }
 
     /** @param Closure(): mixed $write */

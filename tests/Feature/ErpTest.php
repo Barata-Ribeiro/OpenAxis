@@ -19,6 +19,8 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use InertiaUI\Modal\Modal;
+use InertiaUI\Modal\ModalServiceProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -298,13 +300,23 @@ it('reports period totals and settles only the remaining balance once', function
 
     $this->get(route('erp.cash-flow.index', ['tab' => 'payables']))->assertInertia(fn (Assert $page) => $page
         ->where('table.rows.0.status', 'partially_paid'));
-    $this->get(route('erp.cash-flow.payables.show', $payable))->assertInertia(fn (Assert $page) => $page
-        ->where('_inertiaui_modal.props.details.Status', 'Partially Paid'));
+    $this->get(route('erp.cash-flow.payables.show', $payable))
+        ->assertModal('erp/cash-flow/payables/show', route('erp.cash-flow.index', absolute: false))
+        ->assertInertia(fn (Assert $page) => $page->where('details.Status', 'Partially Paid'));
     $payment = ['payment_method_id' => $method->id, 'occurred_at' => now()->format('Y-m-d\TH:i'), 'expected_amount_cents' => 300];
     $url = route('erp.cash-flow.payables.pay', $payable);
-    $this->postJson($url, [...$payment, 'expected_amount_cents' => 500])->assertUnprocessable()->assertJsonValidationErrors('record');
-    $cashFlow = route('erp.cash-flow.index', ['tab' => 'payables', 'period' => 'month']);
-    $this->post($url, $payment, ['X-InertiaUI-Modal-Base-Url' => $cashFlow])->assertRedirect($cashFlow)
+    $form = route('erp.cash-flow.payables.confirm-payment', $payable);
+    $query = ['tab' => 'payables', 'period' => 'month'];
+    $cashFlow = route('erp.cash-flow.index', $query);
+    $headers = [Modal::HEADER_BASE_URL => route('erp.cash-flow.index', $query, absolute: false)];
+    $this->get($form, $headers)->assertModal('erp/cash-flow/payables/payments/create', $headers[Modal::HEADER_BASE_URL]);
+    $this->from($form)->post($url, [...$payment, 'expected_amount_cents' => 500], $headers)
+        ->assertRedirect($cashFlow)
+        ->assertSessionHasErrors('record')
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
+    $this->from($form)->post($url, $payment, $headers)
+        ->assertRedirect($cashFlow)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE, 'top')
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Payment recorded.']);
     $this->postJson($url, $payment)->assertUnprocessable()->assertJsonValidationErrors('record');
 

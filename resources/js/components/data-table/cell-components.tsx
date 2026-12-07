@@ -14,7 +14,7 @@ import { renderInertiaLink } from '@/lib/inertia-link';
 import { cn } from '@/lib/utils';
 import type { Permission } from '@/types/role-permission';
 import { router } from '@inertiajs/react';
-import { useModalStack } from '@inertiaui/modal-react';
+import { confirm, visitModal, type ConfirmOptions } from '@inertiaui/modal-react';
 import { Subscribe } from '@tanstack/react-table';
 import { formatDate } from 'date-fns/format';
 import { ChevronDown, ChevronRight, Copy, EllipsisVertical, type LucideIcon } from 'lucide-react';
@@ -25,9 +25,7 @@ export type RowAction = {
     href: string;
     icon: LucideIcon;
     permissions?: readonly Permission['name'][];
-    destructive?: boolean;
-    method?: 'patch';
-};
+} & ({ method?: 'patch'; confirmation?: never } | { method: 'delete'; confirmation: ConfirmOptions });
 
 export function SelectCell(): React.ReactNode {
     const cell = useCellContext();
@@ -107,7 +105,6 @@ export function ActionsCell({
 }: Readonly<{ actions: readonly (RowAction | false)[]; modal?: boolean }>): React.ReactNode {
     const { copy } = useClipboard();
     const { can } = usePermission();
-    const { visitModal } = useModalStack();
     const cell = useCellContext();
     const availableActions = actions.filter(
         (action): action is RowAction =>
@@ -132,6 +129,19 @@ export function ActionsCell({
         else toast.error('Could not copy row');
     }
 
+    async function submitAction(href: string, method: 'patch' | 'delete', confirmation?: ConfirmOptions) {
+        if (confirmation && !(await confirm(confirmation))) return;
+
+        router.visit(href, {
+            method,
+            preserveScroll: true,
+            preserveState: true,
+            onError: (errors) => {
+                toast.error(errors['record'] ?? 'Could not complete action');
+            },
+        });
+    }
+
     return (
         <DropdownMenuTrigger>
             <Button variant="ghost" size="icon-sm" aria-label="Row actions">
@@ -148,22 +158,31 @@ export function ActionsCell({
                         <DropdownMenuSeparator />
                     </>
                 )}
-                {availableActions.map(({ href, label, icon: Icon, destructive, method }) => {
-                    const modalActionConfig = {
-                        onAction: () =>
-                            void visitModal(href, { navigate: true }).catch(() => toast.error('Could not open action')),
-                    };
-                    const linkActionConfig = { href, render: renderInertiaLink(href) };
-                    const actionConfig = modal ? modalActionConfig : linkActionConfig;
+                {availableActions.map(({ href, label, icon: Icon, method, confirmation }) => {
+                    let actionConfig;
+
+                    if (method) {
+                        actionConfig = {
+                            onAction: () =>
+                                void submitAction(href, method, confirmation).catch(() =>
+                                    toast.error('Could not complete action'),
+                                ),
+                        };
+                    } else if (modal) {
+                        actionConfig = {
+                            onAction: () =>
+                                void visitModal(href, { navigate: true }).catch(() =>
+                                    toast.error('Could not open action'),
+                                ),
+                        };
+                    } else actionConfig = { href, render: renderInertiaLink(href) };
 
                     return (
                         <DropdownMenuItem
                             key={label}
                             textValue={label}
-                            variant={destructive ? 'destructive' : 'default'}
-                            {...(method === 'patch'
-                                ? { onAction: () => router.patch(href, {}, { preserveScroll: true }) }
-                                : actionConfig)}
+                            variant={confirmation?.variant ?? 'default'}
+                            {...actionConfig}
                         >
                             <Icon aria-hidden data-icon="inline-start" />
                             {label}

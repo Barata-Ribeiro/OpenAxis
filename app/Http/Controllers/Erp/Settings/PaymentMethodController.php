@@ -88,14 +88,6 @@ final class PaymentMethodController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Payment method updated.'));
     }
 
-    public function archive(Request $request, PaymentMethod $paymentMethod): Modal|Response
-    {
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Archive '.$paymentMethod->name,
-            'id' => $paymentMethod->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, PaymentMethod $paymentMethod): RedirectResponse
     {
         $this->writeResource(fn () => PaymentMethod::query()->whereKey($paymentMethod->getKey())->lockForUpdate()->firstOrFail()->delete());

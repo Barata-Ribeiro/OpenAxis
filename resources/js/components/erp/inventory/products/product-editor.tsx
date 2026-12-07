@@ -29,7 +29,7 @@ export function ProductEditor({
 
     return (
         <RecordScreen {...props} description="Complete the product fields">
-            {({ close, setProcessing }) => (
+            {({ setProcessing }) => (
                 <Form
                     {...target}
                     transform={transform}
@@ -38,7 +38,6 @@ export function ProductEditor({
                     options={{ preserveScroll: true }}
                     onStart={() => setProcessing(true)}
                     onFinish={() => setProcessing(false)}
-                    onSuccess={close}
                 >
                     {({ errors, processing, progress }) => (
                         <>

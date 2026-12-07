@@ -85,14 +85,6 @@ final class CategoryController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Product category updated.'));
     }
 
-    public function archive(Request $request, Category $category): Modal|Response
-    {
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Archive '.$category->name,
-            'id' => $category->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, Category $category): RedirectResponse
     {
         $this->writeResource(fn () => Category::query()->whereKey($category->getKey())->lockForUpdate()->firstOrFail()->delete());
