@@ -15021,21 +15021,17 @@ namespace Illuminate\Support\Facades {
      */
     class Redirect {
         /**
-         * Create a new redirect response to the previous location or a modal base URL.
-         *
-         * This method overrides the parent's 'back' method to handle modal-specific redirects.
-         * If a modal base URL is present in the request header, it redirects to that URL.
-         * Otherwise, it falls back to the parent's behavior.
+         * Create a new redirect response to the previous location.
          *
          * @param int $status
          * @param array $headers
-         * @param bool $fallback
+         * @param mixed $fallback
          * @return \Illuminate\Http\RedirectResponse
          * @static
          */
         public static function back($status = 302, $headers = [], $fallback = false)
         {
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->back($status, $headers, $fallback);
         }
 
@@ -15049,8 +15045,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function refresh($status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->refresh($status, $headers);
         }
 
@@ -15066,8 +15061,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function guest($path, $status = 302, $headers = [], $secure = null)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->guest($path, $status, $headers, $secure);
         }
 
@@ -15083,8 +15077,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function intended($default = '/', $status = 302, $headers = [], $secure = null)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->intended($default, $status, $headers, $secure);
         }
 
@@ -15100,8 +15093,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function to($path, $status = 302, $headers = [], $secure = null)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->to($path, $status, $headers, $secure);
         }
 
@@ -15116,8 +15108,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function away($path, $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->away($path, $status, $headers);
         }
 
@@ -15132,8 +15123,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function secure($path, $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->secure($path, $status, $headers);
         }
 
@@ -15149,8 +15139,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function route($route, $parameters = [], $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->route($route, $parameters, $status, $headers);
         }
 
@@ -15167,8 +15156,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function signedRoute($route, $parameters = [], $expiration = null, $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->signedRoute($route, $parameters, $expiration, $status, $headers);
         }
 
@@ -15185,8 +15173,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function temporarySignedRoute($route, $expiration, $parameters = [], $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->temporarySignedRoute($route, $expiration, $parameters, $status, $headers);
         }
 
@@ -15202,8 +15189,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function action($action, $parameters = [], $status = 302, $headers = [])
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->action($action, $parameters, $status, $headers);
         }
 
@@ -15215,8 +15201,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function getUrlGenerator()
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->getUrlGenerator();
         }
 
@@ -15229,8 +15214,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function setSession($session)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             $instance->setSession($session);
         }
 
@@ -15242,8 +15226,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function getIntendedUrl()
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->getIntendedUrl();
         }
 
@@ -15251,13 +15234,12 @@ namespace Illuminate\Support\Facades {
          * Set the "intended" URL in the session.
          *
          * @param string $url
-         * @return \InertiaUI\Modal\Redirector
+         * @return \Illuminate\Routing\Redirector
          * @static
          */
         public static function setIntendedUrl($url)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            /** @var \InertiaUI\Modal\Redirector $instance */
+            /** @var \Illuminate\Routing\Redirector $instance */
             return $instance->setIntendedUrl($url);
         }
 
@@ -15272,8 +15254,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function macro($name, $macro)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            \InertiaUI\Modal\Redirector::macro($name, $macro);
+            \Illuminate\Routing\Redirector::macro($name, $macro);
         }
 
         /**
@@ -15287,8 +15268,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function mixin($mixin, $replace = true)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            \InertiaUI\Modal\Redirector::mixin($mixin, $replace);
+            \Illuminate\Routing\Redirector::mixin($mixin, $replace);
         }
 
         /**
@@ -15300,8 +15280,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function hasMacro($name)
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            return \InertiaUI\Modal\Redirector::hasMacro($name);
+            return \Illuminate\Routing\Redirector::hasMacro($name);
         }
 
         /**
@@ -15312,8 +15291,7 @@ namespace Illuminate\Support\Facades {
          */
         public static function flushMacros()
         {
-            //Method inherited from \Illuminate\Routing\Redirector 
-            \InertiaUI\Modal\Redirector::flushMacros();
+            \Illuminate\Routing\Redirector::flushMacros();
         }
 
             }
@@ -19520,17 +19498,6 @@ namespace Illuminate\Support\Facades {
         public static function inertia($uri, $component, $props = [])
         {
             return \Illuminate\Routing\Router::inertia($uri, $component, $props);
-        }
-
-        /**
-         * @see \InertiaUI\Modal\ModalServiceProvider::boot()
-         * @param mixed $request
-         * @return void
-         * @static
-         */
-        public static function setCurrentRequest($request)
-        {
-            \Illuminate\Routing\Router::setCurrentRequest($request);
         }
 
         /**
@@ -26653,6 +26620,19 @@ namespace Illuminate\Http {
             return \Illuminate\Http\RedirectResponse::preserveFragment();
         }
 
+        /**
+         * @see \InertiaUI\Modal\ModalServiceProvider::registerCloseModalMacros()
+         * @param bool $all
+         * @param int $levels
+         * @param mixed|null $result
+         * @return \Illuminate\Http\RedirectResponse
+         * @static
+         */
+        public static function closeModal($all = false, $levels = 1, $result = null)
+        {
+            return \Illuminate\Http\RedirectResponse::closeModal($all, $levels, $result);
+        }
+
             }
     }
 
@@ -26669,17 +26649,6 @@ namespace Illuminate\Routing {
         public static function inertia($uri, $component, $props = [])
         {
             return \Illuminate\Routing\Router::inertia($uri, $component, $props);
-        }
-
-        /**
-         * @see \InertiaUI\Modal\ModalServiceProvider::boot()
-         * @param mixed $request
-         * @return void
-         * @static
-         */
-        public static function setCurrentRequest($request)
-        {
-            \Illuminate\Routing\Router::setCurrentRequest($request);
         }
 
         /**
@@ -26921,6 +26890,18 @@ namespace Illuminate\Testing {
             return \Illuminate\Testing\TestResponse::assertInertiaFlashMissing($key);
         }
 
+        /**
+         * @see \InertiaUI\Modal\ModalServiceProvider::registerTestingMacros()
+         * @param string|null $component
+         * @param string|null $baseUrl
+         * @return \Illuminate\Testing\TestResponse
+         * @static
+         */
+        public static function assertModal($component = null, $baseUrl = null)
+        {
+            return \Illuminate\Testing\TestResponse::assertModal($component, $baseUrl);
+        }
+
             }
     }
 
@@ -26929,7 +26910,7 @@ namespace Inertia {
      */
     class ResponseFactory {
         /**
-         * @see \InertiaUI\Modal\ModalServiceProvider::boot()
+         * @see \InertiaUI\Modal\ModalServiceProvider::registerModalMacro()
          * @param mixed $component
          * @param mixed $props
          * @return \InertiaUI\Modal\Modal
@@ -26940,18 +26921,17 @@ namespace Inertia {
             return \Inertia\ResponseFactory::modal($component, $props);
         }
 
-            }
-    /**
-     */
-    class Response {
         /**
-         * @see \InertiaUI\Modal\ModalServiceProvider::boot()
-         * @return array
+         * @see \InertiaUI\Modal\ModalServiceProvider::registerCloseModalMacros()
+         * @param bool $all
+         * @param int $levels
+         * @param mixed|null $result
+         * @return void
          * @static
          */
-        public static function toArray()
+        public static function closeModal($all = false, $levels = 1, $result = null)
         {
-            return \Inertia\Response::toArray();
+            \Inertia\ResponseFactory::closeModal($all, $levels, $result);
         }
 
             }
