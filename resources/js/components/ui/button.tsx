@@ -1,6 +1,6 @@
-import type * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import type * as React from 'react';
 import {
     Button as ButtonPrimitive,
     Link as LinkPrimitive,
@@ -20,7 +20,7 @@ const buttonVariants = cva(
                     'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
                 ghost: 'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
                 destructive:
-                    'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+                    'bg-destructive/90 text-destructive-foreground hover:bg-destructive/80 focus-visible:border-destructive/60 focus-visible:ring-destructive/80 dark:bg-destructive/80 dark:hover:bg-destructive/70 dark:focus-visible:ring-destructive/60',
                 link: 'text-primary underline-offset-4 hover:underline',
             },
             size: {
@@ -83,4 +83,4 @@ function LinkButton({
     );
 }
 
-export { Button, LinkButton, buttonVariants };
+export { Button, buttonVariants, LinkButton };
