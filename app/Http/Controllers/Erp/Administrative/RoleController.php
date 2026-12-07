@@ -93,17 +93,6 @@ final class RoleController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Role updated.'));
     }
 
-    public function confirmDestroy(Request $request, Role $role): Modal|Response
-    {
-        $this->ensureGuard($role);
-        $this->authorizeChange($request->user(), $role);
-
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Delete '.$role->name,
-            'id' => $role->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, Role $role): RedirectResponse
     {
         $this->writeResource(function () use ($request, $role): void {

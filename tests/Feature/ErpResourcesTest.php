@@ -39,11 +39,7 @@ it('lists archived records separately and restores them with the corresponding r
     $activeUrl = route("$resource.index", $filter);
     $archivedUrl = route("$resource.index", ['trashed' => 'only', ...$filter]);
 
-    $this->actingAs($actor)->get(route("$resource.archive", $id), [Modal::HEADER_BASE_URL => $activeUrl])
-        ->assertModal("$page/confirm-destroy", route("$resource.index", $filter, absolute: false))
-        ->assertInertia(fn (Assert $response) => $response->where('id', $id));
-
-    $this->from($activeUrl)->delete(route("$resource.destroy", $id))
+    $this->actingAs($actor)->from($activeUrl)->delete(route("$resource.destroy", $id))
         ->assertRedirect($activeUrl)
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => "$title archived."]);
     $this->assertSoftDeleted($record);
@@ -228,14 +224,12 @@ it('rejects a malformed role selection in the administrative users filter', func
     ]]))->assertUnprocessable()->assertJsonValidationErrors('table.filters');
 });
 
-it('uses permanent deletion confirmations for users and roles while enforcing protected records', function (): void {
+it('permanently deletes users and roles while enforcing protected records', function (): void {
     $actor = User::factory()->create()->givePermissionTo(['user.index', 'user.destroy', 'role.index', 'role.destroy']);
     $role = Role::create(['name' => 'Temporary role']);
     $user = User::factory()->create()->assignRole($role);
     $this->actingAs($actor);
 
-    $this->get(route('erp.administrative.roles.confirm-destroy', $role))
-        ->assertModal('erp/administrative/roles/confirm-destroy', route('erp.administrative.roles.index', absolute: false));
     $this->deleteJson(route('erp.administrative.roles.destroy', $role))->assertUnprocessable()->assertJsonValidationErrors('record');
     $this->deleteJson(route('erp.administrative.users.destroy', $actor))->assertUnprocessable()->assertJsonValidationErrors('record');
     $this->deleteJson(route('erp.administrative.roles.destroy', Role::findByName('super-admin')))->assertForbidden();

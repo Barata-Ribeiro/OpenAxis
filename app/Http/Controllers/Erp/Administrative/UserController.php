@@ -101,16 +101,6 @@ final class UserController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('User updated.'));
     }
 
-    public function confirmDestroy(Request $request, User $user): Modal|Response
-    {
-        $this->authorizeChange($request->user(), $user);
-
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Delete '.$user->name,
-            'id' => $user->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, User $user): RedirectResponse
     {
         $this->writeResource(function () use ($request, $user): void {

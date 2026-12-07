@@ -83,14 +83,6 @@ final class UnitOfMeasureController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Unit of measure updated.'));
     }
 
-    public function archive(Request $request, UnitOfMeasure $unit): Modal|Response
-    {
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Archive '.$unit->name,
-            'id' => $unit->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, UnitOfMeasure $unit): RedirectResponse
     {
         $this->writeResource(fn () => UnitOfMeasure::query()->whereKey($unit->getKey())->lockForUpdate()->firstOrFail()->delete());

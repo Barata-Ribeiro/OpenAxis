@@ -91,14 +91,6 @@ final class ProductController extends Controller
         return $this->redirect($request, __('Product updated.'));
     }
 
-    public function archive(Request $request, Product $product): Modal|Response
-    {
-        return $this->renderResource($request, 'erp/inventory/products/confirm-destroy', $this->indexRoute(), 'product.index', [
-            'title' => 'Archive '.$product->name,
-            'id' => $product->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, Product $product): RedirectResponse
     {
         DB::transaction(function () use ($product): void {

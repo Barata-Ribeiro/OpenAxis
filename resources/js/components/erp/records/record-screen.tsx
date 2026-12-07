@@ -13,7 +13,7 @@ export function RecordScreen({
 }: Readonly<
     RecordScreenProps & {
         description: string;
-        children: (state: { close?: () => void; setProcessing: (processing: boolean) => void }) => ReactNode;
+        children: (state: { setProcessing: (processing: boolean) => void }) => ReactNode;
     }
 >) {
     const [processing, setProcessing] = useState(false);
@@ -27,7 +27,7 @@ export function RecordScreen({
                 closeButton={!processing}
                 closeExplicitly={processing}
             >
-                {({ close }) => children({ close, setProcessing })}
+                {children({ setProcessing })}
             </Modal>
         );
     }

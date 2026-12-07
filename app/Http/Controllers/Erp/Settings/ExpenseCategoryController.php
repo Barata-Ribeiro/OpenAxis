@@ -83,14 +83,6 @@ final class ExpenseCategoryController extends Controller
         return $this->resourceRedirect($request, self::INDEX_ROUTE, self::INDEX_PERMISSION, __('Expense category updated.'));
     }
 
-    public function archive(Request $request, ExpenseCategory $expenseCategory): Modal|Response
-    {
-        return $this->renderResource($request, self::PAGE.'/confirm-destroy', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
-            'title' => 'Archive '.$expenseCategory->name,
-            'id' => $expenseCategory->getKey(),
-        ]);
-    }
-
     public function destroy(Request $request, ExpenseCategory $expenseCategory): RedirectResponse
     {
         $this->writeResource(function () use ($expenseCategory): void {

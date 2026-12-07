@@ -95,10 +95,17 @@ export const columns = columnHelper.columns([
                     },
                     Number(row.outstanding_cents) === Math.round(Number(row.amount) * 100) && {
                         label: 'Cancel',
-                        href: payables.cancel.url(row.id),
+                        href: payables.destroy.url(row.id),
+                        method: 'delete',
                         permissions: ['financial-account.cancel'],
                         icon: CircleX,
-                        destructive: true,
+                        confirmation: {
+                            title: `Cancel ${row.description}?`,
+                            description: 'This cancels the unpaid obligation.',
+                            confirmText: 'Cancel payable',
+                            cancelText: 'Keep payable',
+                            variant: 'destructive',
+                        },
                     },
                 ]}
             />
