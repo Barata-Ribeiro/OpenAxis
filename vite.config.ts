@@ -33,6 +33,7 @@ export default defineConfig({
             fonts: [
                 bunny('Inter', { weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] }),
                 bunny('JetBrains Mono', { weights: [100, 200, 300, 400, 500, 600, 700, 800] }),
+                bunny('Noto Serif Georgian', { weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] }),
             ],
         }),
         inertia({ ssr: { cluster: true } }),
@@ -60,7 +61,6 @@ export default defineConfig({
     server: {
         host: 'openaxis.test',
         port: 5173,
-        hmr: { host: 'openaxis.test', overlay: false },
         watch: {
             usePolling: false,
             ignored: IGNORE_PATTERNS,
