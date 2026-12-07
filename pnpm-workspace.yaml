@@ -27,6 +27,8 @@ minimumReleaseAgeExclude:
     - '@types/react@19.3.3'
     - fontaine@1.1.0
     - '@tanstack/intent@0.5.7'
+    - '@inertiaui/modal-react@4.0.1'
+    - '@inertiaui/vanilla@1.15.0'
 permissions:
     '@tanstack/charts':
         skills:
