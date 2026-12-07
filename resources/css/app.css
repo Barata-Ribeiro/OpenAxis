@@ -8,57 +8,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --container-welcome: 335px;
-
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
-
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-}
-
 :root {
     --background: oklch(0.9706 0.0017 67.8024);
     --foreground: oklch(0.1994 0.0039 106.749);
@@ -94,8 +43,8 @@
     --sidebar-border: oklch(0.9236 0.008 73.7406);
     --sidebar-ring: oklch(0.623 0.214 259.815);
     --font-sans: Inter, system-ui, sans-serif;
-    --font-serif: Inter, ui-sans-serif, sans-serif, system-ui;
     --font-mono: JetBrains Mono, monospace;
+    --font-serif: Noto Serif Georgian, ui-sans-serif, sans-serif, system-ui;
     --shadow-color: #000000;
     --shadow-opacity: 0.1;
     --shadow-blur: 4px;
@@ -150,8 +99,8 @@
     --sidebar-ring: oklch(0.668 0.22 31.1321);
     --radius: 0rem;
     --font-sans: Inter, system-ui, sans-serif;
-    --font-serif: Inter, ui-sans-serif, sans-serif, system-ui;
     --font-mono: JetBrains Mono, monospace;
+    --font-serif: Noto Serif Georgian, ui-sans-serif, sans-serif, system-ui;
     --shadow-color: #000000;
     --shadow-opacity: 0.5;
     --shadow-blur: 8px;
@@ -171,16 +120,19 @@
 }
 
 @theme inline {
+    --container-welcome: 335px;
+
     --font-sans: Inter, system-ui, sans-serif;
     --font-mono: JetBrains Mono, monospace;
-    --font-serif: Inter, ui-sans-serif, sans-serif, system-ui;
-    --radius: 0rem;
+    --font-serif: Noto Serif Georgian, ui-sans-serif, sans-serif, system-ui;
+
     --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
     --tracking-tight: calc(var(--tracking-normal) - 0.025em);
     --tracking-wide: calc(var(--tracking-normal) + 0.025em);
     --tracking-wider: calc(var(--tracking-normal) + 0.05em);
     --tracking-widest: calc(var(--tracking-normal) + 0.1em);
     --tracking-normal: var(--tracking-normal);
+
     --shadow-2xl: var(--shadow-2xl);
     --shadow-xl: var(--shadow-xl);
     --shadow-lg: var(--shadow-lg);
@@ -189,13 +141,17 @@
     --shadow-sm: var(--shadow-sm);
     --shadow-xs: var(--shadow-xs);
     --shadow-2xs: var(--shadow-2xs);
+
     --spacing: var(--spacing);
+
     --letter-spacing: var(--letter-spacing);
+
     --shadow-offset-y: var(--shadow-offset-y);
     --shadow-offset-x: var(--shadow-offset-x);
     --shadow-spread: var(--shadow-spread);
     --shadow-blur: var(--shadow-blur);
     --shadow-opacity: var(--shadow-opacity);
+
     --color-shadow-color: var(--shadow-color);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -229,6 +185,8 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+
+    --radius: 0rem;
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -266,6 +224,15 @@
     [data-view-transition='app-content'] {
         contain: layout style paint;
         view-transition-name: app-content;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-serif);
     }
 }
 
