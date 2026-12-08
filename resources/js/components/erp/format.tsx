@@ -2,7 +2,7 @@ import { useErpFormatting, useErpLocale } from '@/hooks/erp/use-erp-formatting';
 
 export function ErpDate({ value, withTime = false }: Readonly<{ value: string | null; withTime?: boolean }>) {
     const { date } = useErpFormatting();
-    return value ? <time dateTime={value.replace(' ', 'T')}>{date(value, withTime)}</time> : '—';
+    return value ? <time dateTime={value.replace(' ', 'T')}>{date(value, { withTime })}</time> : '—';
 }
 
 export function ErpMoney({ amount }: Readonly<{ amount: number }>) {
