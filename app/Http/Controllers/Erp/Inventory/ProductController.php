@@ -61,17 +61,7 @@ final class ProductController extends Controller
         return $this->renderResource($request, 'erp/inventory/products/show', $this->indexRoute(), 'product.index', [
             'title' => $product->name,
             'images' => $this->images($product),
-            'details' => [
-                'SKU' => $product->sku,
-                'Status' => $product->trashed() ? 'Archived' : ($product->is_active ? 'Active' : 'Inactive'),
-                'Description' => $product->description,
-                'Unit of measure' => $product->unitOfMeasure->name,
-                'Preferred location' => $product->storageLocation?->name,
-                'Categories' => $product->categories->pluck('name')->implode(', '),
-                'Current quantity' => $product->currentStockMilliunits() / 1000,
-                'Reference unit cost' => ['cents' => $product->cost_price_cents],
-                'Sale price' => ['cents' => $product->sale_price_cents],
-            ],
+            'details' => $product,
         ]);
     }
 
