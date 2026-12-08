@@ -27,13 +27,15 @@ const columnHelper = createAppColumnHelper<ProductRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('sku', {
-        header: 'SKU',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'SKU', variant: 'text' },
     }),
     columnHelper.display({
         id: 'image',
-        header: 'Image',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Image' },
+        enableHiding: false,
+        enablePinning: false,
         cell: ({ row }) =>
             row.original.image ? (
                 <img
@@ -51,30 +53,30 @@ export const columns = columnHelper.columns([
             ),
     }),
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
     }),
     columnHelper.accessor('quantity', {
-        header: 'Current quantity',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Current quantity', variant: 'number' },
         cell: ({ getValue }) => <ErpQuantity amount={getValue()} />,
     }),
     columnHelper.accessor('unit', {
-        header: 'Unit of measure',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Unit of measure', variant: 'text' },
     }),
     columnHelper.accessor('expires_on', {
-        header: 'Expiry date',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Expiry date', variant: 'date' },
         cell: ({ getValue }) => <ErpDate value={getValue()} />,
     }),
     columnHelper.accessor('days_remaining', {
-        header: 'Days remaining',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Days remaining', variant: 'number' },
         cell: ({ getValue }) => getValue() ?? '—',
     }),
     columnHelper.accessor('status', {
-        header: 'Status',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Status', variant: 'select', options: choices(statuses) },
         cell: ({ getValue }) => (
             <Badge variant={['critical', 'expired', 'out_of_stock'].includes(getValue()) ? 'destructive' : 'secondary'}>
@@ -83,30 +85,31 @@ export const columns = columnHelper.columns([
         ),
     }),
     columnHelper.accessor('minimum_stock', {
-        header: 'Minimum stock',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Minimum stock', variant: 'number' },
         cell: ({ getValue }) => <ErpQuantity amount={getValue()} />,
     }),
     columnHelper.accessor('category', {
-        header: 'Category',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Category', variant: 'text' },
         cell: ({ getValue }) => getValue() || '—',
     }),
     columnHelper.accessor('average_cost', {
-        header: 'Average unit cost',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Average unit cost', variant: 'number' },
         cell: ({ getValue }) => <ErpMoney amount={getValue()} />,
     }),
     columnHelper.accessor('current_value', {
-        header: 'Current value',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Current value', variant: 'number' },
         cell: ({ getValue }) => <ErpMoney amount={getValue()} />,
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row: { original: row } }) => (
             <cell.ActionsCell

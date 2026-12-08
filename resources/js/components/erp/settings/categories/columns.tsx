@@ -13,15 +13,16 @@ const columnHelper = createAppColumnHelper<CategoryRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => <cell.ActionsCell actions={recordActions(row.original, routes, 'category')} modal />,
     }),

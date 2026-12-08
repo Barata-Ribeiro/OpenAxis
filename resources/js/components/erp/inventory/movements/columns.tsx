@@ -18,37 +18,38 @@ const columnHelper = createAppColumnHelper<MovementRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('occurred_at', {
-        header: 'Date and time',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Date and time', variant: 'date' },
         cell: ({ getValue }) => <ErpDate value={getValue()} withTime />,
     }),
     columnHelper.accessor('type', {
-        header: 'Type',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Type', variant: 'select', options: choices(['opening', 'receipt', 'issue', 'return']) },
         cell: ({ getValue }) => humanize(getValue()),
     }),
     columnHelper.accessor('product', {
-        header: 'Product',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Product', variant: 'text' },
     }),
     columnHelper.accessor('batch', {
-        header: 'Batch',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Batch', variant: 'text' },
     }),
     columnHelper.accessor('location', {
-        header: 'Location',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Location', variant: 'text' },
     }),
     columnHelper.accessor('quantity', {
-        header: 'Quantity',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Quantity', variant: 'number' },
         cell: ({ getValue }) => <ErpQuantity amount={Number(getValue())} />,
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell

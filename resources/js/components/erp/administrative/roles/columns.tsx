@@ -15,27 +15,28 @@ const columnHelper = createAppColumnHelper<RoleRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
     }),
     columnHelper.accessor('guard_name', {
-        header: 'Guard name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Guard name', variant: 'text' },
     }),
     columnHelper.accessor('users_count', {
-        header: 'User count',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'User count', variant: 'number' },
     }),
     columnHelper.accessor('permissions_count', {
-        header: 'Permission count',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Permission count', variant: 'number' },
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell

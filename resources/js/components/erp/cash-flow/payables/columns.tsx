@@ -37,25 +37,25 @@ const columnHelper = createAppColumnHelper<PayableRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('description', {
-        header: 'Description',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Description', variant: 'text' },
     }),
     columnHelper.accessor('category', {
-        header: 'Category',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Category', variant: 'text' },
     }),
     columnHelper.accessor('amount', {
-        header: 'Amount',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Amount', variant: 'number' },
         cell: ({ getValue }) => <ErpMoney amount={Number(getValue())} />,
     }),
     columnHelper.accessor('due_on', {
-        header: 'Due date',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Due date', variant: 'date' },
         cell: ({ getValue }) => <DueDate value={getValue()} />,
     }),
     columnHelper.accessor('status', {
-        header: 'Status',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: {
             label: 'Status',
             variant: 'select',
@@ -67,9 +67,10 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row: { original: row } }) => (
             <cell.ActionsCell
