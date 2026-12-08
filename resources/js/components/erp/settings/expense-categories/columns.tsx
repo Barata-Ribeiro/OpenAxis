@@ -14,20 +14,21 @@ const columnHelper = createAppColumnHelper<ExpenseCategoryRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
     }),
     columnHelper.accessor('is_system', {
-        header: 'System category',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'System category', variant: 'number' },
         cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell

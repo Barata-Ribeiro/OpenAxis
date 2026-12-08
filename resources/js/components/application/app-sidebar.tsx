@@ -22,9 +22,7 @@ import {
     LayoutGrid,
     Package,
     PackagePlus,
-    Settings2,
     Signature,
-    UserStar,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
 
@@ -95,12 +93,12 @@ export function AppSidebar() {
                 </Link>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="gap-2 divide-y *:pb-2">
                 <NavMain items={mainNavItems} />
                 <NavMain label="ERP" items={erpItems.filter(({ permissions }) => can(...permissions))} />
                 <NavMain label="Quick actions" items={quickLinks.filter(({ permissions }) => can(...permissions))} />
-                <NavMain label="System Settings" icon={Settings2} items={systemSettings} />
-                <NavMain label="Administrative" icon={UserStar} items={administrative} />
+                <NavMain label="System Settings" items={systemSettings} />
+                <NavMain label="Administrative" items={administrative} />
             </SidebarContent>
 
             <SidebarFooter>

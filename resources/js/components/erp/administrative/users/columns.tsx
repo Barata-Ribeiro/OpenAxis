@@ -23,15 +23,15 @@ function roleLabel(name: string) {
 export function createUserColumns(availableRoles: UserRole[]) {
     return columnHelper.columns([
         columnHelper.accessor('name', {
-            header: 'Name',
+            header: ({ header }) => <header.ColumnHeader />,
             meta: { label: 'Name', variant: 'text' },
         }),
         columnHelper.accessor('email', {
-            header: 'Email',
+            header: ({ header }) => <header.ColumnHeader />,
             meta: { label: 'Email', variant: 'text' },
         }),
         columnHelper.accessor('roles', {
-            header: 'Roles',
+            header: ({ header }) => <header.ColumnHeader />,
             meta: {
                 label: 'Roles',
                 variant: 'multi-select',
@@ -44,9 +44,10 @@ export function createUserColumns(availableRoles: UserRole[]) {
         }),
         columnHelper.display({
             id: 'actions',
-            header: 'Actions',
+            header: ({ header }) => <header.ColumnHeader />,
             meta: { label: 'Actions' },
             enableHiding: false,
+            enablePinning: false,
             size: 76,
             cell: ({ cell, row }) => <cell.ActionsCell actions={recordActions(row.original, routes, 'user')} modal />,
         }),

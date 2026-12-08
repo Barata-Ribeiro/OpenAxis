@@ -15,24 +15,25 @@ const columnHelper = createAppColumnHelper<LocationRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
     }),
     columnHelper.accessor('code', {
-        header: 'Code',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Code', variant: 'text' },
     }),
     columnHelper.accessor('is_active', {
-        header: 'Active',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Active', variant: 'number' },
         cell: ({ cell }) => <cell.ActiveBadgeCell />,
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell actions={recordActions(row.original, routes, 'storage-location')} modal />

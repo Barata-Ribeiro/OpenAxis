@@ -15,7 +15,7 @@ export function Metrics({ items }: Readonly<Props>) {
             {items
                 .filter((item) => item.value !== null)
                 .map(({ title, value, Icon }) => (
-                    <Card key={title} className="w-full max-w-xs">
+                    <Card key={title} className="w-full max-w-xs bg-linear-to-t from-primary/5 to-card dark:bg-card">
                         <CardHeader className="flex items-center justify-between">
                             <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
                             {Icon && (

@@ -10,7 +10,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { Activity } from 'react';
 
 export function ColumnHeader({ title, className }: Readonly<{ title?: string; className?: string }>): React.ReactNode {
     const header = useHeaderContext();
@@ -42,10 +41,13 @@ export function ColumnHeader({ title, className }: Readonly<{ title?: string; cl
                     const grouped = canGroup ? column.getIsGrouped() : false;
 
                     const sortIcons: Record<'asc' | 'desc' | 'none', React.ReactNode> = {
-                        asc: <ArrowUp className="ml-2 size-4" />,
-                        desc: <ArrowDown className="ml-2 size-4" />,
+                        asc: <ArrowUp aria-hidden className="ml-2 size-4" />,
+                        desc: <ArrowDown aria-hidden className="ml-2 size-4" />,
                         none: canSort && (
-                            <ChevronsUpDown className="ml-2 size-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100" />
+                            <ChevronsUpDown
+                                aria-hidden
+                                className="ml-2 size-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[state=open]:opacity-100"
+                            />
                         ),
                     };
 
@@ -53,66 +55,86 @@ export function ColumnHeader({ title, className }: Readonly<{ title?: string; cl
 
                     return (
                         <DropdownMenuTrigger>
-                            <Button variant="ghost" size="sm" className="group -ml-3 h-8 data-[state=open]:bg-accent">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-description={canSort ? 'Sortable' : undefined}
+                                className="group -ml-3 h-8 data-[state=open]:bg-accent"
+                            >
                                 <span>{displayTitle}</span>
                                 {sortIcon}
                             </Button>
 
-                            <DropdownMenu placement="start">
-                                <Activity mode={canSort ? 'visible' : 'hidden'}>
-                                    <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-                                        <ArrowUp className="mr-2 size-3.5 text-muted-foreground/70" />
-                                        Asc
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-                                        <ArrowDown className="mr-2 size-3.5 text-muted-foreground/70" />
-                                        Desc
-                                    </DropdownMenuItem>
-                                </Activity>
-                                <Activity mode={canGroup ? 'visible' : 'hidden'}>
-                                    {canSort ? <DropdownMenuSeparator /> : null}
-                                    <DropdownMenuItem onClick={column.getToggleGroupingHandler()}>
-                                        {grouped ? (
-                                            <>
-                                                <Ungroup className="mr-2 size-3.5 text-muted-foreground/70" />
-                                                Ungroup
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Group className="mr-2 size-3.5 text-muted-foreground/70" />
-                                                Group by
-                                            </>
-                                        )}
-                                    </DropdownMenuItem>
-                                </Activity>
-                                <Activity mode={canPin ? 'visible' : 'hidden'}>
-                                    {canSort || canGroup ? <DropdownMenuSeparator /> : null}
-                                    <DropdownMenuItem
-                                        onClick={() => column.pin('start')}
-                                        isDisabled={pinned === 'start'}
-                                    >
-                                        <Pin className="mr-2 size-3.5 text-muted-foreground/70" />
-                                        Pin left
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => column.pin('end')} isDisabled={pinned === 'end'}>
-                                        <Pin className="mr-2 size-3.5 rotate-180 text-muted-foreground/70" />
-                                        Pin right
-                                    </DropdownMenuItem>
-                                    {pinned ? (
-                                        <DropdownMenuItem onClick={() => column.pin(false)}>
-                                            <PinOff className="mr-2 size-3.5 text-muted-foreground/70" />
-                                            Unpin
+                            <DropdownMenu placement="bottom start">
+                                {canSort && (
+                                    <>
+                                        <DropdownMenuItem onAction={() => column.toggleSorting(false)}>
+                                            <ArrowUp aria-hidden className="mr-2 size-3.5 text-muted-foreground/70" />
+                                            Asc
                                         </DropdownMenuItem>
-                                    ) : null}
-                                </Activity>
-
-                                <Activity mode={canHide ? 'visible' : 'hidden'}>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-                                        <EyeOff className="mr-2 size-3.5 text-muted-foreground/70" />
-                                        Hide
-                                    </DropdownMenuItem>
-                                </Activity>
+                                        <DropdownMenuItem onAction={() => column.toggleSorting(true)}>
+                                            <ArrowDown aria-hidden className="mr-2 size-3.5 text-muted-foreground/70" />
+                                            Desc
+                                        </DropdownMenuItem>
+                                        {sorted && (
+                                            <DropdownMenuItem onAction={() => column.clearSorting()}>
+                                                Clear sort
+                                            </DropdownMenuItem>
+                                        )}
+                                    </>
+                                )}
+                                {canGroup && (
+                                    <>
+                                        {canSort && <DropdownMenuSeparator />}
+                                        <DropdownMenuItem onAction={column.getToggleGroupingHandler()}>
+                                            {grouped ? (
+                                                <>
+                                                    <Ungroup className="mr-2 size-3.5 text-muted-foreground/70" />
+                                                    Ungroup
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Group className="mr-2 size-3.5 text-muted-foreground/70" />
+                                                    Group by
+                                                </>
+                                            )}
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
+                                {canPin && (
+                                    <>
+                                        {(canSort || canGroup) && <DropdownMenuSeparator />}
+                                        <DropdownMenuItem
+                                            onAction={() => column.pin('start')}
+                                            isDisabled={pinned === 'start'}
+                                        >
+                                            <Pin className="mr-2 size-3.5 text-muted-foreground/70" />
+                                            Pin left
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            onAction={() => column.pin('end')}
+                                            isDisabled={pinned === 'end'}
+                                        >
+                                            <Pin className="mr-2 size-3.5 rotate-180 text-muted-foreground/70" />
+                                            Pin right
+                                        </DropdownMenuItem>
+                                        {pinned && (
+                                            <DropdownMenuItem onAction={() => column.pin(false)}>
+                                                <PinOff className="mr-2 size-3.5 text-muted-foreground/70" />
+                                                Unpin
+                                            </DropdownMenuItem>
+                                        )}
+                                    </>
+                                )}
+                                {canHide && (
+                                    <>
+                                        {(canSort || canGroup || canPin) && <DropdownMenuSeparator />}
+                                        <DropdownMenuItem onAction={() => column.toggleVisibility(false)}>
+                                            <EyeOff className="mr-2 size-3.5 text-muted-foreground/70" />
+                                            Hide
+                                        </DropdownMenuItem>
+                                    </>
+                                )}
                             </DropdownMenu>
                         </DropdownMenuTrigger>
                     );

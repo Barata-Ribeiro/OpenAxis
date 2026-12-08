@@ -17,30 +17,31 @@ const columnHelper = createAppColumnHelper<PaymentMethodRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
-        header: 'Name',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
     }),
     columnHelper.accessor('fee_type', {
-        header: 'Fee type',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Fee type', variant: 'text' },
         cell: ({ getValue }) => humanize(getValue()),
     }),
     columnHelper.accessor('fee_rate', {
-        header: 'Fee rate',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Fee rate', variant: 'number' },
         cell: ({ row, getValue }) => <ErpFee rate={getValue()} type={row.original.fee_type} />,
     }),
     columnHelper.accessor('is_active', {
-        header: 'Active',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Active', variant: 'number' },
         cell: ({ cell }) => <cell.ActiveBadgeCell />,
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell actions={recordActions(row.original, routes, 'payment-method')} modal />

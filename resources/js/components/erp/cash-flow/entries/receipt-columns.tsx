@@ -17,33 +17,34 @@ const columnHelper = createAppColumnHelper<ReceiptRow>();
 
 export const columns = columnHelper.columns([
     columnHelper.accessor('occurred_at', {
-        header: 'Date and time',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Date and time', variant: 'date' },
         cell: ({ getValue }) => <ErpDate value={getValue()} withTime />,
     }),
     columnHelper.accessor('type', {
-        header: 'Type',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Type', variant: 'select', options: choices(['manual', 'settlement']) },
         cell: ({ getValue }) => humanize(getValue()),
     }),
     columnHelper.accessor('description', {
-        header: 'Description',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Description', variant: 'text' },
     }),
     columnHelper.accessor('payment', {
-        header: 'Payment method',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Payment method', variant: 'text' },
     }),
     columnHelper.accessor('amount', {
-        header: 'Amount',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Amount', variant: 'number' },
         cell: ({ getValue }) => <ErpMoney amount={Number(getValue())} />,
     }),
     columnHelper.display({
         id: 'actions',
-        header: 'Actions',
+        header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Actions' },
         enableHiding: false,
+        enablePinning: false,
         size: 76,
         cell: ({ cell, row }) => (
             <cell.ActionsCell
