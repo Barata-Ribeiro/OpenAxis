@@ -16,7 +16,7 @@ import {
     type PaginationState,
     type SortingState,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useState } from 'react';
 
 export type ServerTableData<TData> = {
@@ -225,36 +225,20 @@ export default function DataTable<TData extends { id: string | number }>({
                         }
                     >
                         <TableHeader columns={headers} dependencies={[...columnLayout, sorting]}>
-                            {(header) => {
-                                const label = header.column.columnDef.meta?.label ?? header.column.id;
-                                const sorted = header.column.getIsSorted();
-                                const Indicator =
-                                    sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown;
-                                return (
-                                    <TableHead
-                                        id={header.column.id}
-                                        isRowHeader={header.column.id === rowHeader}
-                                        allowsSorting={primarySort?.id === header.column.id}
-                                        textValue={label}
-                                        className="border-b bg-card px-3"
-                                        style={getCommonPinningStyles(header.column)}
-                                    >
-                                        {header.column.getCanSort() ? (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="-ml-2"
-                                                onPress={() => header.column.toggleSorting()}
-                                            >
-                                                <table.FlexRender header={header} />
-                                                <Indicator aria-hidden className="size-3.5 text-muted-foreground" />
-                                            </Button>
-                                        ) : (
-                                            <table.FlexRender header={header} />
-                                        )}
-                                    </TableHead>
-                                );
-                            }}
+                            {(header) => (
+                                <TableHead
+                                    id={header.column.id}
+                                    isRowHeader={header.column.id === rowHeader}
+                                    allowsSorting={primarySort?.id === header.column.id}
+                                    textValue={header.column.columnDef.meta?.label ?? header.column.id}
+                                    className="border-b bg-card px-3"
+                                    style={{ ...getCommonPinningStyles(header.column) }}
+                                >
+                                    <table.AppHeader header={header}>
+                                        {(appHeader) => <appHeader.FlexRender />}
+                                    </table.AppHeader>
+                                </TableHead>
+                            )}
                         </TableHeader>
                         <TableBody
                             items={table.getRowModel().rows}
