@@ -16,6 +16,26 @@ final class InventoryReport
 {
     private const int EXPIRING_DAYS = 30;
 
+    /** @return list<array{id: int, name: string, code: string, quantity_milliunits: int}> */
+    public function stockByLocation(Product $product): array
+    {
+        $locations = $product->stockMovements()->toBase()
+            ->join('storage_locations', 'storage_locations.id', '=', 'stock_movements.storage_location_id')
+            ->select('storage_locations.id', 'storage_locations.name', 'storage_locations.code')
+            ->selectRaw('SUM(stock_movements.quantity_milliunits) AS balance')
+            ->groupBy('storage_locations.id', 'storage_locations.name', 'storage_locations.code')
+            ->havingRaw('SUM(stock_movements.quantity_milliunits) <> 0')
+            ->orderBy('storage_locations.name')->orderBy('storage_locations.id')
+            ->get();
+
+        return array_values($locations->map(fn (stdClass $location): array => [
+            'id' => (int) $location->id,
+            'name' => (string) $location->name,
+            'code' => (string) $location->code,
+            'quantity_milliunits' => (int) $location->balance,
+        ])->all());
+    }
+
     /** @return array<string, mixed> */
     public function table(TableQuery $table, bool $archived = false): array
     {

@@ -54,14 +54,25 @@ final class ProductController extends Controller
         return $this->redirect($request, __('Product created.'));
     }
 
-    public function show(Request $request, Product $product): Modal|Response
+    public function show(Request $request, Product $product, InventoryReport $report): Modal|Response
     {
-        $product->load(['categories:id,name', 'unitOfMeasure', 'storageLocation']);
+        $product->load(['categories:id,name', 'unitOfMeasure:id,name,code', 'storageLocation:id,name,code']);
+        $stockByLocation = $report->stockByLocation($product);
 
         return $this->renderResource($request, 'erp/inventory/products/show', $this->indexRoute(), 'product.index', [
             'title' => $product->name,
             'images' => $this->images($product),
-            'details' => $product,
+            'details' => [
+                ...$product->only([
+                    'sku', 'name', 'slug', 'description', 'cost_price_cents', 'sale_price_cents',
+                    'minimum_stock_milliunits', 'is_active', 'created_at', 'updated_at', 'deleted_at',
+                ]),
+                'categories' => $product->categories->map(fn (Category $category): array => $category->only(['id', 'name']))->all(),
+                'unit_of_measure' => $product->unitOfMeasure->only(['name', 'code']),
+                'storage_location' => $product->storageLocation?->only(['name', 'code']),
+                'current_stock_milliunits' => array_sum(array_column($stockByLocation, 'quantity_milliunits')),
+                'stock_by_location' => $stockByLocation,
+            ],
         ]);
     }
 
