@@ -1,13 +1,10 @@
 import type { Option } from '@/types/erp/forms';
 
-type ProductValues = {
-    name: string;
-    description: string;
+type ProductValues = Pick<
+    Product,
+    'name' | 'description' | 'cost_price_cents' | 'sale_price_cents' | 'minimum_stock_milliunits' | 'is_active'
+> & {
     storage_location_id: number | null;
-    cost_price_cents: number;
-    sale_price_cents: number;
-    minimum_stock_milliunits: number;
-    is_active: boolean;
     category_ids: number[];
 };
 
@@ -21,10 +18,7 @@ export type ProductFormData = {
 };
 
 /** Complete Product Details */
-type Product = {
-    id: number;
-    unit_of_measure_id: number;
-    storage_location_id: number;
+export type Product = {
     sku: string;
     name: string;
     slug: string;
@@ -33,43 +27,17 @@ type Product = {
     sale_price_cents: number;
     minimum_stock_milliunits: number;
     is_active: boolean;
-    created_at: string;
-    updated_at: string;
+    created_at: string | null;
+    updated_at: string | null;
     deleted_at: string | null;
-    categories: Category[];
-    unit_of_measure: UnitOfMeasure;
-    storage_location: StorageLocation;
+    categories: { id: number; name: string }[];
+    unit_of_measure: NamedCode;
+    storage_location: NamedCode | null;
+    current_stock_milliunits: number;
+    stock_by_location: (NamedCode & { id: number; quantity_milliunits: number })[];
 };
 
-type Category = {
-    id: number;
-    name: string;
-    pivot: Pivot;
-};
-
-type Pivot = {
-    product_id: number;
-    category_id: number;
-};
-
-type UnitOfMeasure = {
-    id: number;
+type NamedCode = {
     code: string;
     name: string;
-    quantity_decimals: number;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
 };
-
-type StorageLocation = {
-    id: number;
-    code: string;
-    name: string;
-    is_active: boolean;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-};
-
-export type { Category, Pivot, Product, StorageLocation, UnitOfMeasure };
