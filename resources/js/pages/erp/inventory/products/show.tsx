@@ -12,6 +12,7 @@ import type { Product, ProductImage } from '@/types/erp/products';
 import { Head } from '@inertiajs/react';
 import { Modal } from '@inertiaui/modal-react';
 import { Calendar, Clock, DollarSignIcon, FileText, LayersIcon, LinkIcon, PackageIcon, TagIcon } from 'lucide-react';
+import { Activity } from 'react';
 
 type ShowProductProps = RecordScreenProps & { details: Product; images: ProductImage[] };
 
@@ -20,7 +21,8 @@ export default function ShowProduct({ title, modal, details: product, images }: 
 
     const profit = product.sale_price_cents - product.cost_price_cents;
     const profitMargin = product.sale_price_cents === 0 ? null : (profit / product.sale_price_cents) * 100;
-    const status = product.deleted_at ? 'Archived' : product.is_active ? 'Active' : 'Inactive';
+    const productStatus = product.is_active ? 'Active' : 'Inactive';
+    const status = product.deleted_at ? 'Archived' : productStatus;
 
     const overview = (
         <div className="flex min-w-0 flex-col gap-4">
@@ -137,9 +139,7 @@ export default function ShowProduct({ title, modal, details: product, images }: 
                                     </div>
                                     <div>
                                         <p className="text-xs text-muted-foreground">Created</p>
-                                        <p className="text-sm">
-                                            <ErpDate value={product.created_at} withTime />
-                                        </p>
+                                        <ErpDate className="text-sm" value={product.created_at} withTime />
                                     </div>
                                 </div>
 
@@ -153,18 +153,18 @@ export default function ShowProduct({ title, modal, details: product, images }: 
                                     </div>
                                     <div>
                                         <p className="text-xs text-muted-foreground">Last Updated</p>
-                                        <p className="text-sm">
-                                            <ErpDate value={product.updated_at} withTime />
-                                        </p>
+                                        <ErpDate className="text-sm" value={product.updated_at} withTime />
                                     </div>
                                 </div>
 
                                 {product.deleted_at && (
                                     <div className="rounded-md bg-destructive/10 p-3">
                                         <p className="text-xs text-destructive">Archived at</p>
-                                        <p className="text-sm text-destructive">
-                                            <ErpDate value={product.deleted_at} withTime />
-                                        </p>
+                                        <ErpDate
+                                            className="text-sm text-destructive"
+                                            value={product.deleted_at}
+                                            withTime
+                                        />
                                     </div>
                                 )}
                             </CardContent>
@@ -215,11 +215,13 @@ export default function ShowProduct({ title, modal, details: product, images }: 
 
 function ProductInventory({ product }: Readonly<{ product: Product }>) {
     const { quantity } = useErpFormatting();
+
     const unit = product.unit_of_measure;
     const preferredLocation = product.storage_location;
     const stock = product.current_stock_milliunits;
     const minimum = product.minimum_stock_milliunits;
-    const stockNotice = stock <= 0 ? 'Out of stock' : stock <= minimum ? 'At or below minimum stock' : null;
+    const minimumStockNotice = stock <= minimum ? 'At or below minimum stock' : null;
+    const stockNotice = stock <= 0 ? 'Out of stock' : minimumStockNotice;
     const formatStock = (milliunits: number) => `${quantity.format(milliunits / 1000)} ${unit.code}`;
 
     return (
@@ -258,7 +260,7 @@ function ProductInventory({ product }: Readonly<{ product: Product }>) {
                 </Badge>
             )}
 
-            {product.stock_by_location.length > 0 && (
+            <Activity mode={product.stock_by_location.length > 0 ? 'visible' : 'hidden'}>
                 <div className="flex flex-col gap-2">
                     <h3 className="text-sm font-medium">Stock by Location</h3>
                     <dl className="flex flex-col divide-y rounded-md border text-sm">
@@ -274,7 +276,7 @@ function ProductInventory({ product }: Readonly<{ product: Product }>) {
                         ))}
                     </dl>
                 </div>
-            )}
+            </Activity>
         </section>
     );
 }
