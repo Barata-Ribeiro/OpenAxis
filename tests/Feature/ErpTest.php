@@ -118,6 +118,72 @@ it('filters server rows with grouped conditions, range bounds and literal search
     ]]))->assertUnprocessable()->assertJsonValidationErrors('table.sorting.0');
 });
 
+it('shows product catalog details and net stock by physical location in the overview modal', function (): void {
+    $user = User::factory()->create()->givePermissionTo(['product.index', 'product.show']);
+    $unit = UnitOfMeasure::factory()->create(['code' => 'TEST-KG', 'name' => 'Kilogram', 'quantity_decimals' => 3]);
+    $preferred = StorageLocation::factory()->create(['name' => 'Receiving']);
+    $first = StorageLocation::factory()->create(['name' => 'Aisle A']);
+    $second = StorageLocation::factory()->create(['name' => 'Aisle B']);
+    $category = Category::factory()->create(['name' => 'Ingredients']);
+    $product = Product::factory()->for($unit)->for($preferred)->hasAttached($category, [], 'categories')->create([
+        'name' => 'Ground coffee', 'description' => 'Medium roast', 'cost_price_cents' => 450,
+        'sale_price_cents' => 900, 'minimum_stock_milliunits' => 3000,
+    ]);
+    $batch = ProductBatch::factory()->for($product)->create();
+    $otherBatch = ProductBatch::factory()->for($product)->create();
+    StockMovement::factory()->for($batch)->for($first)->opening(700)->create(['quantity_milliunits' => 1750]);
+    $issue = StockMovement::factory()->for($batch)->for($first)->create(['type' => StockMovement::TYPE_ISSUE, 'quantity_milliunits' => -500]);
+    StockMovement::factory()->for($batch)->for($first)->create([
+        'type' => StockMovement::TYPE_RETURN, 'return_of_id' => $issue->id, 'quantity_milliunits' => 250,
+    ]);
+    StockMovement::factory()->for($otherBatch)->for($first)->create(['quantity_milliunits' => 250]);
+    StockMovement::factory()->for($otherBatch)->for($second)->create(['quantity_milliunits' => 1250]);
+    StockMovement::factory()->for($batch)->for($preferred)->create();
+    StockMovement::factory()->for($batch)->for($preferred)->create(['type' => StockMovement::TYPE_ISSUE, 'quantity_milliunits' => -1000]);
+    StockMovement::factory()->for($first)->create();
+
+    $cover = $product->images()->create(['disk' => 'public', 'path' => 'products/cover.webp', 'sort_order' => 2]);
+    $firstImage = $product->images()->create(['disk' => 'public', 'path' => 'products/first.webp', 'sort_order' => 1]);
+
+    $this->actingAs($user)->get(route('erp.inventory.products.show', $product))
+        ->assertModal('erp/inventory/products/show', route('erp.inventory.index', absolute: false))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('title', 'Ground coffee')
+            ->where('details.sku', $product->sku)
+            ->where('details.description', 'Medium roast')
+            ->where('details.cost_price_cents', 450)
+            ->where('details.sale_price_cents', 900)
+            ->where('details.categories', [['id' => $category->id, 'name' => 'Ingredients']])
+            ->where('details.unit_of_measure', ['name' => 'Kilogram', 'code' => 'TEST-KG'])
+            ->where('details.storage_location', ['name' => 'Receiving', 'code' => $preferred->code])
+            ->where('details.minimum_stock_milliunits', 3000)
+            ->where('details.current_stock_milliunits', 3000)
+            ->where('details.stock_by_location', [
+                ['id' => $first->id, 'name' => 'Aisle A', 'code' => $first->code, 'quantity_milliunits' => 1750],
+                ['id' => $second->id, 'name' => 'Aisle B', 'code' => $second->code, 'quantity_milliunits' => 1250],
+            ])
+            ->where('images', [
+                ['id' => $firstImage->id, 'url' => Storage::disk('public')->url($firstImage->path)],
+                ['id' => $cover->id, 'url' => Storage::disk('public')->url($cover->path)],
+            ]));
+});
+
+it('shows an archived product without images, stock or preferred location as a standalone page', function (): void {
+    $user = User::factory()->create()->givePermissionTo('product.show');
+    $product = Product::factory()->create(['storage_location_id' => null]);
+    $product->delete();
+
+    $this->actingAs($user)->get(route('erp.inventory.products.show', $product))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/inventory/products/show')
+            ->missing('modal')
+            ->where('details.deleted_at', $product->deleted_at->toJSON())
+            ->where('details.storage_location', null)
+            ->where('details.current_stock_milliunits', 0)
+            ->where('details.stock_by_location', [])
+            ->where('images', []));
+});
+
 it('registers products and posts receipts and issues without bypassing ledger constraints', function (): void {
     $user = User::factory()->create()->givePermissionTo(['product.create', 'stock-movement.create', 'stock-movement.index']);
     $location = StorageLocation::factory()->create(['is_active' => true]);
