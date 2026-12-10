@@ -81,15 +81,26 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
-            <SidebarHeader>
+            <SidebarHeader className="group-data-[collapsible=icon]:px-0.5">
                 <Link
                     href={dashboard()}
+                    className="@container"
                     aria-label="Go to dashboard"
                     title="Go to dashboard"
                     prefetch="hover"
                     viewTransition
                 >
-                    <AppLogoBig className="my-1 h-9 w-full" style={{ viewTransitionName: 'app-logo' }} />
+                    <AppLogoBig
+                        aria-hidden
+                        className="my-1 h-9 w-full @max-[6rem]:hidden"
+                        style={{ viewTransitionName: 'app-logo' }}
+                    />
+                    <AppLogoBig
+                        aria-hidden
+                        layout="stacked"
+                        className="my-1 hidden h-9 w-full @max-[6rem]:block"
+                        style={{ viewTransitionName: 'app-logo' }}
+                    />
                 </Link>
             </SidebarHeader>
 
