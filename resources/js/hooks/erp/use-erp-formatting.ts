@@ -16,6 +16,10 @@ export function useErpFormatting() {
 
     return {
         money: new Intl.NumberFormat(locale, { style: 'currency', currency }),
+        moneyLabel:
+            new Intl.NumberFormat(locale, { style: 'currency', currency })
+                .formatToParts()
+                .find((part) => part.type === 'currency')?.value ?? '',
         quantity: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }),
         date: (value: string, { withTime = false, style = 'medium' }: ErpDateOptions = {}) =>
             intlFormat(parseISO(value), { dateStyle: style, ...(withTime ? { timeStyle: 'short' } : {}) }, { locale }),
