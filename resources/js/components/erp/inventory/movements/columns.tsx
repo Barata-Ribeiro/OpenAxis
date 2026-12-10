@@ -1,4 +1,4 @@
-import { ErpDate, ErpQuantity } from '@/components/erp/format';
+import { ErpDate } from '@/components/erp/format';
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { choices, humanize } from '@/lib/erp/format';
 import movements from '@/routes/erp/inventory/movements';
@@ -42,7 +42,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('quantity', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Quantity', variant: 'number' },
-        cell: ({ getValue }) => <ErpQuantity amount={Number(getValue())} />,
+        cell: ({ cell }) => <cell.NumberCell />,
     }),
     columnHelper.display({
         id: 'actions',

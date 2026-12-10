@@ -25,10 +25,12 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor('users_count', {
         header: ({ header }) => <header.ColumnHeader />,
+        cell: ({ cell }) => <cell.NumberCell />,
         meta: { label: 'User count', variant: 'number' },
     }),
     columnHelper.accessor('permissions_count', {
         header: ({ header }) => <header.ColumnHeader />,
+        cell: ({ cell }) => <cell.NumberCell />,
         meta: { label: 'Permission count', variant: 'number' },
     }),
     columnHelper.display({
