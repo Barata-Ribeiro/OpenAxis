@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
+import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import { scaleFields } from '@/lib/erp/forms';
 import { dashboard } from '@/routes';
 import movements from '@/routes/erp/inventory/movements';
@@ -14,6 +15,8 @@ import { Activity } from 'react';
 type Props = { direction: 'receipt' | 'issue'; options: Option[]; locations: Option[]; occurredAt: string };
 
 export default function CreateMovement({ direction, options, locations, occurredAt }: Readonly<Props>) {
+    const { moneyLabel } = useErpFormatting();
+
     const receipt = direction === 'receipt';
     const title = receipt ? 'New stock receipt' : 'New stock issue';
 
@@ -88,7 +91,7 @@ export default function CreateMovement({ direction, options, locations, occurred
                                             />
                                             <InputField
                                                 name="cost_cents"
-                                                label="Total acquisition cost (BRL)"
+                                                label={`Total acquisition cost (${moneyLabel})`}
                                                 type="number"
                                                 min={0}
                                                 step={0.01}

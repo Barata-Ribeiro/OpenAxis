@@ -1,13 +1,14 @@
 import type { FieldDefinition } from '@/types/erp/forms';
 
 const description = { name: 'description', label: 'Description', required: true } satisfies FieldDefinition;
-const amount = {
-    name: 'amount_cents',
-    label: 'Amount (BRL)',
-    type: 'number',
-    required: true,
-    precision: 2,
-} satisfies FieldDefinition;
+const amount = (moneyLabel: string) =>
+    ({
+        name: 'amount_cents',
+        label: `Amount (${moneyLabel})`,
+        type: 'number',
+        required: true,
+        precision: 2,
+    }) satisfies FieldDefinition;
 const category = {
     name: 'expense_category_id',
     label: 'Expense category',
@@ -22,14 +23,15 @@ export const paymentFields = [
     notes,
 ] satisfies FieldDefinition[];
 
-export const receiptFields = [description, amount, ...paymentFields];
-export const expenseFields = [description, amount, category, ...paymentFields];
-export const payableFields = [
-    description,
-    category,
-    amount,
-    { name: 'due_on', label: 'Due date', type: 'date', required: true },
-    { name: 'contact_name', label: 'Contact name' },
-    { name: 'contact_phone', label: 'Contact phone' },
-    notes,
-] satisfies FieldDefinition[];
+export const receiptFields = (moneyLabel: string) => [description, amount(moneyLabel), ...paymentFields];
+export const expenseFields = (moneyLabel: string) => [description, amount(moneyLabel), category, ...paymentFields];
+export const payableFields = (moneyLabel: string) =>
+    [
+        description,
+        category,
+        amount(moneyLabel),
+        { name: 'due_on', label: 'Due date', type: 'date', required: true },
+        { name: 'contact_name', label: 'Contact name' },
+        { name: 'contact_phone', label: 'Contact phone' },
+        notes,
+    ] satisfies FieldDefinition[];
