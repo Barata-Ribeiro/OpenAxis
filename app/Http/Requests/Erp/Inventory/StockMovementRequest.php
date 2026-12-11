@@ -23,11 +23,14 @@ final class StockMovementRequest extends FormRequest
     public function rules(): array
     {
         $receipt = $this->route('direction') === StockMovement::TYPE_RECEIPT;
+        $return = $this->route('direction') === StockMovement::TYPE_RETURN;
 
         return [
             'product_id' => FluentRule::integer()->required()->exists(Product::class, 'id',
                 fn (Exists $rule) => $rule->withoutTrashed()->where('is_active', true)),
-            'storage_location_id' => FluentRule::integer()->required()->exists(StorageLocation::class, 'id',
+            'return_of_id' => $return ? FluentRule::integer()->required()->exists(StockMovement::class, 'id',
+                fn (Exists $rule) => $rule->where('type', StockMovement::TYPE_ISSUE)) : FluentRule::field()->prohibited(),
+            'storage_location_id' => $return ? FluentRule::field()->prohibited() : FluentRule::integer()->required()->exists(StorageLocation::class, 'id',
                 fn (Exists $rule) => $rule->withoutTrashed()->where('is_active', true)),
             'supplier_lot_code' => $receipt ? FluentRule::string()->nullable()->max(255) : FluentRule::field()->prohibited(),
             'supplier_id' => $receipt ? FluentRule::integer()->required()->exists(Supplier::class, 'id',

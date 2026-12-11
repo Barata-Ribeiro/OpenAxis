@@ -84,3 +84,59 @@ it('rejects an issue backdated before stock was available or that would overdraw
 
     expect($batch->stockMovements()->count())->toBe(3);
 });
+
+it('returns stock to the original lot and location and limits cumulative returns to the issued quantity', function (): void {
+    $actor = User::factory()->create()->givePermissionTo(['stock-movement.create', 'stock-movement.index']);
+    $responsible = User::factory()->create();
+    $requester = User::factory()->create();
+    $batch = ProductBatch::factory()->create();
+    $otherProduct = Product::factory()->create();
+    $location = StorageLocation::factory()->create();
+    $receipt = StockMovement::factory()->for($batch)->for($location)->create([
+        'quantity_milliunits' => 8_000, 'occurred_at' => today()->subDays(5),
+    ]);
+    $issue = StockMovement::factory()->for($batch)->for($location)->create([
+        'type' => StockMovement::TYPE_ISSUE, 'quantity_milliunits' => -6_000,
+        'occurred_at' => today()->subDays(3),
+    ]);
+    $url = route('erp.inventory.movements.return-stock', ['product_id' => $batch->product_id]);
+    $payload = [
+        'product_id' => $batch->product_id, 'return_of_id' => $issue->id,
+        'responsible_id' => $responsible->id, 'requester_id' => $requester->id,
+        'quantity_milliunits' => 4_000, 'occurred_at' => today()->format('Y-m-d\TH:i'),
+        'notes' => 'Unused material',
+    ];
+
+    $this->actingAs($actor)->get($url)->assertInertia(fn (Assert $page) => $page
+        ->component('erp/inventory/movements/create')
+        ->where('direction', 'return')
+        ->where('options', fn ($options) => collect($options)->pluck('id')->contains($batch->product_id)
+            && ! collect($options)->pluck('id')->contains($otherProduct->id))
+        ->where('originalIssues.rows.0.id', $issue->id)
+        ->where('originalIssues.rows.0.remaining', 6));
+
+    foreach ([
+        ['return_of_id', $receipt->id, 'return_of_id'],
+        ['product_id', $otherProduct->id, 'return_of_id'],
+        ['occurred_at', today()->subDays(4)->format('Y-m-d\TH:i'), 'occurred_at'],
+    ] as [$field, $invalidValue, $errorField]) {
+        $this->postJson(route('erp.inventory.movements.store-return'), [...$payload, $field => $invalidValue])
+            ->assertUnprocessable()->assertJsonValidationErrors($errorField);
+    }
+
+    $this->post(route('erp.inventory.movements.store-return'), $payload)
+        ->assertRedirect(route('erp.inventory.movements.index'));
+    $this->assertDatabaseHas('stock_movements', [
+        'return_of_id' => $issue->id, 'product_batch_id' => $batch->id, 'storage_location_id' => $location->id,
+        'created_by_id' => $actor->id, 'responsible_id' => $responsible->id, 'requester_id' => $requester->id,
+        'quantity_milliunits' => 4_000, 'type' => StockMovement::TYPE_RETURN, 'notes' => 'Unused material',
+    ]);
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('originalIssues.rows.0.remaining', 2));
+
+    $this->postJson(route('erp.inventory.movements.store-return'), $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors('quantity_milliunits');
+    $this->post(route('erp.inventory.movements.store-return'), [...$payload, 'quantity_milliunits' => 2_000])
+        ->assertRedirect(route('erp.inventory.movements.index'));
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->has('originalIssues.rows', 0));
+    expect($batch->product->currentStockMilliunits())->toBe(8_000);
+});

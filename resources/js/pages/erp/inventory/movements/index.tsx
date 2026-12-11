@@ -17,6 +17,9 @@ export default function Movements({ table }: Readonly<{ table: ServerTableData<M
                 <h1 className="text-2xl font-semibold tracking-tight">Stock movements</h1>
                 {can('stock-movement.create') && (
                     <div className="flex flex-wrap gap-2">
+                        <Link href={movements.returnStock()} className={buttonVariants({ variant: 'outline' })}>
+                            New stock return
+                        </Link>
                         <Link href={movements.issue()} className={buttonVariants({ variant: 'outline' })}>
                             New stock issue
                         </Link>

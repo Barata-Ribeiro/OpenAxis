@@ -9,17 +9,36 @@ import { scaleFields } from '@/lib/erp/forms';
 import { dashboard } from '@/routes';
 import movements from '@/routes/erp/inventory/movements';
 import type { Option } from '@/types/erp/forms';
-import { Form, Head } from '@inertiajs/react';
-import { Activity } from 'react';
+import { Form, Head, router } from '@inertiajs/react';
+import { Activity, useState } from 'react';
+
+const movement = {
+    receipt: {
+        title: 'New stock receipt',
+        action: 'Record receipt',
+        route: movements.receipt,
+        store: movements.storeReceipt,
+    },
+    issue: { title: 'New stock issue', action: 'Record issue', route: movements.issue, store: movements.storeIssue },
+    return: {
+        title: 'New stock return',
+        action: 'Record return',
+        route: movements.returnStock,
+        store: movements.storeReturn,
+    },
+};
+
+type OriginalIssue = { id: number; batch: string; location: string; occurredAt: string; remaining: number };
 
 type Props = {
-    direction: 'receipt' | 'issue';
+    direction: keyof typeof movement;
     options: Option[];
     locations: Option[];
     occurredAt: string;
     suppliers: Option[];
     people: Option[];
     responsibleId: number;
+    originalIssues?: { productId: number; rows: OriginalIssue[] };
 };
 
 export default function CreateMovement({
@@ -30,18 +49,32 @@ export default function CreateMovement({
     suppliers,
     people,
     responsibleId,
+    originalIssues,
 }: Readonly<Props>) {
-    const { moneyLabel } = useErpFormatting();
+    const { moneyLabel, date, quantity } = useErpFormatting();
+    const [returnProduct, setReturnProduct] = useState(originalIssues?.productId ?? 0);
 
     const receipt = direction === 'receipt';
-    const title = receipt ? 'New stock receipt' : 'New stock issue';
+    const returning = direction === 'return';
+    const { title, action, store } = movement[direction];
+    const issues = returnProduct === originalIssues?.productId ? originalIssues.rows : [];
+    const waitingForIssues = returnProduct > 0 && returnProduct !== originalIssues?.productId;
+
+    const chooseReturnProduct = (productId: number) => {
+        setReturnProduct(productId);
+        router.get(
+            movements.returnStock.url({ query: { product_id: productId || undefined } }),
+            {},
+            { only: ['originalIssues'], preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
 
     return (
         <section className="flex min-w-0 flex-col gap-5 p-4 sm:p-6">
             <Head title={title} />
             <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             <Card className="w-full max-w-3xl">
-                {!receipt && (
+                {direction === 'issue' && (
                     <CardHeader>
                         <CardDescription>
                             Stock is issued from the oldest available batches at the selected location.
@@ -50,7 +83,7 @@ export default function CreateMovement({
                 )}
                 <CardContent>
                     <Form
-                        {...(receipt ? movements.storeReceipt.form() : movements.storeIssue.form())}
+                        {...store.form()}
                         transform={(data) => scaleFields(data, { quantity_milliunits: 3, cost_cents: 2 })}
                         className="space-y-5"
                         disableWhileProcessing
@@ -63,16 +96,46 @@ export default function CreateMovement({
                                             name="product_id"
                                             label="Product"
                                             options={options}
+                                            defaultValue={returning ? returnProduct || null : undefined}
+                                            onChange={
+                                                returning ? (value) => chooseReturnProduct(Number(value)) : undefined
+                                            }
                                             required
                                             error={errors['product_id']}
                                         />
-                                        <SelectField
-                                            name="storage_location_id"
-                                            label="Storage location"
-                                            options={locations}
-                                            required
-                                            error={errors['storage_location_id']}
-                                        />
+                                        {returning ? (
+                                            <div className="grid gap-2">
+                                                <SelectField
+                                                    key={returnProduct}
+                                                    name="return_of_id"
+                                                    label="Original issue"
+                                                    options={issues.map((issue) => ({
+                                                        id: issue.id,
+                                                        name: `${date(issue.occurredAt, { withTime: true })} · ${issue.batch} · ${issue.location} · ${quantity.format(issue.remaining)} remaining`,
+                                                    }))}
+                                                    disabled={issues.length === 0}
+                                                    required
+                                                    error={errors['return_of_id']}
+                                                />
+                                                <p role="status" className="text-sm text-muted-foreground">
+                                                    {waitingForIssues
+                                                        ? 'Loading stock issues…'
+                                                        : !returnProduct
+                                                          ? 'Select a product to see its stock issues.'
+                                                          : issues.length === 0
+                                                            ? 'There are no issues with a remaining quantity for this product.'
+                                                            : 'The return goes back to the original batch and location.'}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <SelectField
+                                                name="storage_location_id"
+                                                label="Storage location"
+                                                options={locations}
+                                                required
+                                                error={errors['storage_location_id']}
+                                            />
+                                        )}
                                         <InputField
                                             name="quantity_milliunits"
                                             label="Quantity"
@@ -101,7 +164,7 @@ export default function CreateMovement({
                                         {!receipt && (
                                             <SelectField
                                                 name="requester_id"
-                                                label="Requester"
+                                                label={returning ? 'Requester (returning the product)' : 'Requester'}
                                                 options={people}
                                                 required
                                                 error={errors['requester_id']}
@@ -147,11 +210,11 @@ export default function CreateMovement({
                                     <TextareaField name="notes" label="Notes" error={errors['notes']} />
                                 </FieldGroup>
                                 <InputError role="alert" message={errors['record']} />
-                                <Button type="submit" isDisabled={processing}>
+                                <Button type="submit" isDisabled={processing || (returning && issues.length === 0)}>
                                     <Activity mode={processing ? 'visible' : 'hidden'}>
                                         <Spinner />
                                     </Activity>
-                                    {receipt ? 'Record receipt' : 'Record issue'}
+                                    {action}
                                 </Button>
                             </>
                         )}
@@ -168,8 +231,6 @@ CreateMovement.layout = (props: Props & { auth: { permissions: string[] } }) => 
         ...(props.auth.permissions.includes('stock-movement.index')
             ? [{ title: 'Stock movements', href: movements.index() }]
             : []),
-        props.direction === 'receipt'
-            ? { title: 'New stock receipt', href: movements.receipt() }
-            : { title: 'New stock issue', href: movements.issue() },
+        { title: movement[props.direction].title, href: movement[props.direction].route() },
     ],
 });

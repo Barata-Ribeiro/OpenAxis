@@ -29,6 +29,7 @@ import { parseDate, type CalendarDate } from '@internationalized/date';
 import { addMinutes, intlFormat } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
 import { Activity, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
+import type { Key } from 'react-aria-components';
 
 type InputFieldProps = ComponentProps<typeof Input> & { label: string; name: string; error?: string };
 
@@ -82,6 +83,8 @@ export function SelectField({
     options,
     defaultValue,
     required,
+    disabled,
+    onChange,
     error,
 }: Readonly<{
     label: string;
@@ -89,6 +92,8 @@ export function SelectField({
     options: Option[];
     defaultValue?: string | number | null;
     required?: boolean;
+    disabled?: boolean;
+    onChange?: (value: Key | null) => void;
     error?: string;
 }>) {
     const id = useId();
@@ -101,6 +106,8 @@ export function SelectField({
                 name={name}
                 defaultValue={hasDefaultValue ? String(defaultValue) : null}
                 isRequired={required}
+                isDisabled={disabled}
+                onChange={onChange}
                 isInvalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
             >

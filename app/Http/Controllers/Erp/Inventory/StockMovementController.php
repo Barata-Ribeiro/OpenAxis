@@ -15,6 +15,7 @@ use App\Models\StorageLocation;
 use App\Models\Supplier;
 use App\Models\User;
 use DomainException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -61,6 +62,11 @@ final class StockMovementController extends Controller
                 ->groupBy('stock_movements.storage_location_id')->havingRaw('SUM(stock_movements.quantity_milliunits) > 0'));
         }
 
+        $return = $direction === StockMovement::TYPE_RETURN;
+        if ($return) {
+            $products->whereIn('products.id', $this->returnableIssues()->select('product_batches.product_id'));
+        }
+
         return Inertia::render('erp/inventory/movements/create', [
             'direction' => $direction,
             'occurredAt' => now()->format('Y-m-d\TH:i'),
@@ -70,20 +76,27 @@ final class StockMovementController extends Controller
             'suppliers' => $direction === StockMovement::TYPE_RECEIPT ? Supplier::query()->orderBy('name')->orderBy('id')->get(['id', 'name']) : [],
             'people' => User::query()->orderBy('name')->orderBy('id')->get(['id', 'name']),
             'responsibleId' => $request->user()->id,
+            ...($return ? ['originalIssues' => fn (): array => $this->originalIssues($request->integer('product_id'))] : []),
         ]);
     }
 
     public function store(StockMovementRequest $request, IssueStock $issueStock): RedirectResponse
     {
         $data = $request->validated();
-        $receipt = $request->route('direction') === StockMovement::TYPE_RECEIPT;
+        $direction = $request->route('direction');
 
         try {
-            DB::transaction(function () use ($data, $receipt, $request, $issueStock): void {
-                $location = StorageLocation::query()->where('is_active', true)->sharedLock()->find((int) $data['storage_location_id']);
+            DB::transaction(function () use ($data, $direction, $request, $issueStock): void {
+                $original = $direction === StockMovement::TYPE_RETURN
+                    ? StockMovement::query()->with('productBatch')->where('type', StockMovement::TYPE_ISSUE)->findOrFail($data['return_of_id'])
+                    : null;
+                $location = StorageLocation::query()->where('is_active', true)->sharedLock()
+                    ->find($original?->storage_location_id ?? $data['storage_location_id']);
 
                 if ($location === null) {
-                    throw ValidationException::withMessages(['storage_location_id' => 'This location is unavailable.']);
+                    throw ValidationException::withMessages([
+                        $original ? 'return_of_id' : 'storage_location_id' => 'This location is unavailable.',
+                    ]);
                 }
 
                 $product = Product::query()->where('is_active', true)->lockForUpdate()->find($data['product_id']);
@@ -100,7 +113,27 @@ final class StockMovementController extends Controller
                     'notes' => $data['notes'] ?? null,
                 ];
 
-                if (! $receipt) {
+                if ($original !== null) {
+                    if ($original->productBatch->product_id !== $product->id) {
+                        throw ValidationException::withMessages(['return_of_id' => 'The original issue must match the selected product.']);
+                    }
+
+                    if ($attributes['occurred_at']->lt($original->occurred_at)) {
+                        throw ValidationException::withMessages(['occurred_at' => 'The return cannot predate the original issue.']);
+                    }
+
+                    $original->productBatch->stockMovements()->create([
+                        ...$attributes,
+                        'type' => StockMovement::TYPE_RETURN,
+                        'return_of_id' => $original->id,
+                        'requester_id' => $data['requester_id'],
+                        'quantity_milliunits' => $quantity,
+                    ]);
+
+                    return;
+                }
+
+                if ($direction === StockMovement::TYPE_ISSUE) {
                     $issueStock->handle($product, $quantity, [...$attributes, 'requester_id' => (int) $data['requester_id']]);
 
                     return;
@@ -150,6 +183,7 @@ final class StockMovementController extends Controller
                 'Location' => $stockMovement->storageLocation->name,
                 'Quantity' => $stockMovement->quantity_milliunits / 1000,
                 'Type' => ucfirst($stockMovement->type),
+                'Original movement' => $stockMovement->return_of_id,
                 'Recorded by' => $stockMovement->createdBy?->name,
                 'Responsible' => $stockMovement->responsible?->name,
                 'Requester' => $stockMovement->requester?->name,
@@ -159,5 +193,39 @@ final class StockMovementController extends Controller
                 'Notes' => $stockMovement->notes,
             ],
         ]);
+    }
+
+    private function returnableIssues(): Builder
+    {
+        $returned = StockMovement::query()->toBase()
+            ->whereNotNull('return_of_id')
+            ->select('return_of_id')->selectRaw('SUM(quantity_milliunits) AS quantity')
+            ->groupBy('return_of_id');
+
+        return StockMovement::query()->toBase()
+            ->join('product_batches', 'stock_movements.product_batch_id', '=', 'product_batches.id')
+            ->join('storage_locations', 'stock_movements.storage_location_id', '=', 'storage_locations.id')
+            ->leftJoinSub($returned, 'returned', 'returned.return_of_id', 'stock_movements.id')
+            ->where('stock_movements.type', StockMovement::TYPE_ISSUE)
+            ->whereNull('storage_locations.deleted_at')->where('storage_locations.is_active', true)
+            ->whereRaw('-stock_movements.quantity_milliunits > COALESCE(returned.quantity, 0)');
+    }
+
+    /** @return array{productId: int, rows: list<array{id: int, batch: string, location: string, occurredAt: string, remaining: float}>} */
+    private function originalIssues(int $productId): array
+    {
+        $rows = $productId > 0 ? $this->returnableIssues()->where('product_batches.product_id', $productId)
+            ->select('stock_movements.id', 'stock_movements.occurred_at', 'product_batches.code as batch', 'storage_locations.name as location')
+            ->selectRaw('(-stock_movements.quantity_milliunits - COALESCE(returned.quantity, 0)) / 1000.0 AS remaining')
+            ->orderByDesc('stock_movements.occurred_at')->orderByDesc('stock_movements.id')->get()
+            ->map(fn ($issue): array => [
+                'id' => (int) $issue->id,
+                'batch' => $issue->batch,
+                'location' => $issue->location,
+                'occurredAt' => $issue->occurred_at,
+                'remaining' => (float) $issue->remaining,
+            ])->all() : [];
+
+        return ['productId' => $productId, 'rows' => $rows];
     }
 }

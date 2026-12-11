@@ -55,6 +55,8 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
                 Route::post('receipt', 'store')->defaults('direction', 'receipt')->name('store-receipt');
                 Route::get('issue', 'create')->defaults('direction', 'issue')->name('issue');
                 Route::post('issue', 'store')->defaults('direction', 'issue')->name('store-issue');
+                Route::get('return', 'create')->defaults('direction', 'return')->name('return-stock');
+                Route::post('return', 'store')->defaults('direction', 'return')->name('store-return');
             });
             Route::get('{stockMovement}', 'show')->middleware('permission:stock-movement.show')->name('show');
         });
