@@ -88,10 +88,10 @@ final class StockMovementController extends Controller
         try {
             DB::transaction(function () use ($data, $direction, $request, $issueStock): void {
                 $original = $direction === StockMovement::TYPE_RETURN
-                    ? StockMovement::query()->with('productBatch')->where('type', StockMovement::TYPE_ISSUE)->findOrFail($data['return_of_id'])
+                    ? StockMovement::query()->with('productBatch')->where('type', StockMovement::TYPE_ISSUE)->findOrFail((int) $data['return_of_id'])
                     : null;
-                $location = StorageLocation::query()->where('is_active', true)->sharedLock()
-                    ->find($original?->storage_location_id ?? $data['storage_location_id']);
+                $locationId = $original->storage_location_id ?? (int) $data['storage_location_id'];
+                $location = StorageLocation::query()->where('is_active', true)->sharedLock()->find($locationId);
 
                 if ($location === null) {
                     throw ValidationException::withMessages([
@@ -99,7 +99,7 @@ final class StockMovementController extends Controller
                     ]);
                 }
 
-                $product = Product::query()->where('is_active', true)->lockForUpdate()->find($data['product_id']);
+                $product = Product::query()->where('is_active', true)->lockForUpdate()->find((int) $data['product_id']);
                 if ($product === null) {
                     throw ValidationException::withMessages(['product_id' => 'This product is unavailable.']);
                 }
@@ -139,7 +139,7 @@ final class StockMovementController extends Controller
                     return;
                 }
 
-                if (Supplier::query()->sharedLock()->find($data['supplier_id']) === null) {
+                if (Supplier::query()->sharedLock()->find((int) $data['supplier_id']) === null) {
                     throw ValidationException::withMessages(['supplier_id' => 'This supplier is unavailable.']);
                 }
 
@@ -220,12 +220,12 @@ final class StockMovementController extends Controller
             ->orderByDesc('stock_movements.occurred_at')->orderByDesc('stock_movements.id')->get()
             ->map(fn ($issue): array => [
                 'id' => (int) $issue->id,
-                'batch' => $issue->batch,
-                'location' => $issue->location,
-                'occurredAt' => $issue->occurred_at,
+                'batch' => (string) $issue->batch,
+                'location' => (string) $issue->location,
+                'occurredAt' => (string) $issue->occurred_at,
                 'remaining' => (float) $issue->remaining,
             ])->all() : [];
 
-        return ['productId' => $productId, 'rows' => $rows];
+        return ['productId' => $productId, 'rows' => array_values($rows)];
     }
 }

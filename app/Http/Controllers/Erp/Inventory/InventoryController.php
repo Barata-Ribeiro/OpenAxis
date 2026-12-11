@@ -13,6 +13,8 @@ use Illuminate\Routing\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
 
+use function intval;
+
 final class InventoryController extends Controller
 {
     public function __invoke(DataTableRequest $request, InventoryReport $report, InventoryCharts $charts): Response
@@ -22,7 +24,7 @@ final class InventoryController extends Controller
         return Inertia::render('erp/inventory/index', [
             'summary' => Inertia::live($report->summary(...), on: $event),
             'table' => Inertia::live(fn () => $report->table($request->tableQuery()), on: $event),
-            'productChart' => Inertia::live(fn () => $charts->products(array_map(intval(...), $request->validated('category_ids', []))), on: $event),
+            'productChart' => Inertia::live(fn () => $charts->products(array_values(array_map(intval(...), $request->validated('category_ids', [])))), on: $event),
             'categoryChart' => Inertia::live($charts->categories(...), on: $event),
             'movementTotals' => Inertia::live($charts->totals(...), on: $event),
             'supplierChart' => Inertia::live($charts->suppliers(...), on: $event),

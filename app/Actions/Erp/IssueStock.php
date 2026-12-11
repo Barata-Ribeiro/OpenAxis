@@ -6,8 +6,8 @@ namespace App\Actions\Erp;
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use Carbon\CarbonInterface;
 use DomainException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 final class IssueStock
@@ -15,7 +15,7 @@ final class IssueStock
     /**
      * Allocate stock inside the transaction that locked the product.
      *
-     * @param  array{storage_location_id: int, created_by_id: int, responsible_id: int, requester_id: int, occurred_at: Carbon, notes: ?string}  $attributes
+     * @param  array{storage_location_id: int, created_by_id: int, responsible_id: int, requester_id: int, occurred_at: CarbonInterface, notes: ?string}  $attributes
      */
     public function handle(Product $product, int $quantity, array $attributes): void
     {

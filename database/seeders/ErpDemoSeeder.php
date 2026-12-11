@@ -164,7 +164,7 @@ class ErpDemoSeeder extends Seeder
         $requester = User::query()->firstOrCreate(['email' => 'warehouse.requester@example.test'], [
             'name' => 'Demo Operations Requester', 'password' => Str::random(40),
         ]);
-        $recordedBy = User::query()->where('email', config('app.admin_email'))->value('id') ?? $responsible->id;
+        $recordedBy = User::query()->where('email', config('app.admin_email'))->first(['id'])->id ?? $responsible->id;
 
         foreach ($catalog as $index => [$sku, $name, $unit, $cost, $assignedCategories]) {
             $location = $index % 3 === 0 ? $dispatchWarehouse : $mainWarehouse;
@@ -176,7 +176,7 @@ class ErpDemoSeeder extends Seeder
                 'sale_price_cents' => (int) round($cost * 1.4),
                 'minimum_stock_milliunits' => ($index % 4 === 0 ? 60 : 8) * 1000,
             ]);
-            $product->categories()->attach(array_map(fn (string $category): int => $categories[$category], $assignedCategories));
+            $product->categories()->attach(array_values(array_intersect_key($categories, array_flip($assignedCategories))));
 
             $ageInDays = [329 - $index * 5, 167 - $index * 3, 82 - $index * 3, 25 - $index];
             foreach ($ageInDays as $cycle => $age) {

@@ -42,14 +42,14 @@ final class InventoryCharts
             ->orderBy('products.id')->limit(self::PRODUCT_LIMIT)->get()
             ->map(fn (stdClass $row): array => [
                 'id' => (int) $row->id,
-                'name' => $row->name,
-                'sku' => $row->sku,
-                'unit' => $row->unit,
-                'stock' => (int) $row->stock / 1000,
+                'name' => (string) $row->name,
+                'sku' => (string) $row->sku,
+                'unit' => (string) $row->unit,
+                'stock' => (int) $row->stock / 1000.0,
                 ...$this->volumes($row),
             ])->all();
 
-        return ['categoryIds' => $categoryIds, 'limit' => self::PRODUCT_LIMIT, 'rows' => $rows];
+        return ['categoryIds' => $categoryIds, 'limit' => self::PRODUCT_LIMIT, 'rows' => array_values($rows)];
     }
 
     /** @return array{limit: int, rows: list<array{id: int, name: string, stock: float, inbound: float, outbound: float}>} */
@@ -65,12 +65,12 @@ final class InventoryCharts
             ->orderBy('categories.id')->limit(self::CATEGORY_LIMIT)->get()
             ->map(fn (stdClass $row): array => [
                 'id' => (int) $row->id,
-                'name' => $row->name,
-                'stock' => (int) $row->stock / 1000,
+                'name' => (string) $row->name,
+                'stock' => (int) $row->stock / 1000.0,
                 ...$this->volumes($row),
             ])->all();
 
-        return ['limit' => self::CATEGORY_LIMIT, 'rows' => $rows];
+        return ['limit' => self::CATEGORY_LIMIT, 'rows' => array_values($rows)];
     }
 
     /** @return array{inbound: float, outbound: float} */
@@ -82,7 +82,7 @@ final class InventoryCharts
     /** @return list<array{id: int, name: string, receipts: int}> */
     public function suppliers(): array
     {
-        return StockMovement::query()->toBase()
+        $suppliers = StockMovement::query()->toBase()
             ->leftJoin('order_items', 'stock_movements.order_item_id', '=', 'order_items.id')
             ->leftJoin('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('suppliers', fn (JoinClause $join) => $join->whereRaw('suppliers.id = COALESCE(stock_movements.supplier_id, orders.supplier_id)'))
@@ -92,9 +92,11 @@ final class InventoryCharts
             ->limit(5)->get()
             ->map(fn (stdClass $supplier): array => [
                 'id' => (int) $supplier->id,
-                'name' => $supplier->name,
+                'name' => (string) $supplier->name,
                 'receipts' => (int) $supplier->receipts,
             ])->all();
+
+        return array_values($suppliers);
     }
 
     /** @return array{period: string, rows: list<array{start: string, end: string, inbound: float, outbound: float}>} */
