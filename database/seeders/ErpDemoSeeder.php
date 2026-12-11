@@ -113,6 +113,8 @@ class ErpDemoSeeder extends Seeder
         });
 
         DB::transaction(fn () => $this->seedInventoryExamples($issueStock), attempts: 3);
+
+        $this->call(ErpCashFlowDemoSeeder::class);
     }
 
     private function seedInventoryExamples(IssueStock $issueStock): void

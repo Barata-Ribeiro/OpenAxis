@@ -317,23 +317,23 @@ it('returns daily cash totals in cents across an inclusive custom period', funct
     $user = User::factory()->create()->givePermissionTo('cash-entry.index');
     $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25]);
     $entries = CashEntry::factory()->for($method);
-    $entries->create(['occurred_at' => '2026-11-17 00:00:00', 'amount_cents' => 1000]);
-    $entries->create(['occurred_at' => '2026-11-17 13:00:00', 'amount_cents' => 250]);
-    $entries->expense()->create(['occurred_at' => '2026-11-17 14:00:00', 'amount_cents' => 200]);
-    $entries->expense()->create(['occurred_at' => '2026-11-19 23:59:59', 'amount_cents' => 500]);
-    $entries->create(['occurred_at' => '2026-11-16 23:59:59']);
-    $entries->expense()->create(['occurred_at' => '2026-11-20 00:00:00']);
+    $entries->create(['occurred_at' => '2024-11-17 00:00:00', 'amount_cents' => 1000]);
+    $entries->create(['occurred_at' => '2024-11-17 13:00:00', 'amount_cents' => 250]);
+    $entries->expense()->create(['occurred_at' => '2024-11-17 14:00:00', 'amount_cents' => 200]);
+    $entries->expense()->create(['occurred_at' => '2024-11-19 23:59:59', 'amount_cents' => 500]);
+    $entries->create(['occurred_at' => '2024-11-16 23:59:59']);
+    $entries->expense()->create(['occurred_at' => '2024-11-20 00:00:00']);
 
     $this->actingAs($user)->get(route('erp.cash-flow.index', [
-        'period' => 'custom', 'start' => '2026-11-17', 'end' => '2026-11-19',
+        'period' => 'custom', 'start' => '2024-11-17', 'end' => '2024-11-19',
     ]))->assertViewHas('page', fn (array $page): bool => data_get($page, 'liveProps.chartData.listeners.0.channel.name') === 'erp.cash-flow')
         ->assertInertia(fn (Assert $page) => $page
             ->where('summary.receipts', 1250)
             ->where('summary.expenses', 700)
             ->where('chartData', [
-                ['date' => '2026-11-17', 'receipts' => 1250, 'expenses' => 200],
-                ['date' => '2026-11-18', 'receipts' => 0, 'expenses' => 0],
-                ['date' => '2026-11-19', 'receipts' => 0, 'expenses' => 500],
+                ['date' => '2024-11-17', 'receipts' => 1250, 'expenses' => 200],
+                ['date' => '2024-11-18', 'receipts' => 0, 'expenses' => 0],
+                ['date' => '2024-11-19', 'receipts' => 0, 'expenses' => 500],
             ]));
 
     $this->get(route('erp.cash-flow.index', ['tab' => 'receipts']))
@@ -361,8 +361,14 @@ it('reports period totals and settles only the remaining balance once', function
     $user = User::factory()->create()->givePermissionTo(['cash-entry.index', 'cash-entry.create', 'financial-account.index', 'financial-account.show']);
     $this->actingAs($user);
     $before = $this->get(route('erp.cash-flow.index'))->inertiaProps('summary');
+    $twoDayRange = route('erp.cash-flow.index', [
+        'period' => 'custom', 'start' => today()->subDay()->toDateString(), 'end' => today()->toDateString(),
+    ]);
+    $beforeRange = $this->get($twoDayRange)->inertiaProps('summary');
     $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25, 'is_active' => true]);
-    $payable = FinancialAccount::factory()->payable()->create(['amount_cents' => 500, 'due_on' => today()]);
+    $payable = FinancialAccount::factory()->payable()->create([
+        'description' => 'Payable with a partial settlement', 'amount_cents' => 500, 'due_on' => today(),
+    ]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 1000]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 700, 'occurred_at' => today()->subDay()]);
     CashEntry::factory()->forAccount($payable)->for($method)->create(['amount_cents' => 200]);
@@ -377,12 +383,12 @@ it('reports period totals and settles only the remaining balance once', function
         ->where('summary.receipt_count', $before['receipt_count'] + 1)
         ->where('summary.expense_count', $before['expense_count'] + 1));
 
-    $this->get(route('erp.cash-flow.index', [
-        'period' => 'custom', 'start' => today()->subDay()->toDateString(), 'end' => today()->toDateString(),
-    ]))->assertInertia(fn (Assert $page) => $page->where('summary.receipt_count', $before['receipt_count'] + 2));
+    $this->get($twoDayRange)->assertInertia(fn (Assert $page) => $page->where('summary.receipt_count', $beforeRange['receipt_count'] + 2));
 
-    $this->get(route('erp.cash-flow.index', ['tab' => 'payables']))->assertInertia(fn (Assert $page) => $page
-        ->where('table.rows.0.status', 'partially_paid'));
+    $this->get(route('erp.cash-flow.index', ['tab' => 'payables', 'table' => ['search' => $payable->description]]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.rows.0.id', $payable->id)
+            ->where('table.rows.0.status', 'partially_paid'));
     $this->get(route('erp.cash-flow.payables.show', $payable))
         ->assertModal('erp/cash-flow/payables/show', route('erp.cash-flow.index', absolute: false))
         ->assertInertia(fn (Assert $page) => $page->where('details.Status', 'Partially Paid'));

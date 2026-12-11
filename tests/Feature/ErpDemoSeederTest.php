@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Enums\CashEntryType;
+use App\Enums\FeeType;
+use App\Models\CashEntry;
+use App\Models\FinancialAccount;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\User;
 use Database\Seeders\ErpDemoSeeder;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('seeds dated stock activity with supplier and staff attribution without duplicating demo movements', function (): void {
     $product = Product::query()->where('sku', 'DEMO-NITRILE-GLOVES')->firstOrFail();
@@ -22,4 +28,45 @@ it('seeds dated stock activity with supplier and staff attribution without dupli
     expect($returns)->toHaveCount(2)
         ->and($returns->every(fn (StockMovement $return): bool => $return->requester_id !== null
             && $return->originalMovement->requester_id === $return->requester_id))->toBeTrue();
+});
+
+it('seeds cash flow history and each payable status once', function (): void {
+    $this->withoutVite();
+    $entries = CashEntry::query()->where('description', 'like', 'Demo cash flow · %');
+    $firstReceipt = (clone $entries)->where('description', 'Demo cash flow · Counter sales #001')->firstOrFail();
+    $date = $firstReceipt->occurred_at->copy()->startOfDay();
+    $actor = User::factory()->create()->givePermissionTo(['cash-entry.index', 'financial-account.index']);
+
+    $this->travelTo($date->copy()->endOfDay());
+    $this->seed(ErpDemoSeeder::class);
+    $activity = $entries->orderBy('occurred_at')->get();
+
+    expect($activity->where('type', CashEntryType::Receipt))->toHaveCount(50)
+        ->and($activity->where('type', CashEntryType::Expense))->toHaveCount(41)
+        ->and($activity->first()->occurred_at->toDateString())->toBe($date->copy()->subDays(82)->toDateString())
+        ->and($activity->last()->occurred_at->toDateString())->toBe($date->toDateString())
+        ->and($activity->where('fee_cents', '>', 0)->pluck('fee_type')->all())->toContain(FeeType::Fixed, FeeType::Percentage);
+
+    $receivable = FinancialAccount::query()->where('description', 'Demo cash flow · Wholesale customer installments')->firstOrFail();
+    expect($receivable->cashEntries()->count())->toBe(2)
+        ->and($receivable->outstandingCents())->toBe(49_000);
+
+    $this->actingAs($actor)->get(route('erp.cash-flow.index'))->assertInertia(fn (Assert $page) => $page
+        ->where('chartData.0.date', $date->toDateString())
+        ->where('chartData.0.receipts', fn (int $amount): bool => $amount > 0)
+        ->where('chartData.0.expenses', fn (int $amount): bool => $amount > 0));
+    $this->get(route('erp.cash-flow.index', [
+        'tab' => 'payables', 'period' => 'custom',
+        'start' => $date->copy()->subDays(40)->toDateString(),
+        'end' => $date->copy()->addDays(30)->toDateString(),
+        'table' => ['search' => 'Demo cash flow'],
+    ]))->assertInertia(fn (Assert $page) => $page
+        ->where('table.total', 8)
+        ->where('table.rows', function ($rows): bool {
+            $payables = collect($rows)->keyBy('description');
+            $statuses = $payables->pluck('status')->unique()->sort()->values()->all();
+
+            return $statuses === ['cancelled', 'overdue', 'paid', 'partially_paid', 'pending']
+                && $payables->get('Demo cash flow · Packaging supplier invoice')['outstanding_cents'] === 49_000;
+        }));
 });
