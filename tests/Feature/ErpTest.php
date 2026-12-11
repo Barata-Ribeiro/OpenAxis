@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
+use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -186,6 +187,8 @@ it('shows an archived product without images, stock or preferred location as a s
 
 it('registers products and posts receipts and issues without bypassing ledger constraints', function (): void {
     $user = User::factory()->create()->givePermissionTo(['product.create', 'stock-movement.create', 'stock-movement.index']);
+    $responsible = User::factory()->create();
+    $supplier = Supplier::factory()->create();
     $location = StorageLocation::factory()->create(['is_active' => true]);
     $unit = UnitOfMeasure::factory()->create(['quantity_decimals' => 0]);
     $category = Category::factory()->create();
@@ -207,7 +210,16 @@ it('registers products and posts receipts and issues without bypassing ledger co
     $receipt = [
         'product_id' => $product->id, 'storage_location_id' => $location->id,
         'quantity_milliunits' => 2000, 'occurred_at' => $when,
+        'responsible_id' => $responsible->id, 'supplier_id' => $supplier->id, 'external_reference' => 'NF-1001',
     ];
+    $archivedSupplier = Supplier::factory()->create();
+    $archivedSupplier->delete();
+    $this->get(route('erp.inventory.movements.receipt'))->assertInertia(fn (Assert $page) => $page
+        ->where('responsibleId', $user->id)
+        ->where('suppliers', fn ($options) => collect($options)->pluck('id')->contains($supplier->id)
+            && ! collect($options)->pluck('id')->contains($archivedSupplier->id)));
+    $this->postJson(route('erp.inventory.movements.store-receipt'), [...$receipt, 'supplier_id' => $archivedSupplier->id, 'responsible_id' => null])
+        ->assertUnprocessable()->assertJsonValidationErrors(['supplier_id', 'responsible_id']);
     $this->postJson(route('erp.inventory.movements.store-receipt'), [...$receipt, 'quantity_milliunits' => 500])
         ->assertUnprocessable()->assertJsonValidationErrors('quantity_milliunits');
     expect($product->batches()->count())->toBe(0);
@@ -215,6 +227,10 @@ it('registers products and posts receipts and issues without bypassing ledger co
         ->assertRedirect(route('erp.inventory.movements.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Stock movement recorded.']);
     $batch = $product->batches()->firstOrFail();
+    $this->assertDatabaseHas('stock_movements', [
+        'product_batch_id' => $batch->id, 'created_by_id' => $user->id,
+        'responsible_id' => $responsible->id, 'supplier_id' => $supplier->id, 'external_reference' => 'NF-1001',
+    ]);
 
     $this->get(route('erp.inventory.movements.index'))->assertInertia(fn (Assert $page) => $page
         ->component('erp/inventory/movements/index'));

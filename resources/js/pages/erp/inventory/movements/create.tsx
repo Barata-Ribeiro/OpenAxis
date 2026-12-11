@@ -12,9 +12,25 @@ import type { Option } from '@/types/erp/forms';
 import { Form, Head } from '@inertiajs/react';
 import { Activity } from 'react';
 
-type Props = { direction: 'receipt' | 'issue'; options: Option[]; locations: Option[]; occurredAt: string };
+type Props = {
+    direction: 'receipt' | 'issue';
+    options: Option[];
+    locations: Option[];
+    occurredAt: string;
+    suppliers: Option[];
+    people: Option[];
+    responsibleId: number;
+};
 
-export default function CreateMovement({ direction, options, locations, occurredAt }: Readonly<Props>) {
+export default function CreateMovement({
+    direction,
+    options,
+    locations,
+    occurredAt,
+    suppliers,
+    people,
+    responsibleId,
+}: Readonly<Props>) {
     const { moneyLabel } = useErpFormatting();
 
     const receipt = direction === 'receipt';
@@ -78,26 +94,49 @@ export default function CreateMovement({ direction, options, locations, occurred
                                             error={errors['occurred_at']}
                                         />
 
-                                        <Activity mode={receipt ? 'visible' : 'hidden'}>
-                                            <InputField
-                                                name="supplier_lot_code"
-                                                label="Supplier lot code"
-                                                error={errors['supplier_lot_code']}
-                                            />
-                                            <CalendarField
-                                                name="expires_on"
-                                                label="Expiry date"
-                                                error={errors['expires_on']}
-                                            />
-                                            <InputField
-                                                name="cost_cents"
-                                                label={`Total acquisition cost (${moneyLabel})`}
-                                                type="number"
-                                                min={0}
-                                                step={0.01}
-                                                error={errors['cost_cents']}
-                                            />
-                                        </Activity>
+                                        {receipt && (
+                                            <>
+                                                <SelectField
+                                                    name="supplier_id"
+                                                    label="Supplier"
+                                                    options={suppliers}
+                                                    required
+                                                    error={errors['supplier_id']}
+                                                />
+                                                <SelectField
+                                                    name="responsible_id"
+                                                    label="Responsible"
+                                                    options={people}
+                                                    defaultValue={responsibleId}
+                                                    required
+                                                    error={errors['responsible_id']}
+                                                />
+                                                <InputField
+                                                    name="external_reference"
+                                                    label="Document / invoice"
+                                                    maxLength={255}
+                                                    error={errors['external_reference']}
+                                                />
+                                                <InputField
+                                                    name="supplier_lot_code"
+                                                    label="Supplier lot code"
+                                                    error={errors['supplier_lot_code']}
+                                                />
+                                                <CalendarField
+                                                    name="expires_on"
+                                                    label="Expiry date"
+                                                    error={errors['expires_on']}
+                                                />
+                                                <InputField
+                                                    name="cost_cents"
+                                                    label={`Total acquisition cost (${moneyLabel})`}
+                                                    type="number"
+                                                    min={0}
+                                                    step={0.01}
+                                                    error={errors['cost_cents']}
+                                                />
+                                            </>
+                                        )}
                                     </div>
                                     <TextareaField name="notes" label="Notes" error={errors['notes']} />
                                 </FieldGroup>

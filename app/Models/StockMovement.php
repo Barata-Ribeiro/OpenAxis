@@ -16,7 +16,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 /**
  * @mixin IdeHelperStockMovement
  */
-#[Fillable(['product_batch_id', 'storage_location_id', 'order_item_id', 'return_of_id', 'created_by_id', 'type', 'quantity_milliunits', 'cost_cents', 'occurred_at', 'notes'])]
+#[Fillable(['product_batch_id', 'storage_location_id', 'order_item_id', 'return_of_id', 'created_by_id', 'supplier_id', 'responsible_id', 'external_reference', 'type', 'quantity_milliunits', 'cost_cents', 'occurred_at', 'notes'])]
 class StockMovement extends Model implements Auditable
 {
     /** @use HasFactory<StockMovementFactory> */
@@ -83,6 +83,18 @@ class StockMovement extends Model implements Auditable
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    /** @return BelongsTo<Supplier, $this> */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function responsible(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'responsible_id');
     }
 
     /** @return HasMany<StockMovement, $this> */

@@ -12,6 +12,8 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
+use App\Models\Supplier;
+use App\Models\User;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +66,9 @@ final class StockMovementController extends Controller
             'occurredAt' => now()->format('Y-m-d\TH:i'),
             'locations' => StorageLocation::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'options' => $options,
+            'suppliers' => $direction === StockMovement::TYPE_RECEIPT ? Supplier::query()->orderBy('name')->orderBy('id')->get(['id', 'name']) : [],
+            'people' => $direction === StockMovement::TYPE_RECEIPT ? User::query()->orderBy('name')->orderBy('id')->get(['id', 'name']) : [],
+            'responsibleId' => $request->user()->id,
         ]);
     }
 
@@ -80,6 +85,10 @@ final class StockMovementController extends Controller
                     throw ValidationException::withMessages(['storage_location_id' => 'This location is unavailable.']);
                 }
 
+                if ($receipt && Supplier::query()->sharedLock()->find($data['supplier_id']) === null) {
+                    throw ValidationException::withMessages(['supplier_id' => 'This supplier is unavailable.']);
+                }
+
                 $batch = $receipt
                     ? Product::query()->where('is_active', true)->lockForUpdate()->findOrFail((int) $data['product_id'])->batches()->create([
                         'supplier_lot_code' => $data['supplier_lot_code'] ?? null,
@@ -93,6 +102,9 @@ final class StockMovementController extends Controller
                     'cost_cents' => $receipt ? ($data['cost_cents'] ?? null) : null,
                     'storage_location_id' => $location->id,
                     'created_by_id' => $request->user()->id,
+                    'supplier_id' => $data['supplier_id'] ?? null,
+                    'responsible_id' => $data['responsible_id'] ?? null,
+                    'external_reference' => $data['external_reference'] ?? null,
                     'occurred_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['occurred_at'])->startOfMinute(),
                     'notes' => $data['notes'] ?? null,
                 ]);
@@ -112,7 +124,9 @@ final class StockMovementController extends Controller
 
     public function show(Request $request, StockMovement $stockMovement): Modal|Response
     {
-        $stockMovement->load(['productBatch.product', 'storageLocation', 'createdBy']);
+        $stockMovement->load(['productBatch.product', 'storageLocation', 'createdBy', 'supplier', 'responsible', 'orderItem.order.supplier']);
+
+        $order = $stockMovement->orderItem?->order;
 
         return $this->renderResource($request, 'erp/inventory/movements/show', 'erp.inventory.movements.index', 'stock-movement.index', [
             'title' => 'Stock movement',
@@ -123,6 +137,9 @@ final class StockMovementController extends Controller
                 'Quantity' => $stockMovement->quantity_milliunits / 1000,
                 'Type' => ucfirst($stockMovement->type),
                 'Recorded by' => $stockMovement->createdBy?->name,
+                'Responsible' => $stockMovement->responsible?->name,
+                'Supplier' => ($stockMovement->supplier ?? $order?->supplier)?->name,
+                'Document / invoice' => $stockMovement->external_reference ?? $order?->external_reference,
                 'Date and time' => ['date' => $stockMovement->occurred_at->toDateTimeString(), 'withTime' => true],
                 'Notes' => $stockMovement->notes,
             ],
