@@ -15,20 +15,17 @@ supportedArchitectures:
         - arm64
 
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-    vitest: 5.1.2
-    vite-plus: 1.9.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+    vite-plus: 1.10.0
 overrides:
     vite@*: 'catalog:'
 
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-    - '@types/node@26.6.11'
     - '@types/react@19.3.3'
-    - fontaine@1.1.0
     - '@tanstack/intent@0.5.7'
-    - '@inertiaui/modal-react@4.0.1'
-    - '@inertiaui/vanilla@1.15.0'
+    - '@inertiaui/modal-react@4.1.0'
+    - lucide-react@1.90.0
 permissions:
     '@tanstack/charts':
         skills:
