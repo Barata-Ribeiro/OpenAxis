@@ -13,6 +13,7 @@ use App\Http\Controllers\Erp\CashFlow\PayablePaymentController;
 use App\Http\Controllers\Erp\Inventory\InventoryController;
 use App\Http\Controllers\Erp\Inventory\ProductController;
 use App\Http\Controllers\Erp\Inventory\StockMovementController;
+use App\Http\Controllers\Erp\Inventory\SupplierController;
 use App\Http\Controllers\Erp\Settings\CategoryController;
 use App\Http\Controllers\Erp\Settings\ExpenseCategoryController;
 use App\Http\Controllers\Erp\Settings\PaymentMethodController;
@@ -23,6 +24,18 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(function (): void {
     Route::prefix('inventory')->name('inventory.')->group(function (): void {
         Route::get('/', InventoryController::class)->middleware('permission:product.index')->name('index');
+
+        Route::patch('suppliers/{supplier}/restore', [SupplierController::class, 'restore'])
+            ->whereNumber('supplier')->withTrashed()->middleware('permission:supplier.destroy')->name('suppliers.restore');
+        Route::resource('suppliers', SupplierController::class)
+            ->where(['supplier' => '[0-9]+'])
+            ->middlewareFor('index', 'permission:supplier.index')
+            ->middlewareFor(['create', 'store'], 'permission:supplier.create')
+            ->middlewareFor('show', 'permission:supplier.show')
+            ->middlewareFor(['edit', 'update'], 'permission:supplier.edit')
+            ->middlewareFor('destroy', 'permission:supplier.destroy')
+            ->withTrashed(['show'])
+            ->register();
 
         Route::controller(ProductController::class)->prefix('products')->name('products.')->group(function (): void {
             Route::get('/', 'index')->middleware('permission:product.index')->name('index');
