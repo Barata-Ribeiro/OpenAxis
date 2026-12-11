@@ -12,6 +12,7 @@ import {
     ActiveBadgeCell,
     DateCell,
     GroupedCell,
+    NumberCell,
     SelectCell,
     TextCell,
 } from '@/components/data-table/cell-components';
@@ -44,6 +45,7 @@ export const { createAppColumnHelper, useAppTable, useTableContext, useCellConte
             ActiveBadgeCell,
             DateCell,
             GroupedCell,
+            NumberCell,
             SelectCell,
             TextCell,
         },

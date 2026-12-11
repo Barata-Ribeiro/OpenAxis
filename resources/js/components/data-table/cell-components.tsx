@@ -8,6 +8,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useCellContext, useTableContext } from '@/hooks/data-table/table';
+import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { usePermission } from '@/hooks/use-permission';
 import { renderInertiaLink } from '@/lib/inertia-link';
@@ -86,6 +87,21 @@ export function JoinDateAggregatedCell(): React.ReactNode {
     const cell = useCellContext<string>();
     const earliest = cell.getValue();
     return <span className="text-muted-foreground">Earliest: {earliest ? formatDate(earliest, 'PPP') : '—'}</span>;
+}
+
+export function NumberCell(): React.ReactNode {
+    const cell = useCellContext<number>();
+    const value = cell.getValue();
+    const { quantity } = useErpFormatting();
+    const formattedQuantity = quantity.format(value);
+
+    if (value === null || value === undefined) return '—';
+
+    return (
+        <Badge className="flex items-center justify-center tabular-nums text-trim-both" variant="outline">
+            {formattedQuantity}
+        </Badge>
+    );
 }
 
 export function ActiveBadgeCell(): React.ReactNode {

@@ -4,6 +4,7 @@ import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } f
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
+import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import type { useProductImages } from '@/hooks/erp/use-product-images';
 import { fieldError, productImageTypes, scaledInput } from '@/lib/erp/forms';
 import type { FormErrors } from '@/types/erp/forms';
@@ -21,7 +22,9 @@ export function ProductFields({
     upload: ReturnType<typeof useProductImages>;
     uploadProgress?: number;
 }>) {
+    const { moneyLabel } = useErpFormatting();
     const id = useId();
+
     const { product, categories, locations, units, images } = data;
     const files = upload.files.map((entry): FileEntry =>
         uploadProgress === undefined ? entry : { ...entry, state: 'uploading', progress: uploadProgress },
@@ -58,7 +61,7 @@ export function ProductFields({
                 />
                 <InputField
                     name="cost_price_cents"
-                    label="Reference unit cost (BRL)"
+                    label={`Reference unit cost (${moneyLabel})`}
                     type="number"
                     required
                     min={0}
@@ -68,7 +71,7 @@ export function ProductFields({
                 />
                 <InputField
                     name="sale_price_cents"
-                    label="Sale price (BRL)"
+                    label={`Sale price (${moneyLabel})`}
                     type="number"
                     required
                     min={0}

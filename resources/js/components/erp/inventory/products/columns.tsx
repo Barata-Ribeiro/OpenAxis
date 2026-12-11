@@ -1,4 +1,4 @@
-import { ErpDate, ErpMoney, ErpQuantity } from '@/components/erp/format';
+import { ErpDate, ErpMoney } from '@/components/erp/format';
 import { Badge } from '@/components/ui/badge';
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { choices, humanize } from '@/lib/erp/format';
@@ -59,7 +59,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('quantity', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Current quantity', variant: 'number' },
-        cell: ({ getValue }) => <ErpQuantity amount={getValue()} />,
+        cell: ({ cell }) => <cell.NumberCell />,
     }),
     columnHelper.accessor('unit', {
         header: ({ header }) => <header.ColumnHeader />,
@@ -73,7 +73,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('days_remaining', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Days remaining', variant: 'number' },
-        cell: ({ getValue }) => getValue() ?? '—',
+        cell: ({ cell }) => <cell.NumberCell />,
     }),
     columnHelper.accessor('status', {
         header: ({ header }) => <header.ColumnHeader />,
@@ -87,7 +87,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('minimum_stock', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Minimum stock', variant: 'number' },
-        cell: ({ getValue }) => <ErpQuantity amount={getValue()} />,
+        cell: ({ cell }) => <cell.NumberCell />,
     }),
     columnHelper.accessor('category', {
         header: ({ header }) => <header.ColumnHeader />,

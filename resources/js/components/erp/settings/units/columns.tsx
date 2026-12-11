@@ -25,6 +25,7 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor('quantity_decimals', {
         header: ({ header }) => <header.ColumnHeader />,
+        cell: ({ cell }) => <cell.NumberCell />,
         meta: { label: 'Quantity decimals', variant: 'number' },
     }),
     columnHelper.display({
