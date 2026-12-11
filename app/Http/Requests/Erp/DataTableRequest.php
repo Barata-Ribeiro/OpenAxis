@@ -39,6 +39,8 @@ final class DataTableRequest extends FormRequest
                 ),
             ]),
             'trashed' => FluentRule::string()->in(['only']),
+            'category_ids' => FluentRule::list()->each(FluentRule::integer()->min(1)->distinct()),
+            'movement_period' => FluentRule::string()->in(['30', '60', '90', 'year']),
             'tab' => FluentRule::string()->in(['summary', 'receipts', 'expenses', 'payables']),
             'period' => FluentRule::string()->in(['today', 'week', 'month', 'custom']),
             'start' => FluentRule::date()->format('Y-m-d')->requiredIf('period', 'custom'),
