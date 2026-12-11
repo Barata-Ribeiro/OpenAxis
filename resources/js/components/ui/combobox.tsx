@@ -258,9 +258,11 @@ function ComboboxChips({ children, className, ...props }: Readonly<GroupProps>) 
 }
 
 function ComboboxChipList<T extends object>({
+  "aria-label": ariaLabel,
   className,
   ...props
 }: Omit<TagListProps<T>, "className" | "items"> & {
+  "aria-label": string
   className?: string
 }) {
   return (
@@ -268,6 +270,7 @@ function ComboboxChipList<T extends object>({
       {({ selectedItems, state }) => (
         <TagGroupPrimitive
           data-slot="combobox-chip-list"
+          aria-label={ariaLabel}
           className={cn("contents", className)}
           onRemove={(keys) => {
             if (Array.isArray(state.value)) {
