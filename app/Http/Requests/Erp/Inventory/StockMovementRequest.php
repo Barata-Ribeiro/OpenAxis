@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Requests\Erp\Inventory;
 
 use App\Models\Product;
-use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
 use App\Models\Supplier;
@@ -26,15 +25,15 @@ final class StockMovementRequest extends FormRequest
         $receipt = $this->route('direction') === StockMovement::TYPE_RECEIPT;
 
         return [
-            'product_id' => $receipt ? FluentRule::integer()->required()->exists(Product::class, 'id',
-                fn (Exists $rule) => $rule->withoutTrashed()->where('is_active', true)) : FluentRule::field()->prohibited(),
-            'product_batch_id' => $receipt ? FluentRule::field()->prohibited() : FluentRule::integer()->required()->exists(ProductBatch::class, 'id'),
+            'product_id' => FluentRule::integer()->required()->exists(Product::class, 'id',
+                fn (Exists $rule) => $rule->withoutTrashed()->where('is_active', true)),
             'storage_location_id' => FluentRule::integer()->required()->exists(StorageLocation::class, 'id',
                 fn (Exists $rule) => $rule->withoutTrashed()->where('is_active', true)),
             'supplier_lot_code' => $receipt ? FluentRule::string()->nullable()->max(255) : FluentRule::field()->prohibited(),
             'supplier_id' => $receipt ? FluentRule::integer()->required()->exists(Supplier::class, 'id',
                 fn (Exists $rule) => $rule->withoutTrashed()) : FluentRule::field()->prohibited(),
-            'responsible_id' => $receipt ? FluentRule::integer()->required()->exists(User::class, 'id') : FluentRule::field()->prohibited(),
+            'responsible_id' => FluentRule::integer()->required()->exists(User::class, 'id'),
+            'requester_id' => $receipt ? FluentRule::field()->prohibited() : FluentRule::integer()->required()->exists(User::class, 'id'),
             'external_reference' => $receipt ? FluentRule::string()->nullable()->max(255) : FluentRule::field()->prohibited(),
             'expires_on' => $receipt ? FluentRule::date()->nullable()->format('Y-m-d') : FluentRule::field()->prohibited(),
             'quantity_milliunits' => FluentRule::integer()->required()->between(1, 1_000_000_000_000),

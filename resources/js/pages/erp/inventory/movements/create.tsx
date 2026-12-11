@@ -1,7 +1,7 @@
 import InputError from '@/components/common/input-error';
 import { CalendarField, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
@@ -41,6 +41,13 @@ export default function CreateMovement({
             <Head title={title} />
             <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             <Card className="w-full max-w-3xl">
+                {!receipt && (
+                    <CardHeader>
+                        <CardDescription>
+                            Stock is issued from the oldest available batches at the selected location.
+                        </CardDescription>
+                    </CardHeader>
+                )}
                 <CardContent>
                     <Form
                         {...(receipt ? movements.storeReceipt.form() : movements.storeIssue.form())}
@@ -52,23 +59,13 @@ export default function CreateMovement({
                             <>
                                 <FieldGroup>
                                     <div className="grid gap-4 sm:grid-cols-2">
-                                        {receipt ? (
-                                            <SelectField
-                                                name="product_id"
-                                                label="Product"
-                                                options={options}
-                                                required
-                                                error={errors['product_id']}
-                                            />
-                                        ) : (
-                                            <SelectField
-                                                name="product_batch_id"
-                                                label="Batch"
-                                                options={options}
-                                                required
-                                                error={errors['product_batch_id']}
-                                            />
-                                        )}
+                                        <SelectField
+                                            name="product_id"
+                                            label="Product"
+                                            options={options}
+                                            required
+                                            error={errors['product_id']}
+                                        />
                                         <SelectField
                                             name="storage_location_id"
                                             label="Storage location"
@@ -93,6 +90,23 @@ export default function CreateMovement({
                                             required
                                             error={errors['occurred_at']}
                                         />
+                                        <SelectField
+                                            name="responsible_id"
+                                            label="Responsible"
+                                            options={people}
+                                            defaultValue={responsibleId}
+                                            required
+                                            error={errors['responsible_id']}
+                                        />
+                                        {!receipt && (
+                                            <SelectField
+                                                name="requester_id"
+                                                label="Requester"
+                                                options={people}
+                                                required
+                                                error={errors['requester_id']}
+                                            />
+                                        )}
 
                                         {receipt && (
                                             <>
@@ -102,14 +116,6 @@ export default function CreateMovement({
                                                     options={suppliers}
                                                     required
                                                     error={errors['supplier_id']}
-                                                />
-                                                <SelectField
-                                                    name="responsible_id"
-                                                    label="Responsible"
-                                                    options={people}
-                                                    defaultValue={responsibleId}
-                                                    required
-                                                    error={errors['responsible_id']}
                                                 />
                                                 <InputField
                                                     name="external_reference"

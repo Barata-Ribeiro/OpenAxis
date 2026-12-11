@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Erp\Inventory;
 
+use App\Actions\Erp\IssueStock;
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Events\ErpDataChanged;
 use App\Http\Requests\Erp\DataTableRequest;
 use App\Http\Requests\Erp\Inventory\StockMovementRequest;
 use App\Models\Product;
-use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
 use App\Models\Supplier;
@@ -53,60 +53,74 @@ final class StockMovementController extends Controller
     public function create(Request $request): Response
     {
         $direction = $request->route('direction');
-        $options = $direction === StockMovement::TYPE_RECEIPT
-            ? Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku'])
-                ->map(fn (Product $product): array => ['id' => $product->id, 'name' => "$product->sku · $product->name"])
-            : ProductBatch::query()
-                ->whereHas('stockMovements', fn ($query) => $query->select('product_batch_id')->groupBy('product_batch_id')->havingRaw('SUM(quantity_milliunits) > 0'))
-                ->with('product:id,name')->orderBy('code')->get()
-                ->map(fn (ProductBatch $batch): array => ['id' => $batch->id, 'name' => $batch->code.' · '.$batch->product->name]);
+        $products = Product::query()->where('is_active', true);
+
+        if ($direction === StockMovement::TYPE_ISSUE) {
+            $products->whereHas('stockMovements', fn ($query) => $query->select('stock_movements.storage_location_id')
+                ->whereHas('storageLocation', fn ($locations) => $locations->withoutTrashed()->where('is_active', true))
+                ->groupBy('stock_movements.storage_location_id')->havingRaw('SUM(stock_movements.quantity_milliunits) > 0'));
+        }
 
         return Inertia::render('erp/inventory/movements/create', [
             'direction' => $direction,
             'occurredAt' => now()->format('Y-m-d\TH:i'),
             'locations' => StorageLocation::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'options' => $options,
+            'options' => $products->orderBy('name')->orderBy('id')->get(['id', 'name', 'sku'])
+                ->map(fn (Product $product): array => ['id' => $product->id, 'name' => "$product->sku · $product->name"]),
             'suppliers' => $direction === StockMovement::TYPE_RECEIPT ? Supplier::query()->orderBy('name')->orderBy('id')->get(['id', 'name']) : [],
-            'people' => $direction === StockMovement::TYPE_RECEIPT ? User::query()->orderBy('name')->orderBy('id')->get(['id', 'name']) : [],
+            'people' => User::query()->orderBy('name')->orderBy('id')->get(['id', 'name']),
             'responsibleId' => $request->user()->id,
         ]);
     }
 
-    public function store(StockMovementRequest $request): RedirectResponse
+    public function store(StockMovementRequest $request, IssueStock $issueStock): RedirectResponse
     {
         $data = $request->validated();
         $receipt = $request->route('direction') === StockMovement::TYPE_RECEIPT;
 
         try {
-            DB::transaction(function () use ($data, $receipt, $request): void {
+            DB::transaction(function () use ($data, $receipt, $request, $issueStock): void {
                 $location = StorageLocation::query()->where('is_active', true)->sharedLock()->find((int) $data['storage_location_id']);
 
                 if ($location === null) {
                     throw ValidationException::withMessages(['storage_location_id' => 'This location is unavailable.']);
                 }
 
-                if ($receipt && Supplier::query()->sharedLock()->find($data['supplier_id']) === null) {
+                $product = Product::query()->where('is_active', true)->lockForUpdate()->find($data['product_id']);
+                if ($product === null) {
+                    throw ValidationException::withMessages(['product_id' => 'This product is unavailable.']);
+                }
+
+                $quantity = (int) $data['quantity_milliunits'];
+                $attributes = [
+                    'storage_location_id' => $location->id,
+                    'created_by_id' => $request->user()->id,
+                    'responsible_id' => (int) $data['responsible_id'],
+                    'occurred_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['occurred_at'])->startOfMinute(),
+                    'notes' => $data['notes'] ?? null,
+                ];
+
+                if (! $receipt) {
+                    $issueStock->handle($product, $quantity, [...$attributes, 'requester_id' => (int) $data['requester_id']]);
+
+                    return;
+                }
+
+                if (Supplier::query()->sharedLock()->find($data['supplier_id']) === null) {
                     throw ValidationException::withMessages(['supplier_id' => 'This supplier is unavailable.']);
                 }
 
-                $batch = $receipt
-                    ? Product::query()->where('is_active', true)->lockForUpdate()->findOrFail((int) $data['product_id'])->batches()->create([
-                        'supplier_lot_code' => $data['supplier_lot_code'] ?? null,
-                        'expires_on' => $data['expires_on'] ?? null,
-                    ])
-                    : ProductBatch::query()->findOrFail((int) $data['product_batch_id']);
-
+                $batch = $product->batches()->create([
+                    'supplier_lot_code' => $data['supplier_lot_code'] ?? null,
+                    'expires_on' => $data['expires_on'] ?? null,
+                ]);
                 $batch->stockMovements()->create([
-                    'type' => $receipt ? StockMovement::TYPE_RECEIPT : StockMovement::TYPE_ISSUE,
-                    'quantity_milliunits' => ($receipt ? 1 : -1) * (int) $data['quantity_milliunits'],
-                    'cost_cents' => $receipt ? ($data['cost_cents'] ?? null) : null,
-                    'storage_location_id' => $location->id,
-                    'created_by_id' => $request->user()->id,
-                    'supplier_id' => $data['supplier_id'] ?? null,
-                    'responsible_id' => $data['responsible_id'] ?? null,
+                    ...$attributes,
+                    'type' => StockMovement::TYPE_RECEIPT,
+                    'quantity_milliunits' => $quantity,
+                    'cost_cents' => $data['cost_cents'] ?? null,
+                    'supplier_id' => $data['supplier_id'],
                     'external_reference' => $data['external_reference'] ?? null,
-                    'occurred_at' => Carbon::createFromFormat('Y-m-d\TH:i', $data['occurred_at'])->startOfMinute(),
-                    'notes' => $data['notes'] ?? null,
                 ]);
             }, attempts: 3);
         } catch (DomainException $exception) {
@@ -124,7 +138,7 @@ final class StockMovementController extends Controller
 
     public function show(Request $request, StockMovement $stockMovement): Modal|Response
     {
-        $stockMovement->load(['productBatch.product', 'storageLocation', 'createdBy', 'supplier', 'responsible', 'orderItem.order.supplier']);
+        $stockMovement->load(['productBatch.product', 'storageLocation', 'createdBy', 'supplier', 'responsible', 'requester', 'orderItem.order.supplier']);
 
         $order = $stockMovement->orderItem?->order;
 
@@ -138,6 +152,7 @@ final class StockMovementController extends Controller
                 'Type' => ucfirst($stockMovement->type),
                 'Recorded by' => $stockMovement->createdBy?->name,
                 'Responsible' => $stockMovement->responsible?->name,
+                'Requester' => $stockMovement->requester?->name,
                 'Supplier' => ($stockMovement->supplier ?? $order?->supplier)?->name,
                 'Document / invoice' => $stockMovement->external_reference ?? $order?->external_reference,
                 'Date and time' => ['date' => $stockMovement->occurred_at->toDateTimeString(), 'withTime' => true],

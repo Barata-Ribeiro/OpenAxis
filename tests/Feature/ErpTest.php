@@ -238,11 +238,12 @@ it('registers products and posts receipts and issues without bypassing ledger co
     $this->get(route('erp.inventory.movements.issue'))->assertInertia(fn (Assert $page) => $page
         ->component('erp/inventory/movements/create')
         ->where('direction', 'issue')
-        ->where('options', fn ($options) => collect($options)->pluck('id')->contains($batch->id)));
+        ->where('options', fn ($options) => collect($options)->pluck('id')->contains($product->id)));
 
     $issue = [
-        'product_batch_id' => $batch->id, 'storage_location_id' => $location->id,
+        'product_id' => $product->id, 'storage_location_id' => $location->id,
         'quantity_milliunits' => 1000, 'occurred_at' => $when,
+        'responsible_id' => $responsible->id, 'requester_id' => $user->id,
     ];
     $this->postJson(route('erp.inventory.movements.store-issue'), [...$issue, 'quantity_milliunits' => 3000])
         ->assertUnprocessable()->assertJsonValidationErrors('quantity_milliunits');
