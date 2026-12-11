@@ -18,10 +18,10 @@ import {
     ArrowUpFromLine,
     CircleDollarSign,
     FolderGit2,
-    History,
+    HandTruck,
     LayoutGrid,
-    Package,
     PackagePlus,
+    ShelvingUnit,
     Signature,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
@@ -48,8 +48,8 @@ const footerNavItems: NavItem[] = [
 ];
 
 const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
-    { title: 'Inventory', href: inventory(), icon: Package, permissions: ['product.index'] },
-    { title: 'Stock movements', href: movements.index(), icon: History, permissions: ['stock-movement.index'] },
+    { title: 'Inventory', href: inventory(), icon: ShelvingUnit, permissions: ['product.index'] },
+    { title: 'Stock movements', href: movements.index(), icon: HandTruck, permissions: ['stock-movement.index'] },
     {
         title: 'Cash flow',
         href: cashFlow(),
