@@ -5,9 +5,8 @@ namespace Database\Seeders;
 use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use App\Models\UnitOfMeasure;
-use Illuminate\Database\Seeder;
 
-class ErpReferenceSeeder extends Seeder
+class ErpReferenceSeeder extends ErpSeeder
 {
     public function run(): void
     {
