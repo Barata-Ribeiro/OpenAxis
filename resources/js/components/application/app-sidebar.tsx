@@ -10,6 +10,7 @@ import { index as cashFlow } from '@/routes/erp/cash-flow';
 import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
+import suppliers from '@/routes/erp/inventory/suppliers';
 import type { NavItem } from '@/types';
 import type { Permission } from '@/types/role-permission';
 import { Link } from '@inertiajs/react';
@@ -18,11 +19,13 @@ import {
     ArrowUpFromLine,
     CircleDollarSign,
     FolderGit2,
-    History,
+    HandTruck,
     LayoutGrid,
-    Package,
     PackagePlus,
+    RotateCcw,
+    ShelvingUnit,
     Signature,
+    Truck,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
 
@@ -48,8 +51,9 @@ const footerNavItems: NavItem[] = [
 ];
 
 const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
-    { title: 'Inventory', href: inventory(), icon: Package, permissions: ['product.index'] },
-    { title: 'Stock movements', href: movements.index(), icon: History, permissions: ['stock-movement.index'] },
+    { title: 'Inventory', href: inventory(), icon: ShelvingUnit, permissions: ['product.index'] },
+    { title: 'Stock movements', href: movements.index(), icon: HandTruck, permissions: ['stock-movement.index'] },
+    { title: 'Suppliers', href: suppliers.index(), icon: Truck, permissions: ['supplier.index'] },
     {
         title: 'Cash flow',
         href: cashFlow(),
@@ -66,6 +70,7 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
         permissions: ['stock-movement.create'],
     },
     { title: 'Stock issue', href: movements.issue(), icon: ArrowUpFromLine, permissions: ['stock-movement.create'] },
+    { title: 'Stock return', href: movements.returnStock(), icon: RotateCcw, permissions: ['stock-movement.create'] },
     { title: 'New product', href: products.create(), icon: PackagePlus, permissions: ['product.create'] },
 ];
 

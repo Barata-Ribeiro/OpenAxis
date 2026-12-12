@@ -463,15 +463,22 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable $occurred_at Effective date and time of the movement.
  * @property string|null $notes Reason, external reference, or other stock movement notes.
  * @property \Carbon\CarbonImmutable|null $created_at When the movement was recorded.
+ * @property int|null $supplier_id
+ * @property int|null $responsible_id
+ * @property string|null $external_reference
+ * @property int|null $requester_id
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
  * @property-read \App\Models\User|null $createdBy
  * @property-read \App\Models\OrderItem|null $orderItem
  * @property-read StockMovement|null $originalMovement
  * @property-read \App\Models\ProductBatch $productBatch
+ * @property-read \App\Models\User|null $requester
+ * @property-read \App\Models\User|null $responsible
  * @property-read \Illuminate\Database\Eloquent\Collection<int, StockMovement> $returns
  * @property-read int|null $returns_count
  * @property-read \App\Models\StorageLocation $storageLocation
+ * @property-read \App\Models\Supplier|null $supplier
  * @method static \Database\Factories\StockMovementFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement newQuery()
@@ -479,14 +486,18 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereCostCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereCreatedById($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereExternalReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereNotes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereOccurredAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereOrderItemId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereProductBatchId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereQuantityMilliunits($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereRequesterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereResponsibleId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereReturnOfId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereStorageLocationId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereSupplierId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|StockMovement whereType($value)
  * @mixin \Eloquent
  */

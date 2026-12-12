@@ -1,4 +1,5 @@
 import DataTable, { type ServerTableData } from '@/components/data-table/data-table';
+import { InventoryCharts, type ChartFilters, type InventoryChartProps } from '@/components/erp/charts/inventory-charts';
 import { Metrics } from '@/components/erp/metrics';
 import { buttonVariants } from '@/components/ui/button';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
@@ -7,20 +8,43 @@ import { dashboard } from '@/routes';
 import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { PackagePlus, Plus } from 'lucide-react';
 
 import { columns, type ProductRow } from '@/components/erp/inventory/products/columns';
-import { Activity } from 'react';
+import { Activity, useState } from 'react';
 
 type Summary = Record<'products' | 'critical' | 'in_stock' | 'expiring' | 'expired', number>;
 
 export default function Inventory({
     summary,
     table,
-}: Readonly<{ summary: Summary; table: ServerTableData<ProductRow> }>) {
+    ...charts
+}: Readonly<{ summary: Summary; table: ServerTableData<ProductRow> } & InventoryChartProps>) {
     const { quantity } = useErpFormatting();
     const { can } = usePermission();
+    const [pending, setPending] = useState<ChartFilters | null>(null);
+    const applied = { categoryIds: charts.productChart.categoryIds, period: charts.movementTrend.period };
+    const query = ({ categoryIds, period }: ChartFilters) => ({
+        category_ids: categoryIds,
+        movement_period: period === '30' ? undefined : period,
+    });
+
+    const updateCharts = (filters: ChartFilters) => {
+        router.get(
+            inventory.url({ mergeQuery: query(filters) }),
+            {},
+            {
+                only: ['productChart', 'movementTrend'],
+                preserveScroll: true,
+                preserveState: true,
+                replace: true,
+                viewTransition: false,
+                onStart: () => setPending(filters),
+                onFinish: () => setPending((current) => (current === filters ? null : current)),
+            },
+        );
+    };
 
     return (
         <section className="flex min-w-0 flex-col gap-5 p-4 sm:p-6">
@@ -55,7 +79,13 @@ export default function Inventory({
                     { title: 'Expired', value: quantity.format(summary.expired) },
                 ]}
             />
-            <DataTable columns={columns} result={table} url={inventory.url()} label="Inventory products" />
+            <InventoryCharts {...charts} filters={pending ?? applied} busy={pending !== null} onChange={updateCharts} />
+            <DataTable
+                columns={columns}
+                result={table}
+                url={inventory.url({ query: query(applied) })}
+                label="Inventory products"
+            />
         </section>
     );
 }

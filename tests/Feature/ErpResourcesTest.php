@@ -8,6 +8,7 @@ use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StorageLocation;
+use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -74,6 +75,7 @@ it('lists archived records separately and restores them with the corresponding r
     'units of measure' => ['erp.settings.units', 'unit-of-measure', 'erp/settings/units', 'Unit of measure', UnitOfMeasure::class],
     'storage locations' => ['erp.settings.locations', 'storage-location', 'erp/settings/locations', 'Storage location', StorageLocation::class],
     'products' => ['erp.inventory.products', 'product', 'erp/inventory/products', 'Product', Product::class],
+    'suppliers' => ['erp.inventory.suppliers', 'supplier', 'erp/inventory/suppliers', 'Supplier', Supplier::class],
 ]);
 
 it('requires the archive permission to restore an archived record', function (): void {

@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
+use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -186,6 +187,8 @@ it('shows an archived product without images, stock or preferred location as a s
 
 it('registers products and posts receipts and issues without bypassing ledger constraints', function (): void {
     $user = User::factory()->create()->givePermissionTo(['product.create', 'stock-movement.create', 'stock-movement.index']);
+    $responsible = User::factory()->create();
+    $supplier = Supplier::factory()->create();
     $location = StorageLocation::factory()->create(['is_active' => true]);
     $unit = UnitOfMeasure::factory()->create(['quantity_decimals' => 0]);
     $category = Category::factory()->create();
@@ -207,7 +210,16 @@ it('registers products and posts receipts and issues without bypassing ledger co
     $receipt = [
         'product_id' => $product->id, 'storage_location_id' => $location->id,
         'quantity_milliunits' => 2000, 'occurred_at' => $when,
+        'responsible_id' => $responsible->id, 'supplier_id' => $supplier->id, 'external_reference' => 'NF-1001',
     ];
+    $archivedSupplier = Supplier::factory()->create();
+    $archivedSupplier->delete();
+    $this->get(route('erp.inventory.movements.receipt'))->assertInertia(fn (Assert $page) => $page
+        ->where('responsibleId', $user->id)
+        ->where('suppliers', fn ($options) => collect($options)->pluck('id')->contains($supplier->id)
+            && ! collect($options)->pluck('id')->contains($archivedSupplier->id)));
+    $this->postJson(route('erp.inventory.movements.store-receipt'), [...$receipt, 'supplier_id' => $archivedSupplier->id, 'responsible_id' => null])
+        ->assertUnprocessable()->assertJsonValidationErrors(['supplier_id', 'responsible_id']);
     $this->postJson(route('erp.inventory.movements.store-receipt'), [...$receipt, 'quantity_milliunits' => 500])
         ->assertUnprocessable()->assertJsonValidationErrors('quantity_milliunits');
     expect($product->batches()->count())->toBe(0);
@@ -215,6 +227,10 @@ it('registers products and posts receipts and issues without bypassing ledger co
         ->assertRedirect(route('erp.inventory.movements.index'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Stock movement recorded.']);
     $batch = $product->batches()->firstOrFail();
+    $this->assertDatabaseHas('stock_movements', [
+        'product_batch_id' => $batch->id, 'created_by_id' => $user->id,
+        'responsible_id' => $responsible->id, 'supplier_id' => $supplier->id, 'external_reference' => 'NF-1001',
+    ]);
 
     $this->get(route('erp.inventory.movements.index'))->assertInertia(fn (Assert $page) => $page
         ->component('erp/inventory/movements/index'));
@@ -222,11 +238,12 @@ it('registers products and posts receipts and issues without bypassing ledger co
     $this->get(route('erp.inventory.movements.issue'))->assertInertia(fn (Assert $page) => $page
         ->component('erp/inventory/movements/create')
         ->where('direction', 'issue')
-        ->where('options', fn ($options) => collect($options)->pluck('id')->contains($batch->id)));
+        ->where('options', fn ($options) => collect($options)->pluck('id')->contains($product->id)));
 
     $issue = [
-        'product_batch_id' => $batch->id, 'storage_location_id' => $location->id,
+        'product_id' => $product->id, 'storage_location_id' => $location->id,
         'quantity_milliunits' => 1000, 'occurred_at' => $when,
+        'responsible_id' => $responsible->id, 'requester_id' => $user->id,
     ];
     $this->postJson(route('erp.inventory.movements.store-issue'), [...$issue, 'quantity_milliunits' => 3000])
         ->assertUnprocessable()->assertJsonValidationErrors('quantity_milliunits');
@@ -300,23 +317,23 @@ it('returns daily cash totals in cents across an inclusive custom period', funct
     $user = User::factory()->create()->givePermissionTo('cash-entry.index');
     $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25]);
     $entries = CashEntry::factory()->for($method);
-    $entries->create(['occurred_at' => '2026-11-17 00:00:00', 'amount_cents' => 1000]);
-    $entries->create(['occurred_at' => '2026-11-17 13:00:00', 'amount_cents' => 250]);
-    $entries->expense()->create(['occurred_at' => '2026-11-17 14:00:00', 'amount_cents' => 200]);
-    $entries->expense()->create(['occurred_at' => '2026-11-19 23:59:59', 'amount_cents' => 500]);
-    $entries->create(['occurred_at' => '2026-11-16 23:59:59']);
-    $entries->expense()->create(['occurred_at' => '2026-11-20 00:00:00']);
+    $entries->create(['occurred_at' => '2024-11-17 00:00:00', 'amount_cents' => 1000]);
+    $entries->create(['occurred_at' => '2024-11-17 13:00:00', 'amount_cents' => 250]);
+    $entries->expense()->create(['occurred_at' => '2024-11-17 14:00:00', 'amount_cents' => 200]);
+    $entries->expense()->create(['occurred_at' => '2024-11-19 23:59:59', 'amount_cents' => 500]);
+    $entries->create(['occurred_at' => '2024-11-16 23:59:59']);
+    $entries->expense()->create(['occurred_at' => '2024-11-20 00:00:00']);
 
     $this->actingAs($user)->get(route('erp.cash-flow.index', [
-        'period' => 'custom', 'start' => '2026-11-17', 'end' => '2026-11-19',
+        'period' => 'custom', 'start' => '2024-11-17', 'end' => '2024-11-19',
     ]))->assertViewHas('page', fn (array $page): bool => data_get($page, 'liveProps.chartData.listeners.0.channel.name') === 'erp.cash-flow')
         ->assertInertia(fn (Assert $page) => $page
             ->where('summary.receipts', 1250)
             ->where('summary.expenses', 700)
             ->where('chartData', [
-                ['date' => '2026-11-17', 'receipts' => 1250, 'expenses' => 200],
-                ['date' => '2026-11-18', 'receipts' => 0, 'expenses' => 0],
-                ['date' => '2026-11-19', 'receipts' => 0, 'expenses' => 500],
+                ['date' => '2024-11-17', 'receipts' => 1250, 'expenses' => 200],
+                ['date' => '2024-11-18', 'receipts' => 0, 'expenses' => 0],
+                ['date' => '2024-11-19', 'receipts' => 0, 'expenses' => 500],
             ]));
 
     $this->get(route('erp.cash-flow.index', ['tab' => 'receipts']))
@@ -344,8 +361,14 @@ it('reports period totals and settles only the remaining balance once', function
     $user = User::factory()->create()->givePermissionTo(['cash-entry.index', 'cash-entry.create', 'financial-account.index', 'financial-account.show']);
     $this->actingAs($user);
     $before = $this->get(route('erp.cash-flow.index'))->inertiaProps('summary');
+    $twoDayRange = route('erp.cash-flow.index', [
+        'period' => 'custom', 'start' => today()->subDay()->toDateString(), 'end' => today()->toDateString(),
+    ]);
+    $beforeRange = $this->get($twoDayRange)->inertiaProps('summary');
     $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 25, 'is_active' => true]);
-    $payable = FinancialAccount::factory()->payable()->create(['amount_cents' => 500, 'due_on' => today()]);
+    $payable = FinancialAccount::factory()->payable()->create([
+        'description' => 'Payable with a partial settlement', 'amount_cents' => 500, 'due_on' => today(),
+    ]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 1000]);
     CashEntry::factory()->for($method)->create(['amount_cents' => 700, 'occurred_at' => today()->subDay()]);
     CashEntry::factory()->forAccount($payable)->for($method)->create(['amount_cents' => 200]);
@@ -360,12 +383,12 @@ it('reports period totals and settles only the remaining balance once', function
         ->where('summary.receipt_count', $before['receipt_count'] + 1)
         ->where('summary.expense_count', $before['expense_count'] + 1));
 
-    $this->get(route('erp.cash-flow.index', [
-        'period' => 'custom', 'start' => today()->subDay()->toDateString(), 'end' => today()->toDateString(),
-    ]))->assertInertia(fn (Assert $page) => $page->where('summary.receipt_count', $before['receipt_count'] + 2));
+    $this->get($twoDayRange)->assertInertia(fn (Assert $page) => $page->where('summary.receipt_count', $beforeRange['receipt_count'] + 2));
 
-    $this->get(route('erp.cash-flow.index', ['tab' => 'payables']))->assertInertia(fn (Assert $page) => $page
-        ->where('table.rows.0.status', 'partially_paid'));
+    $this->get(route('erp.cash-flow.index', ['tab' => 'payables', 'table' => ['search' => $payable->description]]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.rows.0.id', $payable->id)
+            ->where('table.rows.0.status', 'partially_paid'));
     $this->get(route('erp.cash-flow.payables.show', $payable))
         ->assertModal('erp/cash-flow/payables/show', route('erp.cash-flow.index', absolute: false))
         ->assertInertia(fn (Assert $page) => $page->where('details.Status', 'Partially Paid'));

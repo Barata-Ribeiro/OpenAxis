@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductBatch;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
+use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -60,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerErpUpdates(): void
     {
         $channels = [
-            'inventory' => [Product::class, ProductBatch::class, StockMovement::class, Image::class, Category::class, UnitOfMeasure::class],
+            'inventory' => [Product::class, ProductBatch::class, StockMovement::class, Image::class, Category::class, UnitOfMeasure::class, Supplier::class],
             'movements' => [Product::class, StockMovement::class, StorageLocation::class],
             'cash-flow' => [CashEntry::class, FinancialAccount::class, ExpenseCategory::class, PaymentMethod::class],
         ];

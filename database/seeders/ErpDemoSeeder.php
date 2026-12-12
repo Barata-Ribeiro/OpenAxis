@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Erp\IssueStock;
 use App\Enums\FeeType;
 use App\Models\CashEntry;
 use App\Models\Category;
@@ -17,12 +18,14 @@ use App\Models\StockMovement;
 use App\Models\StorageLocation;
 use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ErpDemoSeeder extends Seeder
 {
-    public function run(): void
+    public function run(IssueStock $issueStock): void
     {
         if (! app()->environment('local', 'testing')) {
             return;
@@ -108,5 +111,129 @@ class ErpDemoSeeder extends Seeder
                 'amount_cents' => 45_000,
             ]);
         });
+
+        DB::transaction(fn () => $this->seedInventoryExamples($issueStock), attempts: 3);
+
+        $this->call(ErpCashFlowDemoSeeder::class);
+    }
+
+    private function seedInventoryExamples(IssueStock $issueStock): void
+    {
+        $catalog = [
+            ['DEMO-NITRILE-GLOVES', 'Nitrile Gloves', 'EA', 640, ['Safety Equipment', 'Cleaning Supplies']],
+            ['DEMO-THERMAL-LABELS', 'Thermal Labels', 'EA', 350, ['Shipping Materials']],
+            ['DEMO-COFFEE-BEANS', 'Roasted Coffee Beans', 'KG', 5400, ['Breakroom Supplies']],
+            ['DEMO-PACKING-TAPE', 'Packing Tape', 'EA', 790, ['Shipping Materials', 'Office Supplies']],
+            ['DEMO-SOCKET-SET', 'Metric Socket Set', 'EA', 16400, ['Tools']],
+            ['DEMO-SANITIZER', 'Hand Sanitizer', 'L', 2150, ['Cleaning Supplies', 'Breakroom Supplies']],
+            ['DEMO-USB-C-CABLE', 'USB-C Charging Cable', 'EA', 2800, ['Electronics']],
+            ['DEMO-PRINTER-PAPER', 'A4 Printer Paper', 'EA', 2310, ['Office Supplies']],
+            ['DEMO-EDGE-TRIM', 'Rubber Edge Trim', 'M', 950, ['Maintenance Materials']],
+            ['DEMO-EXTENSION-LEAD', 'Workshop Extension Lead', 'EA', 6600, ['Electronics', 'Tools']],
+            ['DEMO-SAFETY-GLASSES', 'Safety Glasses', 'EA', 1840, ['Safety Equipment']],
+        ];
+        $skus = array_column($catalog, 0);
+        if (Product::withTrashed()->where('sku', $skus[0])->exists()) {
+            return;
+        }
+
+        $today = today()->toImmutable();
+        $mainWarehouse = StorageLocation::where('code', 'DEMO-A1')->firstOrFail();
+        $dispatchWarehouse = StorageLocation::withTrashed()->firstOrCreate(
+            ['code' => 'DEMO-B2'],
+            ['name' => 'Demo Dispatch B2'],
+        );
+        $units = UnitOfMeasure::withTrashed()->whereIn('code', array_column($catalog, 2))->get()->keyBy('code');
+        $categories = [];
+        foreach (array_unique(array_merge(...array_column($catalog, 4))) as $name) {
+            $categories[$name] = Category::withTrashed()->firstOrCreate(['name' => $name])->id;
+        }
+
+        $suppliers = [];
+        foreach ([
+            'Vila Nova Industrial', 'Costa Office Supply', 'Serra Food Service', 'Estação Components',
+            'Ponte Distribution', 'Litoral Packaging',
+        ] as $name) {
+            $suppliers[] = Supplier::withTrashed()->firstOrCreate(
+                ['email' => Str::slug($name).'@suppliers.example.test'],
+                ['name' => $name],
+            );
+        }
+
+        $responsible = User::query()->firstOrCreate(['email' => 'warehouse.lead@example.test'], [
+            'name' => 'Demo Warehouse Lead', 'password' => Str::random(40),
+        ]);
+        $requester = User::query()->firstOrCreate(['email' => 'warehouse.requester@example.test'], [
+            'name' => 'Demo Operations Requester', 'password' => Str::random(40),
+        ]);
+        $recordedBy = User::query()->where('email', config('app.admin_email'))->first(['id'])->id ?? $responsible->id;
+
+        foreach ($catalog as $index => [$sku, $name, $unit, $cost, $assignedCategories]) {
+            $location = $index % 3 === 0 ? $dispatchWarehouse : $mainWarehouse;
+            $product = Product::factory()->for($units->get($unit))->for($location)->create([
+                'sku' => $sku,
+                'name' => $name,
+                'description' => '',
+                'cost_price_cents' => $cost,
+                'sale_price_cents' => (int) round($cost * 1.4),
+                'minimum_stock_milliunits' => ($index % 4 === 0 ? 60 : 8) * 1000,
+            ]);
+            $product->categories()->attach(array_values(array_intersect_key($categories, array_flip($assignedCategories))));
+
+            $ageInDays = [329 - $index * 5, 167 - $index * 3, 82 - $index * 3, 25 - $index];
+            foreach ($ageInDays as $cycle => $age) {
+                $supplier = $suppliers[($index + 2 * $cycle) % count($suppliers)];
+                $receivedAt = $today->subDays($age)->setTime(9, 0);
+                $received = 18 + (($index + 3) * ($cycle + 2) * 7) % 62;
+                $issued = intdiv($received * (5 + $index % 4), 10);
+                $document = sprintf('DEMO-NF-%02d-%02d', $index + 1, $cycle + 1);
+                $expiry = match ($unit) {
+                    'KG' => $today->addDays(12 + $cycle * 5),
+                    'L' => $today->addDays(-4 + $cycle * 10),
+                    default => null,
+                };
+
+                $batch = $product->batches()->create([
+                    'supplier_lot_code' => str_replace('NF', 'LOT', $document),
+                    'expires_on' => $expiry?->toDateString(),
+                ]);
+                $metadata = [
+                    'created_by_id' => $recordedBy,
+                    'responsible_id' => $responsible->id,
+                    'storage_location_id' => $location->id,
+                ];
+                $batch->stockMovements()->create([
+                    ...$metadata,
+                    'type' => StockMovement::TYPE_RECEIPT,
+                    'supplier_id' => $supplier->id,
+                    'external_reference' => $cycle % 2 === 0 ? $document : null,
+                    'occurred_at' => $receivedAt,
+                    'quantity_milliunits' => $received * 1000,
+                    'cost_cents' => $cost * $received,
+                ]);
+                $issuedAt = $receivedAt->addDays(2 + $index % 5)->setTime(14, 0)->toMutable();
+                $issueStock->handle($product, $issued * 1000, [
+                    ...$metadata,
+                    'requester_id' => $requester->id,
+                    'occurred_at' => $issuedAt,
+                    'notes' => 'Issued for routine operations.',
+                ]);
+
+                if (($index + $cycle) % 3 === 0) {
+                    $issue = $product->stockMovements()->where('type', StockMovement::TYPE_ISSUE)
+                        ->where('occurred_at', $issuedAt)->orderBy('stock_movements.id')->firstOrFail();
+                    $issuedFromBatch = intdiv(-$issue->quantity_milliunits, 1000);
+                    $issue->productBatch->stockMovements()->create([
+                        ...$metadata,
+                        'type' => StockMovement::TYPE_RETURN,
+                        'requester_id' => $requester->id,
+                        'return_of_id' => $issue->id,
+                        'occurred_at' => $issue->occurred_at->copy()->addDays(2)->setTime(10, 0),
+                        'quantity_milliunits' => max(1, intdiv($issuedFromBatch, 3)) * 1000,
+                        'notes' => 'Unused stock returned after the task.',
+                    ]);
+                }
+            }
+        }
     }
 }
