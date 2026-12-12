@@ -88,7 +88,7 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
                                     </p>
 
                                     <Activity mode={status === 'verification-link-sent' ? 'visible' : 'hidden'}>
-                                        <div className="mt-2 text-sm font-medium text-green-600">
+                                        <div className="mt-2 text-sm font-medium text-success">
                                             A new verification link has been sent to your email address.
                                         </div>
                                     </Activity>

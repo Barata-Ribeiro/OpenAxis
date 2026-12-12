@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Combobox,
     ComboboxChip,
@@ -10,11 +12,10 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from '@/components/ui/combobox';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useErpFormatting, useErpLocale } from '@/hooks/erp/use-erp-formatting';
+import { shadcnColors } from '@/lib/charts';
 import { Deferred } from '@inertiajs/react';
 import { barX, defineChart, group, lineY } from '@tanstack/charts';
 import { pie, polar, radialArc } from '@tanstack/charts/polar';
@@ -25,13 +26,12 @@ import type { ReactNode } from 'react';
 import { Label } from 'react-aria-components';
 
 const series = {
-    stock: { label: 'On hand', color: '#3b82f6' },
-    inbound: { label: 'Inbound', color: 'var(--color-green-500)' },
-    outbound: { label: 'Outbound', color: 'var(--color-red-500)' },
+    stock: { label: 'On hand', color: 'var(--color-info)' },
+    inbound: { label: 'Inbound', color: 'var(--color-success)' },
+    outbound: { label: 'Outbound', color: 'var(--color-destructive)' },
 };
 const stockSeries = ['stock', 'inbound', 'outbound'] as const;
 const movementSeries = ['inbound', 'outbound'] as const;
-const supplierColors = ['#3b82f6', '#d97706', '#8b5cf6', '#0d9488', '#f43f5e'] as const;
 const periods = [
     { id: '30', name: 'Last 30 days' },
     { id: '60', name: 'Last 60 days' },
@@ -475,7 +475,7 @@ export function InventoryCharts({
                         id: String(id),
                         label: name,
                         value: receipts,
-                        color: supplierColors[index] ?? supplierColors[0],
+                        color: shadcnColors[index] ?? shadcnColors[0],
                     }))}
                 />
             </div>
