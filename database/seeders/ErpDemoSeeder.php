@@ -19,11 +19,10 @@ use App\Models\StorageLocation;
 use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class ErpDemoSeeder extends Seeder
+class ErpDemoSeeder extends ErpSeeder
 {
     public function run(IssueStock $issueStock): void
     {

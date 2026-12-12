@@ -1,5 +1,7 @@
+import { BadgeOverflow } from '@/components/custom-ui/badge-overflow';
 import { ErpDate, ErpMoney } from '@/components/erp/format';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { choices, humanize } from '@/lib/erp/format';
 import products from '@/routes/erp/inventory/products';
@@ -92,7 +94,29 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('category', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Category', variant: 'text' },
-        cell: ({ getValue }) => getValue() || '—',
+        cell: ({ getValue }) => {
+            const categories = getValue()?.split(', ') ?? [];
+
+            return (
+                <BadgeOverflow
+                    className="min-w-44"
+                    items={categories}
+                    renderBadge={(category) => <Badge variant="secondary">{category}</Badge>}
+                    renderOverflow={(count) => (
+                        <TooltipTrigger>
+                            <Badge
+                                variant="secondary"
+                                aria-label={`${count} more ${count === 1 ? 'category' : 'categories'}`}
+                                render={(props) => <button type="button" {...props} />}
+                            >
+                                +{count}
+                            </Badge>
+                            <Tooltip>{categories.join(', ')}</Tooltip>
+                        </TooltipTrigger>
+                    )}
+                />
+            );
+        },
     }),
     columnHelper.accessor('average_cost', {
         header: ({ header }) => <header.ColumnHeader />,
