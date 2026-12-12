@@ -1,3 +1,4 @@
+import { FeedbackBadge } from '@/components/custom-ui/feedback-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,7 +13,6 @@ import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { usePermission } from '@/hooks/use-permission';
 import { renderInertiaLink } from '@/lib/inertia-link';
-import { cn } from '@/lib/utils';
 import type { Permission } from '@/types/role-permission';
 import { router } from '@inertiajs/react';
 import { confirm, visitModal, type ConfirmOptions } from '@inertiaui/modal-react';
@@ -109,10 +109,7 @@ export function ActiveBadgeCell(): React.ReactNode {
     const value = cell.getValue();
     if (value === null || value === undefined) return null;
 
-    const activeBadgeClass = cn('bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300');
-    const inactiveBadgeClass = cn('bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300');
-
-    return <Badge className={cn(value ? activeBadgeClass : inactiveBadgeClass)}>{value ? 'Active' : 'Inactive'}</Badge>;
+    return <FeedbackBadge variant={value ? 'success' : 'destructive'}>{value ? 'Active' : 'Inactive'}</FeedbackBadge>;
 }
 
 export function ActionsCell({
