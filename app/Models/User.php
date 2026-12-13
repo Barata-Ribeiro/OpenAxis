@@ -8,9 +8,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -26,6 +29,36 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail, Passke
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, \OwenIt\Auditing\Auditable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    protected static function booted(): void
+    {
+        static::updated(function (self $user): void {
+            if ($user->wasChanged('avatar')) {
+                $user->deleteOriginalAvatar();
+            }
+        });
+
+        static::deleted(function (self $user): void {
+            $user->deleteOriginalAvatar();
+        });
+    }
+
+    /** @return Attribute<string|null, never> */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn (?string $value): ?string => $value !== null && str_starts_with($value, 'avatars/')
+            ? Storage::disk('public')->url($value)
+            : $value);
+    }
+
+    private function deleteOriginalAvatar(): void
+    {
+        $path = $this->getRawOriginal('avatar');
+
+        if (is_string($path) && dirname($path) === 'avatars/'.$this->id) {
+            DB::afterCommit(fn () => Storage::disk('public')->delete($path));
+        }
+    }
 
     /**
      * Get the attributes that should be cast.
