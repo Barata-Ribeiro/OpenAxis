@@ -69,7 +69,7 @@ return new class extends Migration
             $table->index(['is_active', 'name']);
 
             if ($this->isValidSql) {
-                $table->fullText(['name', 'description'])->language('simple');
+                $table->fullText(['sku', 'name', 'description'])->language('simple');
             }
         });
 
