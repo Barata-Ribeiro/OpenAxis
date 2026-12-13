@@ -180,6 +180,7 @@ it('lists administrative users with their roles or an empty list', function (): 
             ->where('table.total', 2)
             ->where('table.rows.0', [
                 'id' => $assigned->id,
+                'avatar' => $assigned->avatar,
                 'name' => $assigned->name,
                 'email' => $assigned->email,
                 'roles' => [$finance->only(['id', 'name']), $sales->only(['id', 'name'])],
