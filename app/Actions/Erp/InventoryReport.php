@@ -44,7 +44,13 @@ final class InventoryReport
             'expires_on' => 'date', 'days_remaining' => 'number', 'status' => 'select',
             'minimum_stock' => 'number', 'category' => 'text', 'average_cost' => 'number', 'current_value' => 'number',
         ];
-        $page = $table->paginate($this->rows($archived), $fields, ['sku', 'name', 'description', 'category'], 'name');
+        $page = $table->paginate(
+            $this->rows($archived),
+            $fields,
+            ['sku', 'name', 'description', 'category'],
+            'name',
+            fullTextSearch: fn (string $term): Builder => Product::withTrashed()->select('id')->search($term)->toBase(),
+        );
         $products = Product::withTrashed()->with([
             'images' => fn ($images) => $images->limit(1),
             'categories:id,name',

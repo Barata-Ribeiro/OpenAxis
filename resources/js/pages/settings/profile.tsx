@@ -1,21 +1,25 @@
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/common/heading';
-import InputError from '@/components/common/input-error';
+import { CalendarField, InputField, SelectField } from '@/components/erp/forms/fields';
 import DeleteUser from '@/components/helpers/delete-user';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
 import { Activity } from 'react';
 
 type PageProps = {
     auth: Auth;
 };
+
+const SEX_OPTIONS = [
+    { id: 'male', name: 'Male' },
+    { id: 'female', name: 'Female' },
+];
 
 export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVerifyEmail: boolean; status?: string }>) {
     const { auth } = usePage<PageProps>().props;
@@ -37,40 +41,81 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
                 >
                     {({ processing, errors }) => (
                         <>
-                            <Field data-invalid={!!errors['name']}>
-                                <Label htmlFor="name">Name</Label>
+                            <InputField
+                                name="name"
+                                label="Name"
+                                placeholder="Full name"
+                                defaultValue={auth.user.name}
+                                required
+                                autoComplete="name"
+                                error={errors['name']}
+                            />
 
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Full name"
-                                    aria-invalid={!!errors['name']}
+                            <InputField
+                                type="email"
+                                name="email"
+                                label="Email address"
+                                required
+                                autoComplete="email"
+                                defaultValue={auth.user.email}
+                                error={errors['email']}
+                            />
+
+                            <FieldGroup className="grid gap-4 sm:grid-cols-2 sm:[&>*:nth-child(3)]:col-span-2">
+                                <InputField
+                                    type="tel"
+                                    name="phone_number"
+                                    label="Phone Number"
+                                    defaultValue={auth.user.phone_number}
+                                    placeholder="e.g., +1 555-555-5555"
+                                    autoComplete="tel"
+                                    error={errors['phone_number']}
                                 />
 
-                                <InputError className="mt-2" message={errors['name']} />
-                            </Field>
-
-                            <Field data-invalid={!!errors['email']}>
-                                <Label htmlFor="email">Email address</Label>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="Email address"
-                                    aria-invalid={!!errors['email']}
+                                <CalendarField
+                                    label="Birth Date"
+                                    name="birth_date"
+                                    minValue={parseDate('1928-01-01')}
+                                    maxValue={today(getLocalTimeZone())}
+                                    defaultValue={auth.user.birth_date ?? ''}
+                                    error={errors['birth_date']}
                                 />
 
-                                <InputError className="mt-2" message={errors['email']} />
-                            </Field>
+                                <InputField
+                                    label="Address"
+                                    name="address"
+                                    defaultValue={auth.user.address ?? ''}
+                                    placeholder="e.g., 123 Main St"
+                                    autoComplete="street-address webauthn"
+                                    error={errors['address']}
+                                />
+                            </FieldGroup>
+
+                            <FieldGroup className="grid gap-4 sm:grid-cols-3">
+                                <SelectField
+                                    label="Sex"
+                                    name="sex"
+                                    defaultValue={auth.user.sex ?? undefined}
+                                    options={SEX_OPTIONS}
+                                    error={errors['sex']}
+                                />
+
+                                <InputField
+                                    label="Gender identity"
+                                    name="gender_identity"
+                                    placeholder="e.g., Non-binary"
+                                    defaultValue={auth.user.gender_identity ?? ''}
+                                    error={errors['gender_identity']}
+                                />
+
+                                <InputField
+                                    label="Pronouns"
+                                    name="pronouns"
+                                    placeholder="e.g., they/them"
+                                    defaultValue={auth.user.pronouns ?? ''}
+                                    error={errors['pronouns']}
+                                />
+                            </FieldGroup>
 
                             <Activity
                                 mode={mustVerifyEmail && auth.user.email_verified_at === null ? 'visible' : 'hidden'}

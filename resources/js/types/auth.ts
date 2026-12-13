@@ -5,6 +5,12 @@ export type User = {
     name: string;
     email: string;
     avatar?: string;
+    birth_date?: string;
+    phone_number?: string;
+    address?: string;
+    sex?: string;
+    gender_identity?: string;
+    pronouns?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;

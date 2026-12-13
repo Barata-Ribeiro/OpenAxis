@@ -116,7 +116,6 @@ export function SelectField({
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    {!required && <SelectItem id="__none__">None</SelectItem>}
                     {options.map((option) => (
                         <SelectItem key={option.id} id={String(option.id)}>
                             {option.name}
@@ -212,6 +211,8 @@ export function CalendarField({
     name,
     timePicker = false,
     defaultValue,
+    minValue,
+    maxValue,
     required = false,
     error,
 }: Readonly<{
@@ -219,6 +220,8 @@ export function CalendarField({
     name: string;
     timePicker?: boolean;
     defaultValue?: string;
+    minValue?: CalendarDate;
+    maxValue?: CalendarDate;
     required?: boolean;
     error?: string;
 }>) {
@@ -264,7 +267,15 @@ export function CalendarField({
 
     return (
         <Field data-invalid={Boolean(message)}>
-            <FieldLabel id={labelId} htmlFor={id}>
+            <FieldLabel
+                id={labelId}
+                htmlFor={id}
+                onClick={(event) => {
+                    event.preventDefault();
+                    trigger.current?.focus();
+                    setOpen(true);
+                }}
+            >
                 {label}
             </FieldLabel>
             <input
@@ -286,15 +297,15 @@ export function CalendarField({
             />
             <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
                 <Button
+                    type="button"
                     ref={trigger}
                     id={id}
-                    type="button"
                     variant="outline"
                     data-empty={!value}
                     aria-labelledby={`${labelId} ${valueId}`}
                     aria-invalid={Boolean(message)}
                     aria-describedby={message ? errorId : undefined}
-                    className="justify-between text-left font-normal data-[empty=true]:text-muted-foreground"
+                    className="justify-between border border-input bg-transparent px-2.5 py-1 text-left font-normal data-[empty=true]:text-muted-foreground"
                 >
                     <span id={valueId} className="truncate">
                         {timePicker ? `${displayDate} · ${displayTime}` : displayDate}
@@ -306,6 +317,8 @@ export function CalendarField({
                         <Calendar
                             aria-label="Select date"
                             captionLayout="dropdown"
+                            minValue={minValue}
+                            maxValue={maxValue}
                             value={date}
                             onChange={(nextDate) => {
                                 setSelection((current) => ({ ...current, date: nextDate }));

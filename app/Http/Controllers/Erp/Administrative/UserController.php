@@ -40,9 +40,10 @@ final class UserController extends Controller
         $page = $table->paginate(
             User::query()->select(['id', 'name', 'email'])->toBase(),
             ['name' => 'text', 'email' => 'text'],
-            ['name', 'email'],
+            ['name', 'email', 'address', 'phone_number'],
             'name',
             membershipFilters: ['roles' => $this->usersWithRoles(...)],
+            fullTextSearch: fn (string $term): QueryBuilder => User::query()->select('id')->search($term)->toBase(),
         );
         $users = User::query()->hydrate(array_map(fn (stdClass $row): array => (array) $row, $page->items()));
         $users->load('roles:id,name');

@@ -21,6 +21,13 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
+            'avatar' => FluentRule::image()->nullable()->max('2mb'),
+            'birth_date' => FluentRule::date()->nullable(),
+            'phone_number' => FluentRule::string()->nullable(),
+            'address' => FluentRule::string()->nullable(),
+            'sex' => FluentRule::string()->in(['male', 'female'])->nullable(),
+            'gender_identity' => FluentRule::string()->nullable(),
+            'pronouns' => FluentRule::string()->nullable(),
         ];
     }
 

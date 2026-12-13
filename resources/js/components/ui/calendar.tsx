@@ -11,6 +11,7 @@ import {
     CalendarHeaderCell,
     CalendarHeading,
     CalendarMonthPicker,
+    CalendarStateContext,
     CalendarYearPicker,
     type CalendarCellRenderProps,
     type CalendarProps,
@@ -228,8 +229,11 @@ function MonthDropdown({ format }: Readonly<{ format?: Intl.DateTimeFormatOption
 }
 
 function YearDropdown({ format }: Readonly<{ format?: Intl.DateTimeFormatOptions }>) {
+    const state = React.useContext(CalendarStateContext);
+    const visibleYears = state?.minValue && state.maxValue ? state.maxValue.year - state.minValue.year + 1 : undefined;
+
     return (
-        <CalendarYearPicker format={format}>
+        <CalendarYearPicker format={format} visibleYears={visibleYears}>
             {(props) => (
                 <Select {...props} className="relative">
                     <SelectTrigger>

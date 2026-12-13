@@ -18,6 +18,7 @@ use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use InertiaUI\Modal\Modal;
@@ -75,6 +76,32 @@ it('returns stock, expiry metrics and valuation from active batch balances', fun
             ->where('table.rows.0.average_cost', 2)
             ->where('table.rows.0.current_value', 4)
             ->where('table.rows.0.status', 'expiring'));
+});
+
+it('matches full-text terms across product fields in the correct archive', function (string $route, bool $archived): void {
+    $user = User::factory()->create()->givePermissionTo('product.index');
+    $active = Product::factory()->create(['name' => 'Alpine mug', 'description' => 'Brushed titanium']);
+    $deleted = Product::factory()->trashed()->create(['name' => 'Alpine cup', 'description' => 'Polished titanium']);
+
+    $this->actingAs($user)->get(route($route, [
+        'trashed' => $archived ? 'only' : null,
+        'table' => ['search' => 'alpine titanium'],
+    ]))->assertInertia(fn (Assert $page) => $page
+        ->where('table.total', 1)
+        ->where('table.rows.0.id', $archived ? $deleted->id : $active->id));
+})->with([
+    'inventory' => ['erp.inventory.index', false],
+    'archived products' => ['erp.inventory.products.index', true],
+])->skip(fn (): bool => ! in_array(DB::getDriverName(), ['pgsql', 'mysql'], true), 'Requires full-text search.');
+
+it('finds products by a partial category name', function (): void {
+    $user = User::factory()->create()->givePermissionTo('product.index');
+    $product = Product::factory()->hasAttached(Category::factory()->state(['name' => 'Mountaineering']))->create();
+
+    $this->actingAs($user)->get(route('erp.inventory.products.index', ['table' => ['search' => 'mountain']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.total', 1)
+            ->where('table.rows.0.id', $product->id));
 });
 
 it('filters server rows with grouped conditions, range bounds and literal search characters before pagination', function (): void {

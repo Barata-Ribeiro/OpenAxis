@@ -89,7 +89,7 @@ final class StorageLocationController extends Controller
         $this->writeResource(function () use ($location): void {
             $locked = StorageLocation::query()->whereKey($location->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($locked->stockMovements()->groupBy('product_batch_id')->havingRaw('SUM(quantity_milliunits) > 0')->exists()) {
+            if ($locked->stockMovements()->select('product_batch_id')->groupBy('product_batch_id')->havingRaw('SUM(quantity_milliunits) > 0')->exists()) {
                 throw new DomainException('This record is still in use and cannot be removed.');
             }
 
