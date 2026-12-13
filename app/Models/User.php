@@ -17,8 +17,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
-use function in_array;
-
 /**
  * @mixin IdeHelperUser
  */
@@ -65,13 +63,26 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail, Passke
             return;
         }
 
+        $driver = $this->getConnection()->getDriverName();
+
+        if ($driver === 'pgsql') {
+            $query->whereRaw(<<<'SQL'
+                (to_tsvector('simple', name) || to_tsvector('simple', email)
+                    || to_tsvector('simple', COALESCE(address, ''))
+                    || to_tsvector('simple', COALESCE(phone_number, '')))
+                @@ plainto_tsquery('simple', ?)
+                SQL, [$term]);
+
+            return;
+        }
+
+        if ($driver === 'mysql') {
+            $query->whereFullText(['name', 'email', 'address', 'phone_number'], $term);
+
+            return;
+        }
+
         $query->where(function (Builder $matches) use ($term): void {
-            if (in_array($this->getConnection()->getDriverName(), ['mysql', 'pgsql'], true)) {
-                $matches->orWhereFullText(['name', 'email', 'address', 'phone_number'], $term, ['language' => 'simple']);
-
-                return;
-            }
-
             $matches->orWhereLike('name', "%$term%")
                 ->orWhereLike('email', "%$term%")
                 ->orWhereLike('address', "%$term%")
