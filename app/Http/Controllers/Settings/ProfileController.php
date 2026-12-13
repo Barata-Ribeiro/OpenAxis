@@ -63,6 +63,15 @@ final class ProfileController extends Controller
         return to_route('profile.edit');
     }
 
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $request->user()->update(['avatar' => null]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Avatar deleted.')]);
+
+        return to_route('profile.edit');
+    }
+
     /**
      * Delete the user's profile.
      */
