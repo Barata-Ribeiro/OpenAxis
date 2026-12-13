@@ -36,7 +36,7 @@ return new class extends Migration
             $table->index(['avatar']);
 
             if ($this->isValidSql) {
-                $table->fullText(['name', 'email', 'address', 'phone_number'], 'users_fulltext_index')->language('simple');
+                $table->fullText(['name', 'email', DB::raw("COALESCE(address, '')"), DB::raw("COALESCE(phone_number, '')")], 'users_fulltext_index')->language('simple');
             }
         });
 
