@@ -4,7 +4,7 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
+    avatar?: string | null;
     birth_date?: string;
     phone_number?: string;
     address?: string;

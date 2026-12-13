@@ -11,7 +11,7 @@ export function UserInfo({ user, showContent = false }: Readonly<{ user: User; s
     return (
         <div className="flex items-center gap-2 px-1 py-1.5">
             <Avatar className="size-8 overflow-hidden rounded-full ring-2 ring-secondary ring-offset-2 ring-offset-background after:border-secondary/10">
-                <AvatarImage src={user.avatar} alt={user.name} />
+                {user.avatar ? <AvatarImage src={user.avatar} alt={user.name} referrerPolicy="no-referrer" /> : null}
                 <AvatarFallback className="rounded-lg bg-secondary/10 text-secondary">
                     {getInitials(user.name)}
                 </AvatarFallback>
