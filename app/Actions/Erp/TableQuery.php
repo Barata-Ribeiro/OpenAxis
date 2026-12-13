@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Grammars\MySqlGrammar;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use stdClass;
@@ -46,12 +47,26 @@ final class TableQuery
      * @param  array<literal-string, 'text'|'date'|'number'|'select'>  $fields  Column allowlist, keyed by the ID sent by TanStack Table.
      * @param  list<literal-string>  $searchable
      * @param  array<literal-string, Closure(list<int>|null): Builder>  $membershipFilters  Subqueries that select matching record IDs. A null selection matches any membership.
+     * @param  (Closure(string): Builder)|null  $fullTextSearch  Subquery selecting IDs from the indexed table.
      * @return LengthAwarePaginator<int, stdClass>
      */
-    public function paginate(Builder $query, array $fields, array $searchable, string $default = 'id', bool $descending = false, array $membershipFilters = []): LengthAwarePaginator
-    {
-        if (($term = $this->input['search'] ?? '') !== '' && $searchable !== []) {
-            $query->where(function (Builder $group) use ($searchable, $term): void {
+    public function paginate(
+        Builder $query,
+        array $fields,
+        array $searchable,
+        string $default = 'id',
+        bool $descending = false,
+        array $membershipFilters = [],
+        ?Closure $fullTextSearch = null,
+    ): LengthAwarePaginator {
+        if (($term = $this->input['search'] ?? '') !== '') {
+            $query->where(function (Builder $group) use ($searchable, $term, $fullTextSearch): void {
+                if ($fullTextSearch !== null
+                    && in_array(DB::getDriverName(), ['mysql', 'pgsql'], true)
+                    && ! Str::contains($term, ['%', '_'])) {
+                    $group->whereIn('id', $fullTextSearch($term));
+                }
+
                 foreach ($searchable as $field) {
                     $this->text($group, $field, 'includesString', $term, 'or');
                 }
