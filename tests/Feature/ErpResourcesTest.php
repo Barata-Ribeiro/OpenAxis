@@ -12,6 +12,7 @@ use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use InertiaUI\Modal\Modal;
 use InertiaUI\Modal\ModalServiceProvider;
@@ -186,6 +187,33 @@ it('lists administrative users with their roles or an empty list', function (): 
             ->where('table.rows.1.roles', [])
             ->where('availableRoles', fn ($roles) => collect($roles)->pluck('id')->contains($unusedRole->id)));
 });
+
+it('finds administrative users by contact details without exposing them in the table', function (array $details, string $term): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $match = User::factory()->create($details);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => ['search' => $term]]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.total', 1)
+            ->where('table.rows.0.id', $match->id)
+            ->missing('table.rows.0.address')
+            ->missing('table.rows.0.phone_number'));
+})->with([
+    'address without a phone' => [['address' => 'Rua das Araucárias, 324'], 'araucárias'],
+    'phone without an address' => [['phone_number' => '+55 11 99345-6789'], '99345-6789'],
+    'partial email' => [['email' => 'warehouse@example.test'], 'house@exa'],
+    'literal percentage' => [['address' => 'Rua 100% Natural'], '%'],
+]);
+
+it('matches separated words in an address even without a phone number', function (): void {
+    $actor = User::factory()->create()->givePermissionTo('user.index');
+    $match = User::factory()->create(['address' => 'Alameda das Araucárias']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.users.index', ['table' => ['search' => 'Alameda Araucárias']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('table.total', 1)
+            ->where('table.rows.0.id', $match->id));
+})->skip(fn (): bool => ! in_array(DB::getDriverName(), ['pgsql', 'mysql'], true), 'Requires full-text search.');
 
 it('filters administrative users by their assigned roles before pagination', function (
     string $operator,
