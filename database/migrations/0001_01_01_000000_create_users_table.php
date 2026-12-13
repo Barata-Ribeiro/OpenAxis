@@ -2,23 +2,42 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private bool $isValidSql;
+
     /**
      * Run the migrations.
      */
     public function up(): void
     {
+        $this->isValidSql = in_array(DB::getDriverName(), ['mysql', 'pgsql'], true);
+
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->string('name', 100)->unique();
+            $table->string('email', 320)->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('avatar', 255)->nullable();
+            $table->date('birth_date')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->string('address')->nullable();
+            $table->enum('sex', ['male', 'female'])->nullable();
+            $table->string('gender_identity')->nullable();
+            $table->string('pronouns')->nullable();
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index(['name', 'email']);
+            $table->index(['avatar']);
+
+            if ($this->isValidSql) {
+                $table->fullText(['name', 'email', 'address', 'phone_number'], 'users_fulltext_index')->language('simple');
+            }
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
