@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Sluggable\Attributes\Sluggable;
 
+use function in_array;
+
 /**
  * @mixin IdeHelperProduct
  */
@@ -107,16 +109,15 @@ class Product extends Model implements Auditable
         }
 
         $query->where(function (Builder $matches) use ($term): void {
-            $matches->where('sku', $term);
-
             if (in_array($this->getConnection()->getDriverName(), ['mysql', 'pgsql'], true)) {
-                $matches->orWhereFullText(['name', 'description'], $term, ['language' => 'simple']);
+                $matches->orWhereFullText(['sku', 'name', 'description'], $term, ['language' => 'simple']);
 
                 return;
             }
 
-            $matches->orWhereLike('name', '%'.$term.'%')
-                ->orWhereLike('description', '%'.$term.'%');
+            $matches->orWhereLike('sku', "%$term%")
+                ->orWhereLike('name', "%$term%")
+                ->orWhereLike('description', "%$term%");
         });
     }
 }
