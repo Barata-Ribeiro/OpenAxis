@@ -17,10 +17,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use OwenIt\Auditing\Contracts\Auditable;
 use Spatie\Permission\Traits\HasRoles;
 
+use function in_array;
+
 /**
  * @mixin IdeHelperUser
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'avatar', 'birth_date', 'phone_number', 'address', 'sex', 'gender_identity', 'pronouns'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements Auditable, MustVerifyEmail, PasskeyUser
 {
@@ -37,6 +39,7 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail, Passke
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'birth_date' => 'date',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -50,5 +53,29 @@ class User extends Authenticatable implements Auditable, MustVerifyEmail, Passke
     protected function isSuperAdmin(Builder $query): void
     {
         $query->whereHas('roles', fn ($q): Builder => $q->where('name', 'super-admin'));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $term = trim($term);
+
+        if ($term === '') {
+            return;
+        }
+
+        $query->where(function (Builder $matches) use ($term): void {
+            if (in_array($this->getConnection()->getDriverName(), ['mysql', 'pgsql'], true)) {
+                $matches->orWhereFullText(['name', 'email', 'address', 'phone_number'], $term, ['language' => 'simple']);
+
+                return;
+            }
+
+            $matches->orWhereLike('name', "%$term%")
+                ->orWhereLike('email', "%$term%")
+                ->orWhereLike('address', "%$term%")
+                ->orWhereLike('phone_number', "%$term%");
+        });
     }
 }
