@@ -11,8 +11,12 @@ export type CashFlowChartDay = { date: string; receipts: number; expenses: numbe
 const SERIES = ['receipts', 'expenses'] as const;
 
 const seriesStyles = {
-    receipts: { label: 'Receipts', color: 'var(--color-green-500)', swatch: 'bg-green-500' },
-    expenses: { label: 'Expenses', color: 'var(--color-red-500)', swatch: 'bg-red-500' },
+    receipts: { label: 'Receipts', color: 'var(--color-success)', swatch: 'bg-success' },
+    expenses: {
+        label: 'Expenses',
+        color: 'var(--color-destructive)',
+        swatch: 'bg-destructive',
+    },
 };
 
 const cashFlowLabelMap = {

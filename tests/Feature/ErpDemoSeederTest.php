@@ -4,13 +4,59 @@ declare(strict_types=1);
 
 use App\Enums\CashEntryType;
 use App\Enums\FeeType;
+use App\Events\ErpDataChanged;
 use App\Models\CashEntry;
 use App\Models\FinancialAccount;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
+use Database\Seeders\ErpCashFlowDemoSeeder;
 use Database\Seeders\ErpDemoSeeder;
+use Database\Seeders\ErpReferenceSeeder;
+use Database\Seeders\ErpSeeder;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
+
+it('does not dispatch ERP updates while seeding but dispatches them afterwards', function (): void {
+    PaymentMethod::query()->where('name', 'Cash')->update(['name' => 'Previous cash']);
+    PaymentMethod::query()->where('name', 'Demo card terminal')->update(['name' => 'Previous demo card']);
+    Event::fake([ErpDataChanged::class]);
+
+    $this->seed(ErpReferenceSeeder::class);
+    $this->seed(ErpCashFlowDemoSeeder::class);
+    PaymentMethod::query()->where('name', 'Cash')->update(['name' => 'Previous cash again']);
+    $this->seed();
+
+    $this->assertDatabaseHas('payment_methods', ['name' => 'Cash']);
+    $this->assertDatabaseHas('payment_methods', ['name' => 'Demo card terminal']);
+    Event::assertNotDispatched(ErpDataChanged::class);
+
+    $method = PaymentMethod::factory()->create();
+    $method->delete();
+    $method->restore();
+
+    Event::assertDispatchedTimes(ErpDataChanged::class, 4);
+});
+
+it('restores ERP updates after a seeder fails', function (): void {
+    PaymentMethod::query()->count();
+    Event::fake([ErpDataChanged::class]);
+
+    $seeder = new class extends ErpSeeder
+    {
+        public function run(): void
+        {
+            throw new RuntimeException('Seeding failed');
+        }
+    };
+
+    expect(fn () => $seeder())->toThrow(RuntimeException::class, 'Seeding failed');
+
+    PaymentMethod::factory()->create();
+
+    Event::assertDispatched(ErpDataChanged::class);
+});
 
 it('seeds dated stock activity with supplier and staff attribution without duplicating demo movements', function (): void {
     $product = Product::query()->where('sku', 'DEMO-NITRILE-GLOVES')->firstOrFail();

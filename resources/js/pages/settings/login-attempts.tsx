@@ -1,4 +1,5 @@
 import Heading from '@/components/common/heading';
+import { FeedbackBadge, type feedbackBadgeVariants } from '@/components/custom-ui/feedback-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -6,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import loginAttempts from '@/routes/login-attempts';
 import type { LoginAttempt } from '@/types/auth';
 import { Deferred, Head, Link, router, usePage } from '@inertiajs/react';
-import { cn } from 'cn';
+import type { VariantProps } from 'class-variance-authority';
 import { intlFormat } from 'date-fns';
 import { RefreshCcwDot, Trash } from 'lucide-react';
 import type { MouseEvent } from 'react';
@@ -14,6 +15,12 @@ import type { FocusableElement } from 'react-aria-components';
 
 type PageProps = {
     attempts: LoginAttempt[];
+};
+
+type RiskLevel = {
+    label: string;
+    variant: VariantProps<typeof feedbackBadgeVariants>['variant'];
+    threshold: number;
 };
 
 function handleRefresh(e: MouseEvent<FocusableElement, globalThis.MouseEvent>): void {
@@ -182,29 +189,30 @@ function TableBodySkeleton() {
 }
 
 function RiskBadge({ riskScore }: Readonly<{ riskScore: number }>) {
-    const risk = {
+    const risk: Record<'low' | 'medium' | 'high', RiskLevel> = {
         low: {
             label: 'Low',
-            styles: cn('bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100'),
+            variant: 'success-light',
             threshold: 33,
         },
         medium: {
             label: 'Medium',
-            styles: cn('bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100'),
+            variant: 'warning-light',
             threshold: 66,
         },
         high: {
             label: 'High',
-            styles: cn('bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100'),
+            variant: 'destructive-light',
             threshold: 100,
         },
     };
+
     const currentRiskLevel = riskScore <= risk.medium.threshold ? risk.medium : risk.high;
     const riskLevel = riskScore <= risk.low.threshold ? risk.low : currentRiskLevel;
 
     return (
-        <Badge className={riskLevel.styles}>
+        <FeedbackBadge variant={riskLevel.variant}>
             {riskScore}/100 - {riskLevel.label}
-        </Badge>
+        </FeedbackBadge>
     );
 }

@@ -18,6 +18,7 @@ use App\Models\UnitOfMeasure;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -68,9 +69,15 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ($channels as $channel => $models) {
             foreach ($models as $model) {
-                Event::listen("eloquent.saved: $model", fn () => ErpDataChanged::dispatch($channel));
-                Event::listen("eloquent.deleted: $model", fn () => ErpDataChanged::dispatch($channel));
-                Event::listen("eloquent.restored: $model", fn () => ErpDataChanged::dispatch($channel));
+                $dispatch = function () use ($channel): void {
+                    if (! Context::getHidden('erp.seeding', false)) {
+                        ErpDataChanged::dispatch($channel);
+                    }
+                };
+
+                Event::listen("eloquent.saved: $model", $dispatch);
+                Event::listen("eloquent.deleted: $model", $dispatch);
+                Event::listen("eloquent.restored: $model", $dispatch);
             }
         }
     }

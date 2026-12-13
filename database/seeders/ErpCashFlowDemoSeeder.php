@@ -12,13 +12,12 @@ use App\Models\PaymentMethod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 use function count;
 use function sprintf;
 
-class ErpCashFlowDemoSeeder extends Seeder
+class ErpCashFlowDemoSeeder extends ErpSeeder
 {
     private const string PREFIX = 'Demo cash flow · ';
 

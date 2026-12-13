@@ -79,7 +79,7 @@ export default function CashFlow({
     const negativeExpenseTotal = tab === 'expenses' && summary.expenses !== null ? -summary.expenses : null;
     const total = tab === 'receipts' ? summary.receipts : negativeExpenseTotal;
     const url = cash.index.url({ query: rangeQuery(period, tab) });
-    const totalPositiveClass = cn(total && total > 0 && 'text-emerald-700 dark:text-emerald-400');
+    const totalPositiveClass = cn(total && total > 0 && 'text-success');
     const metrics = (
         <Metrics
             items={[
