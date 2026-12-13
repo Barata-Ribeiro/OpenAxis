@@ -38,7 +38,7 @@ final class UserController extends Controller
     {
         $table = $request->tableQuery();
         $page = $table->paginate(
-            User::query()->select(['id', 'name', 'email'])->toBase(),
+            User::query()->select(['id', 'name', 'email', 'avatar'])->toBase(),
             ['name' => 'text', 'email' => 'text'],
             ['name', 'email', 'address', 'phone_number'],
             'name',
@@ -48,7 +48,7 @@ final class UserController extends Controller
         $users = User::query()->hydrate(array_map(fn (stdClass $row): array => (array) $row, $page->items()));
         $users->load('roles:id,name');
         $rows = $users->map(fn (User $user): array => [
-            ...$user->only(['id', 'name', 'email']),
+            ...$user->only(['id', 'name', 'email', 'avatar']),
             'roles' => $user->roles->sortBy('name')->map->only(['id', 'name'])->values()->all(),
         ])->all();
 
