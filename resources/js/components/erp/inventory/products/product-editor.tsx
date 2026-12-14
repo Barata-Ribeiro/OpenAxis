@@ -7,6 +7,7 @@ import type { FormTarget, FormValues } from '@/types/erp/forms';
 import type { ProductFormData } from '@/types/erp/products';
 import { Form } from '@inertiajs/react';
 
+import { Activity } from 'react';
 import { ProductFields } from './product-fields';
 
 export function ProductEditor({
@@ -47,9 +48,14 @@ export function ProductEditor({
                                 upload={upload}
                                 uploadProgress={progress?.percentage}
                             />
+
                             <InputError role="alert" message={errors['record']} />
+
                             <Button type="submit" isDisabled={processing}>
-                                {processing && <Spinner />}
+                                <Activity mode={processing ? 'visible' : 'hidden'}>
+                                    <Spinner />
+                                </Activity>
+
                                 {editing ? 'Save' : 'Create product'}
                             </Button>
                         </>
