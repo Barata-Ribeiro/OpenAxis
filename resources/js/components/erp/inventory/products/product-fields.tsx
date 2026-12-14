@@ -4,12 +4,15 @@ import { CheckboxField, ComboboxField, InputField, SelectField, TextareaField } 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import type { useProductImages } from '@/hooks/erp/use-product-images';
 import { fieldError, productImageTypes, scaledInput } from '@/lib/erp/forms';
 import type { FormErrors } from '@/types/erp/forms';
 import type { ProductFormData } from '@/types/erp/products';
-import { Activity, useId } from 'react';
+import { Deferred } from '@inertiaui/modal-react';
+import { Activity, useId, useState } from 'react';
+import type { Key } from 'react-aria-components';
 
 export function ProductFields({
     data,
@@ -26,6 +29,7 @@ export function ProductFields({
     const id = useId();
 
     const { product, categories, locations, units, images } = data;
+    const [categoryIds, setCategoryIds] = useState<Key[]>(product?.category_ids ?? []);
     const files = upload.files.map((entry): FileEntry =>
         uploadProgress === undefined ? entry : { ...entry, state: 'uploading', progress: uploadProgress },
     );
@@ -106,15 +110,28 @@ export function ProductFields({
                 error={errors['description']}
             />
 
-            <ComboboxField
-                mode="multiple"
-                name="category_ids"
-                label="Product categories"
-                placeholder="Search categories"
-                options={categories}
-                defaultValue={product?.category_ids}
-                error={fieldError(errors, 'category_ids')}
-            />
+            <Deferred
+                data={product ? 'productForm.categories' : 'categories'}
+                fallback={
+                    <Field>
+                        <Skeleton role="status" aria-label="Loading product categories" className="h-14 w-full" />
+                        {categoryIds.map((categoryId) => (
+                            <input key={categoryId} type="hidden" name="category_ids[]" value={categoryId} />
+                        ))}
+                    </Field>
+                }
+            >
+                <ComboboxField
+                    mode="multiple"
+                    name="category_ids"
+                    label="Product categories"
+                    placeholder="Search categories"
+                    options={categories ?? []}
+                    value={categoryIds}
+                    onChange={setCategoryIds}
+                    error={fieldError(errors, 'category_ids')}
+                />
+            </Deferred>
 
             {images.length > 0 && (
                 <FieldSet className="space-y-3">

@@ -186,17 +186,17 @@ final class ProductController extends Controller
     private function formData(?Product $product = null): array
     {
         return [
-            'product' => $product === null ? null : [
+            'product' => fn () => $product === null ? null : [
                 ...$product->only(['name', 'description', 'storage_location_id', 'cost_price_cents', 'sale_price_cents', 'minimum_stock_milliunits', 'is_active']),
                 'category_ids' => $product->categories()->pluck('categories.id'),
             ],
-            'units' => $product === null ? UnitOfMeasure::query()->orderBy('name')->get(['id', 'name']) : [],
-            'locations' => StorageLocation::query()->withTrashed()
+            'units' => fn () => $product === null ? UnitOfMeasure::query()->orderBy('name')->get(['id', 'name']) : [],
+            'locations' => fn () => StorageLocation::query()->withTrashed()
                 ->where(fn ($query) => $query->where(fn ($active) => $active->whereNull('deleted_at')->where('is_active', true))
                     ->orWhere('id', $product?->storage_location_id))
                 ->orderBy('name')->get(['id', 'name']),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
-            'images' => $product === null ? [] : $this->images($product),
+            'categories' => Inertia::defer(fn () => Category::query()->orderBy('name')->get(['id', 'name'])),
+            'images' => fn () => $product === null ? [] : $this->images($product),
         ];
     }
 
