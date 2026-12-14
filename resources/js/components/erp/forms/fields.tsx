@@ -128,6 +128,15 @@ export function SelectField({
     );
 }
 
+// TODO: Implement ComboboxField component
+export function ComboboxField({ mode, label }) {
+    return (
+        <Field>
+            <FieldLabel>{label}</FieldLabel>
+        </Field>
+    );
+}
+
 export function CheckboxField({
     label,
     description,
@@ -143,27 +152,25 @@ export function CheckboxField({
 }>) {
     const id = useId();
     return (
-        <FieldGroup>
-            <FieldLabel htmlFor={id}>
-                <Field orientation="horizontal" data-invalid={Boolean(error)}>
-                    <Checkbox
-                        id={id}
-                        name={name}
-                        value="1"
-                        defaultSelected={defaultSelected}
-                        aria-label={label}
-                        aria-describedby={error ? `${id}-error` : undefined}
-                        isInvalid={Boolean(error)}
-                    />
-                    <FieldContent>
-                        <FieldTitle>{label}</FieldTitle>
-                        <Activity mode={description ? 'visible' : 'hidden'}>
-                            <FieldDescription>{description}</FieldDescription>
-                        </Activity>
-                    </FieldContent>
-                </Field>
-            </FieldLabel>
-        </FieldGroup>
+        <FieldLabel htmlFor={id}>
+            <Field orientation="horizontal" data-invalid={Boolean(error)}>
+                <Checkbox
+                    id={id}
+                    name={name}
+                    value="1"
+                    defaultSelected={defaultSelected}
+                    aria-label={label}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    isInvalid={Boolean(error)}
+                />
+                <FieldContent>
+                    <FieldTitle>{label}</FieldTitle>
+                    <Activity mode={description ? 'visible' : 'hidden'}>
+                        <FieldDescription>{description}</FieldDescription>
+                    </Activity>
+                </FieldContent>
+            </Field>
+        </FieldLabel>
     );
 }
 
