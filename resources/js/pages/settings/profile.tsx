@@ -2,6 +2,7 @@ import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileCo
 import Heading from '@/components/common/heading';
 import { CalendarField, InputField, SelectField } from '@/components/erp/forms/fields';
 import DeleteUser from '@/components/helpers/delete-user';
+import ProfileAvatar from '@/components/helpers/profile-avatar';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
@@ -31,7 +32,7 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
             <h1 className="sr-only">Profile settings</h1>
 
             <div className="max-w-xl space-y-6">
-                <Heading variant="small" title="Profile" description="Update your name and email address" />
+                <Heading variant="small" title="Profile" description="Update your avatar and personal information" />
 
                 <Form
                     {...ProfileController.update.form()}
@@ -41,6 +42,8 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
                 >
                     {({ processing, errors }) => (
                         <>
+                            <ProfileAvatar key={auth.user.avatar} avatar={auth.user.avatar} />
+
                             <InputField
                                 name="name"
                                 label="Name"

@@ -8,6 +8,7 @@ use App\Concerns\ProfileValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use SanderMuller\FluentValidation\Contracts\FluentRuleContract;
+use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
 final class ProfileUpdateRequest extends FormRequest
@@ -31,6 +32,8 @@ final class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        return $this->profileRules($this->user()->id) + [
+            'avatar_url' => FluentRule::httpUrl()->nullable()->max(255)->prohibits('avatar'),
+        ];
     }
 }

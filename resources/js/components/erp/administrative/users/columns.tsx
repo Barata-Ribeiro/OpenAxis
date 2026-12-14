@@ -1,20 +1,16 @@
 import { RecordBadges } from '@/components/erp/records/record-badges';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createAppColumnHelper } from '@/hooks/data-table/table';
+import { useInitials } from '@/hooks/use-initials';
 import { humanize } from '@/lib/erp/format';
 import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/administrative/users';
+import type { User } from '@/types/auth';
 import type { Role } from '@/types/role-permission';
 
 export type UserRole = Pick<Role, 'id' | 'name'>;
 
-export type UserRow = {
-    id: number;
-    name: string;
-    email: string;
-    roles: UserRole[];
-};
-
-const columnHelper = createAppColumnHelper<UserRow>();
+const columnHelper = createAppColumnHelper<Pick<User, 'id' | 'name' | 'email' | 'avatar' | 'roles'>>();
 
 function roleLabel(name: string) {
     return humanize(name.replaceAll('-', ' '));
@@ -24,6 +20,20 @@ export function createUserColumns(availableRoles: UserRole[]) {
     return columnHelper.columns([
         columnHelper.accessor('name', {
             header: ({ header }) => <header.ColumnHeader />,
+            cell: function Cell({ cell }) {
+                const getInitials = useInitials();
+                const { avatar, name } = cell.row.original;
+
+                return (
+                    <span className="inline-flex items-center gap-2">
+                        <Avatar>
+                            {avatar && <AvatarImage src={avatar} alt={name} referrerPolicy="no-referrer" />}
+                            <AvatarFallback>{getInitials(name)}</AvatarFallback>
+                        </Avatar>
+                        {name}
+                    </span>
+                );
+            },
             meta: { label: 'Name', variant: 'text' },
         }),
         columnHelper.accessor('email', {

@@ -21,7 +21,8 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
-            'avatar' => FluentRule::image()->nullable()->max('2mb'),
+            'avatar' => FluentRule::image()->nullable()->mimes('jpg', 'jpeg', 'png', 'webp')
+                ->max('2mb')->maxWidth(4096)->maxHeight(4096),
             'birth_date' => FluentRule::date()->nullable(),
             'phone_number' => FluentRule::string()->nullable(),
             'address' => FluentRule::string()->nullable(),

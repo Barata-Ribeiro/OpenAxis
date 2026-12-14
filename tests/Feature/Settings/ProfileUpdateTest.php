@@ -1,6 +1,11 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Image\ImageException;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function (): void {
@@ -46,6 +51,139 @@ test('profile information can be updated', function (): void {
         ->and($user->sex)->toBe('female')
         ->and($user->gender_identity)->toBe('Woman')
         ->and($user->pronouns)->toBe('she/her');
+});
+
+test('an uploaded avatar is saved as a public square WebP and shared with the profile', function (): void {
+    $disk = Storage::fake('public');
+    $user = User::factory()->create(['avatar' => 'https://example.com/old.jpg']);
+
+    $this->actingAs($user)->post(route('profile.update'), [
+        ...$user->only('name', 'email'),
+        '_method' => 'PATCH',
+        'avatar' => UploadedFile::fake()->image('portrait.png', 800, 600),
+        'avatar_url' => '',
+    ])->assertSessionHasNoErrors()->assertRedirectToRoute('profile.edit');
+
+    $path = $user->refresh()->getRawOriginal('avatar');
+    expect($path)->toStartWith("avatars/{$user->id}/")->toEndWith('.webp');
+    $disk->assertExists($path);
+    expect(getimagesize($disk->path($path)))->toMatchArray([512, 512, 'mime' => 'image/webp']);
+    $this->get(route('profile.edit'))->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user.avatar', $disk->url($path)));
+});
+
+test('a remote avatar URL replaces the previous upload', function (): void {
+    $disk = Storage::fake('public');
+    $user = User::factory()->create();
+    $path = "avatars/{$user->id}/old.webp";
+    $disk->put($path, 'old avatar');
+    $user->update(['avatar' => $path]);
+    $url = 'https://example.com/portrait?size=200';
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        ...$user->only('name', 'email'),
+        'avatar_url' => $url,
+    ])->assertSessionHasNoErrors()->assertRedirectToRoute('profile.edit');
+
+    expect($user->refresh()->avatar)->toBe($url);
+    $disk->assertMissing($path);
+});
+
+test('pasting the public URL of the current upload keeps its file', function (): void {
+    $disk = Storage::fake('public', ['url' => 'https://example.com/storage']);
+    $user = User::factory()->create();
+    $path = "avatars/{$user->id}/photo.webp";
+    $disk->put($path, 'avatar');
+    $user->update(['avatar' => $path]);
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        ...$user->only('name', 'email'),
+        'avatar_url' => $disk->url($path),
+    ])->assertSessionHasNoErrors();
+
+    expect($user->refresh()->getRawOriginal('avatar'))->toBe($path);
+    $disk->assertExists($path);
+});
+
+test('a processing failure preserves the previous upload', function (): void {
+    $disk = Storage::fake('public');
+    $user = User::factory()->create();
+    $path = "avatars/{$user->id}/photo.webp";
+    $disk->put($path, 'avatar');
+    $user->update(['avatar' => $path]);
+    Exceptions::fake();
+    Image::shouldReceive('fromUpload')->once()->andThrow(new ImageException);
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        ...$user->only('name', 'email'),
+        'avatar' => UploadedFile::fake()->image('new.jpg'),
+    ])->assertSessionHasErrors(['avatar' => 'This image could not be processed.']);
+
+    Exceptions::assertReported(ImageException::class);
+    expect($user->refresh()->getRawOriginal('avatar'))->toBe($path);
+    $disk->assertExists($path);
+});
+
+test('cleared avatar inputs preserve the saved avatar', function (): void {
+    $user = User::factory()->create(['avatar' => 'https://example.com/portrait.jpg']);
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => 'New name',
+        'email' => $user->email,
+        'avatar' => null,
+        'avatar_url' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->refresh()->name)->toBe('New name')
+        ->and($user->avatar)->toBe('https://example.com/portrait.jpg');
+});
+
+test('invalid avatar changes leave the profile untouched', function (array $input, string $field): void {
+    $disk = Storage::fake('public');
+    $user = User::factory()->create(['avatar' => 'https://example.com/old.jpg']);
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => 'New name',
+        'email' => $user->email,
+        ...$input,
+    ])->assertSessionHasErrors($field);
+
+    $saved = $user->fresh();
+    expect($saved->name)->toBe($user->name)
+        ->and($saved->avatar)->toBe('https://example.com/old.jpg');
+    $disk->assertEmpty();
+})->with([
+    'unsupported scheme' => [['avatar_url' => 'ftp://example.com/photo.jpg'], 'avatar_url'],
+    'URL too long' => [['avatar_url' => 'https://example.com/'.str_repeat('a', 236)], 'avatar_url'],
+    'file too large' => [fn (): array => ['avatar' => UploadedFile::fake()->image('photo.jpg')->size(2049)], 'avatar'],
+    'image too wide' => [fn (): array => ['avatar' => UploadedFile::fake()->image('photo.jpg', 4097, 10)], 'avatar'],
+    'both sources' => [fn (): array => [
+        'avatar' => UploadedFile::fake()->image('photo.jpg'),
+        'avatar_url' => 'https://example.com/photo.jpg',
+    ], 'avatar_url'],
+]);
+
+test('deleting an avatar removes only the upload of the signed-in user', function (): void {
+    $disk = Storage::fake('public');
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $path = "avatars/{$user->id}/photo.webp";
+    $otherPath = "avatars/{$other->id}/photo.webp";
+    $disk->put($path, 'my avatar');
+    $disk->put($otherPath, 'other avatar');
+    $user->update(['avatar' => $path]);
+    $other->update(['avatar' => $otherPath]);
+
+    $this->actingAs($user)->delete(route('profile.avatar.destroy'), ['id' => $other->id])
+        ->assertRedirectToRoute('profile.edit');
+
+    expect($user->refresh()->avatar)->toBeNull()
+        ->and($other->refresh()->avatar)->toBe($disk->url($otherPath));
+    $disk->assertMissing($path)->assertExists($otherPath);
+});
+
+test('guests cannot delete an avatar', function (): void {
+    $this->delete(route('profile.avatar.destroy'))->assertRedirectToRoute('login');
 });
 
 test('invalid profile details prevent the update', function (): void {
@@ -122,7 +260,11 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
+    $disk = Storage::fake('public');
     $user = User::factory()->create();
+    $path = "avatars/{$user->id}/photo.webp";
+    $disk->put($path, 'avatar');
+    $user->update(['avatar' => $path]);
 
     $response = $this
         ->actingAs($user)
@@ -136,6 +278,7 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();
+    $disk->assertMissing($path);
 });
 
 test('correct password must be provided to delete account', function () {

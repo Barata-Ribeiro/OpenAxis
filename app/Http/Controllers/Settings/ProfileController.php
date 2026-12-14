@@ -9,8 +9,14 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Image\ImageException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Image;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,15 +38,36 @@ final class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->safe()->except(['avatar', 'avatar_url']));
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $file = $request->validated('avatar');
+        $url = $request->validated('avatar_url');
+
+        DB::transaction(function () use ($user, $file, $url): void {
+            if ($file instanceof UploadedFile) {
+                $user->avatar = $this->storeAvatar($file, $user->id);
+            } elseif ($url !== null && $url !== $user->avatar) {
+                $user->avatar = $url;
+            }
+
+            $user->save();
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+
+        return to_route('profile.edit');
+    }
+
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $request->user()->update(['avatar' => null]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Avatar deleted.')]);
 
         return to_route('profile.edit');
     }
@@ -60,5 +87,27 @@ final class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    private function storeAvatar(UploadedFile $file, int $userId): string
+    {
+        try {
+            $path = Image::fromUpload($file)
+                ->orient()
+                ->cover(512, 512)
+                ->toWebp()
+                ->storePublicly('avatars/'.$userId, 'public');
+        } catch (ImageException $exception) {
+            report($exception);
+            $path = false;
+        }
+
+        if ($path === false) {
+            throw ValidationException::withMessages(['avatar' => 'This image could not be processed.']);
+        }
+
+        DB::afterRollBack(fn () => Storage::disk('public')->delete($path));
+
+        return $path;
     }
 }
