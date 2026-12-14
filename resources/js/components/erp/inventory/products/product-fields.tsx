@@ -1,6 +1,6 @@
 import { FileUploadArea, type FileEntry } from '@/components/common/file-upload';
 import InputError from '@/components/common/input-error';
-import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
+import { CheckboxField, ComboboxField, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
@@ -105,12 +105,14 @@ export function ProductFields({
                 defaultValue={product?.description}
                 error={errors['description']}
             />
-            {/* TODO: replace with combobox */}
-            <CheckboxList
+
+            <ComboboxField
+                mode="multiple"
                 name="category_ids"
                 label="Product categories"
+                placeholder="Search categories"
                 options={categories}
-                selected={product?.category_ids}
+                defaultValue={product?.category_ids}
                 error={fieldError(errors, 'category_ids')}
             />
 
