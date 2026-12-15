@@ -6,6 +6,7 @@ import { usePermission } from '@/hooks/use-permission';
 import { administrativeSections } from '@/lib/erp/administrative/sections';
 import { sections } from '@/lib/erp/settings/sections';
 import { dashboard } from '@/routes';
+import { agenda } from '@/routes/erp';
 import { index as cashFlow } from '@/routes/erp/cash-flow';
 import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
@@ -17,6 +18,7 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowDownToLine,
     ArrowUpFromLine,
+    Calendar,
     CircleDollarSign,
     FolderGit2,
     HandTruck,
@@ -25,6 +27,7 @@ import {
     RotateCcw,
     ShelvingUnit,
     Signature,
+    Toolbox,
     Truck,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
@@ -60,6 +63,12 @@ const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
         icon: CircleDollarSign,
         permissions: ['cash-entry.index', 'financial-account.index'],
     },
+    {
+        title: 'Service schedule',
+        href: agenda(),
+        icon: Calendar,
+        permissions: ['agenda.index', 'product.index'], // TODO: Replace with the correct permissions for the schedule section if needed and the route name if different
+    },
 ];
 
 const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
@@ -72,6 +81,7 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
     { title: 'Stock issue', href: movements.issue(), icon: ArrowUpFromLine, permissions: ['stock-movement.create'] },
     { title: 'Stock return', href: movements.returnStock(), icon: RotateCcw, permissions: ['stock-movement.create'] },
     { title: 'New product', href: products.create(), icon: PackagePlus, permissions: ['product.create'] },
+    { title: 'New Service', href: '', icon: Toolbox, permissions: ['service.create', 'product.create'] }, // TODO: Replace href with the actual route for creating a new service; remove the product.create permission
 ];
 
 export function AppSidebar() {
