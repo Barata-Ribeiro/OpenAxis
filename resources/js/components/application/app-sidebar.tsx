@@ -12,6 +12,7 @@ import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
 import suppliers from '@/routes/erp/inventory/suppliers';
+import services from '@/routes/erp/settings/services';
 import type { NavItem } from '@/types';
 import type { Permission } from '@/types/role-permission';
 import { Link } from '@inertiajs/react';
@@ -81,7 +82,7 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
     { title: 'Stock issue', href: movements.issue(), icon: ArrowUpFromLine, permissions: ['stock-movement.create'] },
     { title: 'Stock return', href: movements.returnStock(), icon: RotateCcw, permissions: ['stock-movement.create'] },
     { title: 'New product', href: products.create(), icon: PackagePlus, permissions: ['product.create'] },
-    { title: 'New Service', href: '', icon: Toolbox, permissions: ['service.create', 'product.create'] }, // TODO: Replace href with the actual route for creating a new service; remove the product.create permission
+    { title: 'New service', href: services.create(), icon: Toolbox, permissions: ['service.create'] },
 ];
 
 export function AppSidebar() {

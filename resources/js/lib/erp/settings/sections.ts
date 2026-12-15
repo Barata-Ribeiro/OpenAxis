@@ -2,10 +2,18 @@ import categories from '@/routes/erp/settings/categories';
 import expenseCategories from '@/routes/erp/settings/expense-categories';
 import locations from '@/routes/erp/settings/locations';
 import paymentMethods from '@/routes/erp/settings/payment-methods';
+import services from '@/routes/erp/settings/services';
 import units from '@/routes/erp/settings/units';
-import { Boxes, ReceiptText, Ruler, Tags, WalletCards } from 'lucide-react';
+import { Boxes, ReceiptText, Ruler, Tags, Toolbox, WalletCards } from 'lucide-react';
 
 export const sections = {
+    services: {
+        title: 'Services',
+        singular: 'Service',
+        permission: 'service',
+        routes: services,
+        icon: Toolbox,
+    },
     'payment-methods': {
         title: 'Payment methods',
         singular: 'Payment method',

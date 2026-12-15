@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use App\Models\Product;
+use App\Models\Service;
 use App\Models\StorageLocation;
 use App\Models\Supplier;
 use App\Models\UnitOfMeasure;
@@ -75,6 +76,7 @@ it('lists archived records separately and restores them with the corresponding r
     'product categories' => ['erp.settings.categories', 'category', 'erp/settings/categories', 'Product category', Category::class],
     'units of measure' => ['erp.settings.units', 'unit-of-measure', 'erp/settings/units', 'Unit of measure', UnitOfMeasure::class],
     'storage locations' => ['erp.settings.locations', 'storage-location', 'erp/settings/locations', 'Storage location', StorageLocation::class],
+    'services' => ['erp.settings.services', 'service', 'erp/settings/services', 'Service', Service::class],
     'products' => ['erp.inventory.products', 'product', 'erp/inventory/products', 'Product', Product::class],
     'suppliers' => ['erp.inventory.suppliers', 'supplier', 'erp/inventory/suppliers', 'Supplier', Supplier::class],
 ]);
