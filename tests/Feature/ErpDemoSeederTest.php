@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\CashEntryType;
 use App\Enums\FeeType;
+use App\Enums\RoleEnum;
 use App\Events\ErpDataChanged;
 use App\Models\CashEntry;
 use App\Models\FinancialAccount;
@@ -56,6 +57,18 @@ it('restores ERP updates after a seeder fails', function (): void {
     PaymentMethod::factory()->create();
 
     Event::assertDispatched(ErpDataChanged::class);
+});
+
+it('repairs missing demo staff roles even when inventory already exists', function (): void {
+    $lead = User::where('email', 'warehouse.lead@example.test')->firstOrFail();
+    $requester = User::where('email', 'warehouse.requester@example.test')->firstOrFail();
+    $lead->syncRoles([]);
+    $requester->syncRoles([]);
+
+    $this->seed(ErpDemoSeeder::class);
+
+    expect($lead->refresh()->hasRole(RoleEnum::Inventory))->toBeTrue();
+    expect($requester->refresh()->hasRole(RoleEnum::User))->toBeTrue();
 });
 
 it('seeds dated stock activity with supplier and staff attribution without duplicating demo movements', function (): void {

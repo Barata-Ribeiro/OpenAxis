@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\Erp\IssueStock;
 use App\Enums\FeeType;
+use App\Enums\RoleEnum;
 use App\Models\CashEntry;
 use App\Models\Category;
 use App\Models\Customer;
@@ -118,6 +119,15 @@ class ErpDemoSeeder extends ErpSeeder
 
     private function seedInventoryExamples(IssueStock $issueStock): void
     {
+        $responsible = User::query()->firstOrCreate(['email' => 'warehouse.lead@example.test'], [
+            'name' => 'Demo Warehouse Lead', 'password' => Str::random(40), 'email_verified_at' => now(),
+        ]);
+        $responsible->assignRole(RoleEnum::Inventory);
+        $requester = User::query()->firstOrCreate(['email' => 'warehouse.requester@example.test'], [
+            'name' => 'Demo Operations Requester', 'password' => Str::random(40), 'email_verified_at' => now(),
+        ]);
+        $requester->assignRole(RoleEnum::User);
+
         $catalog = [
             ['DEMO-NITRILE-GLOVES', 'Nitrile Gloves', 'EA', 640, ['Safety Equipment', 'Cleaning Supplies']],
             ['DEMO-THERMAL-LABELS', 'Thermal Labels', 'EA', 350, ['Shipping Materials']],
@@ -159,12 +169,6 @@ class ErpDemoSeeder extends ErpSeeder
             );
         }
 
-        $responsible = User::query()->firstOrCreate(['email' => 'warehouse.lead@example.test'], [
-            'name' => 'Demo Warehouse Lead', 'password' => Str::random(40),
-        ]);
-        $requester = User::query()->firstOrCreate(['email' => 'warehouse.requester@example.test'], [
-            'name' => 'Demo Operations Requester', 'password' => Str::random(40),
-        ]);
         $recordedBy = User::query()->where('email', config('app.admin_email'))->first(['id'])->id ?? $responsible->id;
 
         foreach ($catalog as $index => [$sku, $name, $unit, $cost, $assignedCategories]) {
