@@ -57,6 +57,7 @@ class RoleSeeder extends Seeder
         $modules = match ($role) {
             RoleEnum::User => [],
             RoleEnum::Sales => [
+                'appointment' => ['index', 'create', 'edit'],
                 'service' => $read,
                 'customer' => $maintain,
                 'product' => $read,
@@ -94,6 +95,7 @@ class RoleSeeder extends Seeder
                 'payment-method' => $maintain,
             ],
             RoleEnum::Auditor => [
+                'appointment' => ['index'],
                 'service' => $read,
                 'customer' => $read,
                 'supplier' => $read,

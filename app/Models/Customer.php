@@ -19,6 +19,12 @@ class Customer extends Model implements Auditable
     /** @use HasFactory<CustomerFactory> */
     use HasFactory, \OwenIt\Auditing\Auditable, SoftDeletes;
 
+    /** @return HasMany<Appointment, $this> */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
     /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
