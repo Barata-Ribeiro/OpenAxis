@@ -26054,6 +26054,138 @@ namespace Laravel\Mcp\Facades {
             }
     }
 
+namespace Zap\Facades {
+    /**
+     * @see ScheduleService
+     */
+    class Zap {
+        /**
+         * Create a new schedule with validation and conflict detection.
+         *
+         * @static
+         */
+        public static function create($schedulable, $attributes, $periods = [], $rules = [])
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->create($schedulable, $attributes, $periods, $rules);
+        }
+
+        /**
+         * Update an existing schedule.
+         *
+         * @static
+         */
+        public static function update($schedule, $attributes, $periods = [])
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->update($schedule, $attributes, $periods);
+        }
+
+        /**
+         * Delete a schedule.
+         *
+         * @static
+         */
+        public static function delete($schedule)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->delete($schedule);
+        }
+
+        /**
+         * Create a schedule builder for a schedulable model.
+         *
+         * @static
+         */
+        public static function for($schedulable)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->for($schedulable);
+        }
+
+        /**
+         * Create a new schedule builder.
+         *
+         * @static
+         */
+        public static function schedule()
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->schedule();
+        }
+
+        /**
+         * Find all schedules that conflict with the given schedule.
+         *
+         * @static
+         */
+        public static function findConflicts($schedule)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->findConflicts($schedule);
+        }
+
+        /**
+         * Check if a schedule has conflicts.
+         *
+         * @static
+         */
+        public static function hasConflicts($schedule)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->hasConflicts($schedule);
+        }
+
+        /**
+         * Get available time slots for a schedulable on a given date.
+         *
+         * @deprecated This method is deprecated. Use getBookableSlots() on the schedulable model instead.
+         * @static
+         */
+        public static function getAvailableSlots($schedulable, $date, $startTime = '09:00', $endTime = '17:00', $slotDuration = 60, $bufferMinutes = null)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->getAvailableSlots($schedulable, $date, $startTime, $endTime, $slotDuration, $bufferMinutes);
+        }
+
+        /**
+         * Check if a schedulable is available at a specific time.
+         *
+         * @deprecated This method is deprecated. Use isBookableAt() or getBookableSlots() on the schedulable model instead.
+         * @static
+         */
+        public static function isAvailable($schedulable, $date, $startTime, $endTime)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->isAvailable($schedulable, $date, $startTime, $endTime);
+        }
+
+        /**
+         * Get all schedules for a schedulable within a date range.
+         *
+         * @static
+         */
+        public static function getSchedulesForDateRange($schedulable, $startDate, $endDate)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->getSchedulesForDateRange($schedulable, $startDate, $endDate);
+        }
+
+        /**
+         * unused
+         * Generate recurring schedule instances for a given period.
+         *
+         * @static
+         */
+        public static function generateRecurringInstances($schedule, $startDate, $endDate)
+        {
+            /** @var \Zap\Services\ScheduleService $instance */
+            return $instance->generateRecurringInstances($schedule, $startDate, $endDate);
+        }
+
+            }
+    }
+
 namespace Spatie\Sluggable\Facades {
     /**
      * @see SelfHealingManager
@@ -31675,6 +31807,7 @@ namespace  {
     class Agent extends \Asika\Agent\Facades\Agent {}
     class Debugbar extends \Fruitcake\LaravelDebugbar\Facades\Debugbar {}
     class Mcp extends \Laravel\Mcp\Facades\Mcp {}
+    class Zap extends \Zap\Facades\Zap {}
     class SelfHealing extends \Spatie\Sluggable\Facades\SelfHealing {}
     class SuspiciousLogin extends \Spatie\SuspiciousLogin\Facades\SuspiciousLogin {}
 }
