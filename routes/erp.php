@@ -20,8 +20,12 @@ use App\Http\Controllers\Erp\Settings\PaymentMethodController;
 use App\Http\Controllers\Erp\Settings\StorageLocationController;
 use App\Http\Controllers\Erp\Settings\UnitOfMeasureController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(function (): void {
+    // TODO: Temporary agenda route for development of the agenda feature - adapt to the service implementation later
+    Route::get('/agenda', fn () => Inertia::render('erp/services/index'))->name('agenda');
+
     Route::prefix('inventory')->name('inventory.')->group(function (): void {
         Route::get('/', InventoryController::class)->middleware('permission:product.index')->name('index');
 
