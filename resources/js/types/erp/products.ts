@@ -13,7 +13,7 @@ export type ProductFormData = {
     product: ProductValues | null;
     units: Option[];
     locations: Option[];
-    categories: Option[];
+    categories?: Option[];
     images: ProductImage[];
 };
 

@@ -1,3 +1,4 @@
+import { useModal } from '@inertiaui/modal-react';
 import { cn } from 'cn';
 import * as React from 'react';
 import {
@@ -127,9 +128,12 @@ function ComboboxContent({
     children?: React.ReactNode;
     anchor?: React.RefObject<HTMLDivElement | null>;
 }) {
+    const modal = useModal();
+
     return (
         <PopoverPrimitive
             data-slot="combobox-content"
+            UNSTABLE_portalContainer={modal?.portalContainer ?? undefined}
             placement={placement}
             offset={offset}
             crossOffset={crossOffset}

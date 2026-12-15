@@ -10,6 +10,19 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
+    Combobox,
+    ComboboxChip,
+    ComboboxChipList,
+    ComboboxChips,
+    ComboboxChipsInput,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+    ComboboxTrigger,
+} from '@/components/ui/combobox';
+import {
     Field,
     FieldContent,
     FieldDescription,
@@ -29,7 +42,7 @@ import { parseDate, type CalendarDate } from '@internationalized/date';
 import { addMinutes, intlFormat } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
 import { Activity, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
-import type { Key } from 'react-aria-components';
+import type { ComboBoxProps, Key } from 'react-aria-components';
 
 type InputFieldProps = ComponentProps<typeof Input> & { label: string; name: string; error?: string };
 
@@ -128,6 +141,69 @@ export function SelectField({
     );
 }
 
+type ComboboxFieldProps<Mode extends 'single' | 'multiple'> = Pick<
+    ComboBoxProps<Option, Mode>,
+    'value' | 'defaultValue' | 'onChange'
+> & {
+    mode?: Mode;
+    label: string;
+    name: string;
+    options: Option[];
+    placeholder?: string;
+    error?: string;
+};
+
+export function ComboboxField<Mode extends 'single' | 'multiple' = 'single'>({
+    mode,
+    label,
+    name,
+    options,
+    placeholder,
+    error,
+    ...selection
+}: Readonly<ComboboxFieldProps<Mode>>) {
+    const id = useId();
+
+    return (
+        <Field data-invalid={Boolean(error)}>
+            <Combobox<Option, Mode>
+                {...selection}
+                className="grid min-w-0 gap-2"
+                selectionMode={mode}
+                name={mode === 'multiple' ? undefined : name}
+                defaultItems={options}
+                allowsEmptyCollection
+                isInvalid={Boolean(error)}
+                aria-describedby={error ? `${id}-error` : undefined}
+            >
+                <FieldLabel>{label}</FieldLabel>
+                {mode === 'multiple' ? (
+                    <ComboboxChips>
+                        <ComboboxChipList<Option> aria-label={label}>
+                            {(option) => (
+                                <ComboboxChip id={option.id} textValue={option.name} className="max-w-full">
+                                    <span className="truncate">{option.name}</span>
+                                    <input type="hidden" name={`${name}[]`} value={option.id} />
+                                </ComboboxChip>
+                            )}
+                        </ComboboxChipList>
+                        <ComboboxChipsInput placeholder={placeholder} />
+                        <ComboboxTrigger />
+                    </ComboboxChips>
+                ) : (
+                    <ComboboxInput placeholder={placeholder} showClear />
+                )}
+                <ComboboxContent>
+                    <ComboboxList<Option> renderEmptyState={() => <ComboboxEmpty>No options found.</ComboboxEmpty>}>
+                        {(option) => <ComboboxItem id={option.id}>{option.name}</ComboboxItem>}
+                    </ComboboxList>
+                </ComboboxContent>
+            </Combobox>
+            <InputError id={`${id}-error`} message={error} />
+        </Field>
+    );
+}
+
 export function CheckboxField({
     label,
     description,
@@ -143,27 +219,25 @@ export function CheckboxField({
 }>) {
     const id = useId();
     return (
-        <FieldGroup>
-            <FieldLabel htmlFor={id}>
-                <Field orientation="horizontal" data-invalid={Boolean(error)}>
-                    <Checkbox
-                        id={id}
-                        name={name}
-                        value="1"
-                        defaultSelected={defaultSelected}
-                        aria-label={label}
-                        aria-describedby={error ? `${id}-error` : undefined}
-                        isInvalid={Boolean(error)}
-                    />
-                    <FieldContent>
-                        <FieldTitle>{label}</FieldTitle>
-                        <Activity mode={description ? 'visible' : 'hidden'}>
-                            <FieldDescription>{description}</FieldDescription>
-                        </Activity>
-                    </FieldContent>
-                </Field>
-            </FieldLabel>
-        </FieldGroup>
+        <FieldLabel htmlFor={id}>
+            <Field orientation="horizontal" data-invalid={Boolean(error)}>
+                <Checkbox
+                    id={id}
+                    name={name}
+                    value="1"
+                    defaultSelected={defaultSelected}
+                    aria-label={label}
+                    aria-describedby={error ? `${id}-error` : undefined}
+                    isInvalid={Boolean(error)}
+                />
+                <FieldContent>
+                    <FieldTitle>{label}</FieldTitle>
+                    <Activity mode={description ? 'visible' : 'hidden'}>
+                        <FieldDescription>{description}</FieldDescription>
+                    </Activity>
+                </FieldContent>
+            </Field>
+        </FieldLabel>
     );
 }
 

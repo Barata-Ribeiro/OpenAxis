@@ -225,7 +225,9 @@ it('registers products and posts receipts and issues without bypassing ledger co
         ->component('erp/inventory/products/create')
         ->has('units')
         ->has('locations')
-        ->has('categories'));
+        ->missing('categories')
+        ->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('categories', fn ($options) => collect($options)->contains($category->only(['id', 'name'])))));
     $this->post(route('erp.inventory.products.store'), [
         'sku' => 'ERP-001', 'name' => 'Widget', 'unit_of_measure_id' => $unit->id, 'category_ids' => [$category->id],
         'cost_price_cents' => 100, 'sale_price_cents' => 200, 'minimum_stock_milliunits' => 0, 'is_active' => true,
@@ -277,6 +279,23 @@ it('registers products and posts receipts and issues without bypassing ledger co
     $this->post(route('erp.inventory.movements.store-issue'), $issue)
         ->assertRedirect(route('erp.inventory.movements.index'));
     expect($product->currentStockMilliunits())->toBe(1000);
+});
+
+it('keeps selected category IDs available while the product editor loads category options', function (): void {
+    $user = User::factory()->create()->givePermissionTo(['product.index', 'product.edit']);
+    $product = Product::factory()->create();
+    $selected = Category::factory()->create(['name' => 'Tea']);
+    $other = Category::factory()->create(['name' => 'Coffee']);
+    $product->categories()->attach($selected);
+
+    $this->actingAs($user)->get(route('erp.inventory.products.edit', $product))
+        ->assertModal('erp/inventory/products/edit')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('productForm.product.category_ids', [$selected->id])
+            ->missing('productForm.categories')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('productForm.categories', fn ($options) => collect($options)->pluck('name', 'id')
+                    ->only([$selected->id, $other->id])->all() === [$other->id => 'Coffee', $selected->id => 'Tea'])));
 });
 
 it('stores processed product images and enforces the limit across edits', function (): void {

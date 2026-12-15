@@ -1,15 +1,18 @@
 import { FileUploadArea, type FileEntry } from '@/components/common/file-upload';
 import InputError from '@/components/common/input-error';
-import { CheckboxField, CheckboxList, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
+import { CheckboxField, ComboboxField, InputField, SelectField, TextareaField } from '@/components/erp/forms/fields';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FieldGroup } from '@/components/ui/field';
+import { Field, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import type { useProductImages } from '@/hooks/erp/use-product-images';
 import { fieldError, productImageTypes, scaledInput } from '@/lib/erp/forms';
 import type { FormErrors } from '@/types/erp/forms';
 import type { ProductFormData } from '@/types/erp/products';
-import { Activity, useId } from 'react';
+import { Deferred } from '@inertiaui/modal-react';
+import { Activity, useId, useState } from 'react';
+import type { Key } from 'react-aria-components';
 
 export function ProductFields({
     data,
@@ -26,13 +29,14 @@ export function ProductFields({
     const id = useId();
 
     const { product, categories, locations, units, images } = data;
+    const [categoryIds, setCategoryIds] = useState<Key[]>(product?.category_ids ?? []);
     const files = upload.files.map((entry): FileEntry =>
         uploadProgress === undefined ? entry : { ...entry, state: 'uploading', progress: uploadProgress },
     );
 
     return (
         <FieldGroup>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <FieldGroup className="grid items-end gap-4 sm:grid-cols-2">
                 <Activity mode={!product ? 'visible' : 'hidden'}>
                     <InputField name="sku" label="SKU" required maxLength={64} error={errors['sku']} />
                     <SelectField
@@ -89,6 +93,7 @@ export function ProductFields({
                     defaultValue={scaledInput(product?.minimum_stock_milliunits ?? 0, 3)}
                     error={errors['minimum_stock_milliunits']}
                 />
+
                 <CheckboxField
                     name="is_active"
                     label="Active"
@@ -96,24 +101,42 @@ export function ProductFields({
                     defaultSelected={product?.is_active ?? true}
                     error={errors['is_active']}
                 />
-            </div>
+            </FieldGroup>
+
             <TextareaField
                 name="description"
                 label="Description"
                 defaultValue={product?.description}
                 error={errors['description']}
             />
-            <CheckboxList
-                name="category_ids"
-                label="Product categories"
-                options={categories}
-                selected={product?.category_ids}
-                error={fieldError(errors, 'category_ids')}
-            />
+
+            <Deferred
+                data={product ? 'productForm.categories' : 'categories'}
+                fallback={
+                    <Field>
+                        <Skeleton role="status" aria-label="Loading product categories" className="h-14 w-full" />
+                        {categoryIds.map((categoryId) => (
+                            <input key={categoryId} type="hidden" name="category_ids[]" value={categoryId} />
+                        ))}
+                    </Field>
+                }
+            >
+                <ComboboxField
+                    mode="multiple"
+                    name="category_ids"
+                    label="Product categories"
+                    placeholder="Search categories"
+                    options={categories ?? []}
+                    value={categoryIds}
+                    onChange={setCategoryIds}
+                    error={fieldError(errors, 'category_ids')}
+                />
+            </Deferred>
+
             {images.length > 0 && (
-                <fieldset className="space-y-3">
-                    <legend className="text-sm font-medium">Current images</legend>
-                    <div className="flex flex-wrap gap-3">
+                <FieldSet className="space-y-3">
+                    <FieldLegend className="text-sm font-medium">Current images</FieldLegend>
+                    <Field className="flex flex-wrap gap-3">
                         {images.map((image, index) => {
                             const checkboxId = `${id}-image-${image.id}`;
                             const label = `Remove image ${index + 1}`;
@@ -138,9 +161,9 @@ export function ProductFields({
                                 </div>
                             );
                         })}
-                    </div>
+                    </Field>
                     <InputError message={fieldError(errors, 'remove_image_ids')} />
-                </fieldset>
+                </FieldSet>
             )}
             {upload.available > 0 ? (
                 <FileUploadArea
