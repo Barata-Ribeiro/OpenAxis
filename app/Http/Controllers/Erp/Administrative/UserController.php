@@ -11,6 +11,7 @@ use App\Http\Requests\Erp\Administrative\UserRequest;
 use App\Http\Requests\Erp\DataTableRequest;
 use App\Models\User;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,8 @@ use InertiaUI\Modal\Modal;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use stdClass;
+
+use function count;
 
 final class UserController extends Controller
 {
@@ -147,7 +150,12 @@ final class UserController extends Controller
     {
         $ids = $data['role_ids'] ?? [];
         $roles = $this->assignableRoles($actor)->whereIn('id', $ids);
-        abort_unless($roles->count() === count($ids), 403);
+
+        throw_unless(
+            $roles->count() === count($ids),
+            AuthorizationException::class,
+            'You cannot assign one or more of the selected roles.',
+        );
 
         if ($user->exists && $user->email !== $data['email']) {
             $user->email_verified_at = null;
@@ -166,7 +174,11 @@ final class UserController extends Controller
 
     private function authorizeChange(User $actor, User $user): void
     {
-        abort_if($user->hasRole(RoleEnum::SuperAdmin->value), 403);
-        abort_unless($user->getAllPermissions()->every(fn (Permission $permission): bool => $actor->can($permission->name)), 403);
+        throw_if($user->hasRole(RoleEnum::SuperAdmin->value), AuthorizationException::class, 'You cannot modify or delete a Super Admin user.');
+        throw_unless(
+            $user->getAllPermissions()->every(fn (Permission $permission): bool => $actor->can($permission->name)),
+            AuthorizationException::class,
+            'You cannot modify or delete a user with permissions you do not have.',
+        );
     }
 }

@@ -10,6 +10,7 @@ use App\Models\FinancialAccount;
 use App\Models\PaymentMethod;
 use Closure;
 use DomainException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -22,7 +23,7 @@ trait CashFlowResponses
 {
     private function ensurePayable(FinancialAccount $account): void
     {
-        abort_unless($account->type === FinancialAccountType::Payable, 404);
+        throw_unless($account->type === FinancialAccountType::Payable, ModelNotFoundException::class, 'Payable account not found.');
     }
 
     private function write(Closure $write): void
