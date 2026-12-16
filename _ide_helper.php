@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 13.46.0.
+ * Generated for Laravel 13.47.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -4267,6 +4267,20 @@ namespace Illuminate\Support\Facades {
         }
 
         /**
+         * Assert if a job was batched based on a truth-test callback.
+         *
+         * @param string|\Closure $command
+         * @param callable|array<string, mixed>|int|null $callback
+         * @return void
+         * @static
+         */
+        public static function assertBatchedJob($command, $callback = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
+            $instance->assertBatchedJob($command, $callback);
+        }
+
+        /**
          * Assert the number of batches that have been dispatched.
          *
          * @param int $count
@@ -4354,6 +4368,20 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
             return $instance->batched($callback);
+        }
+
+        /**
+         * Get all of the batched jobs, including chained jobs, matching a truth-test callback.
+         *
+         * @param string $command
+         * @param callable|array<string, mixed>|null $callback
+         * @return \Illuminate\Support\Collection
+         * @static
+         */
+        public static function batchedJobs($command, $callback = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\BusFake $instance */
+            return $instance->batchedJobs($command, $callback);
         }
 
         /**
@@ -12480,6 +12508,40 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Support\Testing\Fakes\MailFake $instance */
             return $instance->laterOn($queue, $delay, $view);
+        }
+
+        /**
+         * Apply the callback if the given "value" is (or resolves to) truthy.
+         *
+         * @template TWhenParameter
+         * @template TWhenReturnType
+         * @param (\Closure($this): TWhenParameter)|TWhenParameter|null $value
+         * @param (callable($this, TWhenParameter): TWhenReturnType)|null $callback
+         * @param (callable($this, TWhenParameter): TWhenReturnType)|null $default
+         * @return $this|TWhenReturnType
+         * @static
+         */
+        public static function when($value = null, $callback = null, $default = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\MailFake $instance */
+            return $instance->when($value, $callback, $default);
+        }
+
+        /**
+         * Apply the callback if the given "value" is (or resolves to) falsy.
+         *
+         * @template TUnlessParameter
+         * @template TUnlessReturnType
+         * @param (\Closure($this): TUnlessParameter)|TUnlessParameter|null $value
+         * @param (callable($this, TUnlessParameter): TUnlessReturnType)|null $callback
+         * @param (callable($this, TUnlessParameter): TUnlessReturnType)|null $default
+         * @return $this|TUnlessReturnType
+         * @static
+         */
+        public static function unless($value = null, $callback = null, $default = null)
+        {
+            /** @var \Illuminate\Support\Testing\Fakes\MailFake $instance */
+            return $instance->unless($value, $callback, $default);
         }
 
             }
@@ -22153,7 +22215,7 @@ namespace Illuminate\Support\Facades {
          *
          * @param string|null $directory
          * @param bool $recursive
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function files($directory = null, $recursive = false)
@@ -22167,7 +22229,7 @@ namespace Illuminate\Support\Facades {
          * Get all of the files from the given directory (recursive).
          *
          * @param string|null $directory
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function allFiles($directory = null)
@@ -22182,7 +22244,7 @@ namespace Illuminate\Support\Facades {
          *
          * @param string|null $directory
          * @param bool $recursive
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function directories($directory = null, $recursive = false)
@@ -22196,7 +22258,7 @@ namespace Illuminate\Support\Facades {
          * Get all the directories within a given directory (recursive).
          *
          * @param string|null $directory
-         * @return array<string>
+         * @return list<string>
          * @static
          */
         public static function allDirectories($directory = null)
@@ -26219,7 +26281,7 @@ namespace Spatie\SuspiciousLogin\Facades {
      */
     class SuspiciousLogin {
         /**
-         * Adds the properties the callback returns to every recorded login attempt,
+         * Adds the properties the callback returns to every recorded or assessed login attempt,
          * before the checks run.
          *
          * @param \Closure(Request, ?Authenticatable):  array<string, mixed>  $callback
@@ -26242,6 +26304,25 @@ namespace Spatie\SuspiciousLogin\Facades {
         }
 
         /**
+         * @param \Closure(Login):  bool $callback
+         * @static
+         */
+        public static function skipRecordingUsing($callback)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->skipRecordingUsing($callback);
+        }
+
+        /**
+         * @static
+         */
+        public static function shouldSkipRecording($event)
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->shouldSkipRecording($event);
+        }
+
+        /**
          * @static
          */
         public static function preset($attempt = null)
@@ -26261,6 +26342,19 @@ namespace Spatie\SuspiciousLogin\Facades {
         {
             /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
             return $instance->recordSuccessfulLogin($user, $guard, $request, $properties);
+        }
+
+        /**
+         * Builds and assesses the attempt recordSuccessfulLogin() would record,
+         * without saving it, dispatching events or running actions.
+         *
+         * @param array<string, mixed> $properties
+         * @static
+         */
+        public static function assessLogin($user, $guard = null, $request = null, $properties = [])
+        {
+            /** @var \Spatie\SuspiciousLogin\SuspiciousLogin $instance */
+            return $instance->assessLogin($user, $guard, $request, $properties);
         }
 
         /**
