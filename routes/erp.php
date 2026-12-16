@@ -14,14 +14,24 @@ use App\Http\Controllers\Erp\Inventory\InventoryController;
 use App\Http\Controllers\Erp\Inventory\ProductController;
 use App\Http\Controllers\Erp\Inventory\StockMovementController;
 use App\Http\Controllers\Erp\Inventory\SupplierController;
+use App\Http\Controllers\Erp\Services\AppointmentController;
 use App\Http\Controllers\Erp\Settings\CategoryController;
 use App\Http\Controllers\Erp\Settings\ExpenseCategoryController;
 use App\Http\Controllers\Erp\Settings\PaymentMethodController;
+use App\Http\Controllers\Erp\Settings\ServiceController;
 use App\Http\Controllers\Erp\Settings\StorageLocationController;
 use App\Http\Controllers\Erp\Settings\UnitOfMeasureController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(function (): void {
+    Route::controller(AppointmentController::class)->prefix('services')->name('services.')->group(function (): void {
+        Route::get('/', 'index')->middleware('permission:appointment.index')->name('index');
+        Route::get('appointments/create', 'create')->middleware('permission:appointment.create')->name('appointments.create');
+        Route::post('appointments', 'store')->middleware('permission:appointment.create')->name('appointments.store');
+        Route::patch('appointments/{appointment}', 'update')->whereNumber('appointment')
+            ->middleware('permission:appointment.edit')->name('appointments.update');
+    });
+
     Route::prefix('inventory')->name('inventory.')->group(function (): void {
         Route::get('/', InventoryController::class)->middleware('permission:product.index')->name('index');
 
@@ -91,6 +101,7 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
         $resources = [
+            'services' => [ServiceController::class, 'service', 'service'],
             'payment-methods' => [PaymentMethodController::class, 'paymentMethod', 'payment-method'],
             'expense-categories' => [ExpenseCategoryController::class, 'expenseCategory', 'expense-category'],
             'categories' => [CategoryController::class, 'category', 'category'],

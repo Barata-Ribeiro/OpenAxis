@@ -11,12 +11,17 @@ import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
 import suppliers from '@/routes/erp/inventory/suppliers';
+import { index as schedule } from '@/routes/erp/services';
+import appointments from '@/routes/erp/services/appointments';
+import services from '@/routes/erp/settings/services';
 import type { NavItem } from '@/types';
 import type { Permission } from '@/types/role-permission';
 import { Link } from '@inertiajs/react';
 import {
     ArrowDownToLine,
     ArrowUpFromLine,
+    Calendar,
+    CalendarPlus,
     CircleDollarSign,
     FolderGit2,
     HandTruck,
@@ -25,6 +30,7 @@ import {
     RotateCcw,
     ShelvingUnit,
     Signature,
+    Toolbox,
     Truck,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
@@ -60,6 +66,12 @@ const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
         icon: CircleDollarSign,
         permissions: ['cash-entry.index', 'financial-account.index'],
     },
+    {
+        title: 'Service schedule',
+        href: schedule(),
+        icon: Calendar,
+        permissions: ['appointment.index'],
+    },
 ];
 
 const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
@@ -72,6 +84,8 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
     { title: 'Stock issue', href: movements.issue(), icon: ArrowUpFromLine, permissions: ['stock-movement.create'] },
     { title: 'Stock return', href: movements.returnStock(), icon: RotateCcw, permissions: ['stock-movement.create'] },
     { title: 'New product', href: products.create(), icon: PackagePlus, permissions: ['product.create'] },
+    { title: 'New service', href: services.create(), icon: Toolbox, permissions: ['service.create'] },
+    { title: 'New appointment', href: appointments.create(), icon: CalendarPlus, permissions: ['appointment.create'] },
 ];
 
 export function AppSidebar() {

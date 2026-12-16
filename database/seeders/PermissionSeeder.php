@@ -6,6 +6,8 @@ use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
+use function sprintf;
+
 class PermissionSeeder extends Seeder
 {
     public function run(PermissionRegistrar $registrar): void
@@ -56,6 +58,8 @@ class PermissionSeeder extends Seeder
             'role' => ['singular' => 'role', 'plural' => 'roles', 'actions' => $crud],
             'permission' => ['singular' => 'permission', 'plural' => 'permissions', 'actions' => $crud],
             'customer' => ['singular' => 'customer', 'plural' => 'customers', 'actions' => $crud],
+            'service' => ['singular' => 'service', 'plural' => 'services', 'actions' => $crud],
+            'appointment' => ['singular' => 'appointment', 'plural' => 'appointments', 'actions' => ['index', 'create', 'edit']],
             'supplier' => ['singular' => 'supplier', 'plural' => 'suppliers', 'actions' => $crud],
             // Product images and order items follow the permissions of their parent.
             'product' => ['singular' => 'product', 'plural' => 'products', 'actions' => $crud],

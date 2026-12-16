@@ -20,6 +20,7 @@
         "laravel/reverb": "^1.15",
         "laravel/tinker": "^3.2",
         "laravel/wayfinder": "^0.1",
+        "laraveljutsu/zap": "^1.15",
         "owen-it/laravel-auditing": "^14.0",
         "sandermuller/laravel-fluent-validation": "^1.55",
         "spatie/laravel-permission": "^8.6",

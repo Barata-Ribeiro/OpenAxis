@@ -30,3 +30,10 @@ export const unitFields = [
     { name: 'quantity_decimals', label: 'Quantity decimals', type: 'number', required: true },
 ] satisfies FieldDefinition[];
 export const locationFields = [name, code, active];
+export const serviceFields = [
+    code,
+    name,
+    { name: 'description', label: 'Description', type: 'textarea' },
+    { name: 'sale_price_cents', label: 'Sale price', type: 'number', required: true, precision: 2 },
+    active,
+] satisfies FieldDefinition[];

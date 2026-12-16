@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Enums\CashEntryType;
 use App\Enums\FeeType;
+use App\Enums\RoleEnum;
 use App\Events\ErpDataChanged;
+use App\Models\Appointment;
 use App\Models\CashEntry;
 use App\Models\FinancialAccount;
 use App\Models\PaymentMethod;
@@ -58,6 +60,18 @@ it('restores ERP updates after a seeder fails', function (): void {
     Event::assertDispatched(ErpDataChanged::class);
 });
 
+it('repairs missing demo staff roles even when inventory already exists', function (): void {
+    $lead = User::where('email', 'warehouse.lead@example.test')->firstOrFail();
+    $requester = User::where('email', 'warehouse.requester@example.test')->firstOrFail();
+    $lead->syncRoles([]);
+    $requester->syncRoles([]);
+
+    $this->seed(ErpDemoSeeder::class);
+
+    expect($lead->refresh()->hasRole(RoleEnum::Inventory))->toBeTrue();
+    expect($requester->refresh()->hasRole(RoleEnum::User))->toBeTrue();
+});
+
 it('seeds dated stock activity with supplier and staff attribution without duplicating demo movements', function (): void {
     $product = Product::query()->where('sku', 'DEMO-NITRILE-GLOVES')->firstOrFail();
 
@@ -74,6 +88,19 @@ it('seeds dated stock activity with supplier and staff attribution without dupli
     expect($returns)->toHaveCount(2)
         ->and($returns->every(fn (StockMovement $return): bool => $return->requester_id !== null
             && $return->originalMovement->requester_id === $return->requester_id))->toBeTrue();
+});
+
+it('seeds a service desk with linked and unlinked appointments only once', function (): void {
+    $this->seed(ErpDemoSeeder::class);
+
+    $staff = User::where('email', 'service.desk@example.test')->firstOrFail();
+    expect($staff->can('appointment.create'))->toBeTrue();
+    $appointments = Appointment::whereIn('schedule_id', $staff->appointmentSchedules()->select('id'))->get();
+    expect($appointments)->toHaveCount(6)
+        ->and($appointments->whereNull('service_id')->whereNull('customer_id'))->toHaveCount(2)
+        ->and($appointments->whereNotNull('service_id')->whereNotNull('customer_id'))->toHaveCount(2)
+        ->and($appointments->pluck('status.value')->unique()->sort()->values()->all())
+        ->toBe(['cancelled', 'completed', 'confirmed', 'pending']);
 });
 
 it('seeds cash flow history and each payable status once', function (): void {
