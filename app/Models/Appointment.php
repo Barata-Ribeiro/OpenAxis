@@ -13,7 +13,9 @@ use Illuminate\Validation\ValidationException;
 use OwenIt\Auditing\Contracts\Auditable;
 use Zap\Models\Schedule;
 
-/** @property AppointmentStatus $status */
+/**
+ * @mixin IdeHelperAppointment
+ */
 #[Fillable(['schedule_id', 'service_id', 'customer_id', 'customer_name', 'phone', 'email', 'notes', 'status'])]
 class Appointment extends Model implements Auditable
 {

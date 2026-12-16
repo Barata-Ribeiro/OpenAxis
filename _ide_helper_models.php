@@ -13,6 +13,45 @@
 
 namespace App\Models{
 /**
+ * @property int $id
+ * @property int $schedule_id
+ * @property int|null $service_id
+ * @property int|null $customer_id
+ * @property string $customer_name
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $notes
+ * @property \App\Enums\AppointmentStatus $status
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
+ * @property-read int|null $audits_count
+ * @property-read \App\Models\Customer|null $customer
+ * @property-read \Zap\Models\Schedule $schedule
+ * @property-read \App\Models\Service|null $service
+ * @method static \Database\Factories\AppointmentFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereCustomerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereCustomerName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment wherePhone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereScheduleId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereServiceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Appointment whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperAppointment {}
+}
+
+namespace App\Models{
+/**
  * @property int $id Internal primary key.
  * @property \App\Enums\CashEntryType $type Direction of the cash flow.
  * @property int|null $financial_account_id Account settled by this entry, if any.
@@ -100,6 +139,8 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
  * @property \Carbon\CarbonImmutable|null $updated_at When the record was last updated.
  * @property \Carbon\CarbonImmutable|null $deleted_at When the record was archived.
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Appointment> $appointments
+ * @property-read int|null $appointments_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Order> $orders
@@ -451,6 +492,43 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * @property int $id
+ * @property string $code
+ * @property string $name
+ * @property string|null $description
+ * @property int $sale_price_cents
+ * @property bool $is_active
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property \Carbon\CarbonImmutable|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Appointment> $appointments
+ * @property-read int|null $appointments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
+ * @property-read int|null $audits_count
+ * @method static \Database\Factories\ServiceFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereSalePriceCents($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service withoutTrashed()
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperService {}
+}
+
+namespace App\Models{
+/**
  * @property int $id Internal primary key.
  * @property int $product_batch_id Product batch affected by the movement.
  * @property int $storage_location_id Physical location where the movement occurred.
@@ -624,16 +702,28 @@ namespace App\Models{
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property \Carbon\CarbonImmutable|null $two_factor_confirmed_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $activeSchedules
+ * @property-read int|null $active_schedules_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $appointmentSchedules
+ * @property-read int|null $appointment_schedules_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $availabilitySchedules
+ * @property-read int|null $availability_schedules_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $blockedSchedules
+ * @property-read int|null $blocked_schedules_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Passkeys\Passkey> $passkeys
  * @property-read int|null $passkeys_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Permission> $permissions
  * @property-read int|null $permissions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $recurringSchedules
+ * @property-read int|null $recurring_schedules_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Role> $roles
  * @property-read int|null $roles_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Zap\Models\Schedule> $schedules
+ * @property-read int|null $schedules_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Permission> $teams
  * @property-read int|null $teams_count
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
