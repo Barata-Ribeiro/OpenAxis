@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 final class PayablePaymentController extends Controller
 {
@@ -25,7 +26,8 @@ final class PayablePaymentController extends Controller
     {
         $this->ensurePayable($financialAccount);
         $outstanding = $financialAccount->outstandingCents();
-        abort_unless($outstanding > 0, 409, 'This account has no outstanding balance.');
+
+        throw_unless($outstanding > 0, ConflictHttpException::class, 'This account has no outstanding balance.');
 
         return $this->modal($request, 'erp/cash-flow/payables/payments/create', [
             'title' => 'Confirm payment', 'id' => $financialAccount->id,

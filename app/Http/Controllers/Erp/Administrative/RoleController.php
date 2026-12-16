@@ -11,7 +11,9 @@ use App\Http\Requests\Erp\Administrative\RoleRequest;
 use App\Http\Requests\Erp\DataTableRequest;
 use App\Models\User;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -20,6 +22,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
 use Spatie\Permission\Models\Role;
+
+use function count;
 
 final class RoleController extends Controller
 {
@@ -127,22 +131,35 @@ final class RoleController extends Controller
     {
         $ids = $data['permission_ids'] ?? [];
         $permissions = $this->assignablePermissions($actor)->whereIn('id', $ids);
-        abort_unless($permissions->count() === count($ids), 403);
 
-        abort_if($role->name === RoleEnum::SuperAdmin->value || $data['name'] === RoleEnum::SuperAdmin->value, 403);
+        throw_unless(
+            $permissions->count() === count($ids),
+            AuthorizationException::class,
+            'You cannot assign one or more of the selected permissions.',
+        );
+        throw_if(
+            $role->name === RoleEnum::SuperAdmin->value || $data['name'] === RoleEnum::SuperAdmin->value,
+            AuthorizationException::class,
+            'You cannot create or modify the Super Admin role.',
+        );
+
         $role->forceFill(['name' => $data['name'], 'guard_name' => config('auth.defaults.guard', 'web')])->save();
         $role->syncPermissions($permissions);
     }
 
     private function authorizeChange(User $actor, Role $role): void
     {
-        abort_if($role->name === RoleEnum::SuperAdmin->value, 403);
-        abort_unless($role->permissions()->pluck('name')->every(fn (string $name): bool => $actor->can($name)), 403);
+        throw_if($role->name === RoleEnum::SuperAdmin->value, AuthorizationException::class, 'You cannot modify or delete the Super Admin role.');
+        throw_unless(
+            $role->permissions()->pluck('name')->every(fn (string $name): bool => $actor->can($name)),
+            AuthorizationException::class,
+            'You cannot modify or delete a role with permissions you do not have.',
+        );
     }
 
     private function ensureGuard(Role $role): void
     {
-        abort_unless($role->guard_name === config('auth.defaults.guard', 'web'), 404);
+        throw_unless($role->guard_name === config('auth.defaults.guard', 'web'), ModelNotFoundException::class, 'Role not found.');
     }
 
     /** @return Builder<Role> */

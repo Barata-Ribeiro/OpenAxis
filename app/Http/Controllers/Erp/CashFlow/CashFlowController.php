@@ -7,10 +7,13 @@ namespace App\Http\Controllers\Erp\CashFlow;
 use App\Actions\Erp\CashFlowReport;
 use App\Events\ErpDataChanged;
 use App\Http\Requests\Erp\DataTableRequest;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
+
+use function in_array;
 
 final class CashFlowController extends Controller
 {
@@ -20,7 +23,8 @@ final class CashFlowController extends Controller
         $canReadPayables = $request->user()->can('financial-account.index');
         $availableTabs = [...($canReadCash ? ['summary', 'receipts', 'expenses'] : []), ...($canReadPayables ? ['payables'] : [])];
         $tab = $request->validated('tab', $canReadCash ? 'summary' : 'payables');
-        abort_unless(in_array($tab, $availableTabs, true), 403);
+
+        throw_unless(in_array($tab, $availableTabs, true), AuthorizationException::class, 'You cannot access this cash flow tab.');
 
         $today = today();
         $period = $request->validated('period', 'today');
