@@ -27,10 +27,8 @@ export type UseCurrentUrlReturn = {
 
 export function useCurrentUrl(): UseCurrentUrlReturn {
     const page = usePage();
-    const currentUrlPath = new URL(
-        page.url,
-        typeof window !== 'undefined' ? window.location.origin : 'http://localhost',
-    ).pathname;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+    const currentUrlPath = new URL(page.url, origin).pathname;
 
     const isCurrentUrl: IsCurrentUrlFn = (
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
@@ -43,12 +41,8 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const comparePath = (path: string): boolean =>
             startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
 
-        if (!urlString.startsWith('http')) return comparePath(urlString);
-
         try {
-            const absoluteUrl = new URL(urlString);
-
-            return comparePath(absoluteUrl.pathname);
+            return comparePath(new URL(urlString, origin).pathname);
         } catch {
             return false;
         }
