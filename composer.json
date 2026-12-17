@@ -57,10 +57,13 @@
     "scripts": {
         "setup": [
             "composer install",
+            "pnpm install",
+            "@setup:app"
+        ],
+        "setup:app": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "pnpm install",
             "pnpm run build:ssr"
         ],
         "dev": [
