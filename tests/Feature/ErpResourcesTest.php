@@ -24,6 +24,25 @@ beforeEach(function (): void {
     $this->withoutVite();
 });
 
+it('opens quick creation forms as standalone pages while keeping the default modal', function (
+    string $route,
+    string $permission,
+    string $component,
+): void {
+    $user = User::factory()->create()->givePermissionTo(["$permission.create", "$permission.index"]);
+
+    $this->actingAs($user)->get(route($route, ['standalone' => true]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component($component)
+            ->missing('modal')
+            ->missing(Modal::PROP));
+
+    $this->get(route($route))->assertModal($component);
+})->with([
+    'service' => ['erp.settings.services.create', 'service', 'erp/settings/services/create'],
+    'appointment' => ['erp.services.appointments.create', 'appointment', 'erp/services/create'],
+]);
+
 it('lists archived records separately and restores them with the corresponding resource routes', function (
     string $resource,
     string $permission,
