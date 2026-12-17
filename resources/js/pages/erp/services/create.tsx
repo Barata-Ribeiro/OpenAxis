@@ -1,4 +1,4 @@
-import { ComboboxField, InputField, TextareaField } from '@/components/erp/forms/fields';
+import { CalendarField, ComboboxField, InputField, TextareaField, TimeField } from '@/components/erp/forms/fields';
 import { RecordScreen, type RecordScreenProps } from '@/components/erp/records/record-screen';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
@@ -10,6 +10,7 @@ import { index } from '@/routes/erp/services';
 import { store } from '@/routes/erp/services/appointments';
 import { Form, Deferred as PageDeferred } from '@inertiajs/react';
 import { Deferred as ModalDeferred } from '@inertiaui/modal-react';
+import { parseDate } from '@internationalized/date';
 import { Activity, useState } from 'react';
 
 type Customer = { id: number; name: string; phone: string | null; email: string | null };
@@ -44,32 +45,19 @@ export default function CreateAppointment({
                 >
                     {({ errors, processing }) => (
                         <FieldGroup className="gap-4">
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div className="grid grid-cols-2 gap-3 @lg/field-group:grid-cols-4">
                                 <div className="col-span-2">
-                                    <InputField
+                                    <CalendarField
                                         name="date"
                                         label="Date"
-                                        type="date"
-                                        min={today}
-                                        defaultValue={date}
+                                        minValue={parseDate(today)}
+                                        defaultValue={date < today ? today : date}
                                         required
                                         error={errors['date']}
                                     />
                                 </div>
-                                <InputField
-                                    name="start_time"
-                                    label="Start"
-                                    type="time"
-                                    required
-                                    error={errors['start_time']}
-                                />
-                                <InputField
-                                    name="end_time"
-                                    label="End"
-                                    type="time"
-                                    required
-                                    error={errors['end_time']}
-                                />
+                                <TimeField name="start_time" label="Start" required error={errors['start_time']} />
+                                <TimeField name="end_time" label="End" required error={errors['end_time']} />
                             </div>
                             <Deferred
                                 data="services"
