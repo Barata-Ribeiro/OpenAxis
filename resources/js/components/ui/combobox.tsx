@@ -61,9 +61,7 @@ function ComboboxTrigger({
 
 function ComboboxClear({ className, ...props }: React.ComponentProps<typeof InputGroupButton>) {
     const state = React.useContext(ComboBoxStateContext);
-    if (state?.inputValue === '') {
-        return null;
-    }
+    if (state?.inputValue === '') return null;
 
     return (
         <InputGroupButton
@@ -251,9 +249,7 @@ function ComboboxChipList<T extends object>({
                     aria-label={ariaLabel}
                     className={cn('contents', className)}
                     onRemove={(keys) => {
-                        if (Array.isArray(state.value)) {
-                            state.setValue(state.value.filter((k) => !keys.has(k)));
-                        }
+                        if (Array.isArray(state.value)) state.setValue(state.value.filter((k) => !keys.has(k)));
                     }}
                 >
                     <TagListPrimitive
