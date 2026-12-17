@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useErpLocale } from '@/hooks/erp/use-erp-formatting';
 import { usePermission } from '@/hooks/use-permission';
+import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/erp/services';
 import { create } from '@/routes/erp/services/appointments';
@@ -11,7 +12,6 @@ import { create as createService } from '@/routes/erp/settings/services';
 import { Head, router } from '@inertiajs/react';
 import { ModalLink } from '@inertiaui/modal-react';
 import { isSameMonth, parseDate, type CalendarDate } from '@internationalized/date';
-import { cn } from 'cn';
 import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import {
