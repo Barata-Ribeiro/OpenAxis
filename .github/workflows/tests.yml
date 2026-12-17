@@ -22,7 +22,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.5
+          php-version: 8.6
           tools: composer:v2
           coverage: xdebug
 
@@ -41,11 +41,22 @@ jobs:
       - name: Install Node Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
+      - name: Install PHP Dependencies
+        run: |
+          composer validate --no-check-publish
+
+          # Remove once Zap supports PHP 8.6. Only allow this exact blocker.
+          php_version=$(php -r 'echo PHP_VERSION;')
+          if ! blockers=$(composer prohibits php "$php_version" --locked --no-ansi); then
+            if [[ "$php_version" == 8.6.* && "$(echo "$blockers" | xargs)" == 'laraveljutsu/zap v1.15.7 requires php (>=8.3 <8.6)' ]]; then
+              export COMPOSER_IGNORE_PLATFORM_REQ=php+
+            fi
+          fi
+
+          composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
       - name: Setup Application
-        run: composer setup
+        run: composer setup:app
 
       - name: Run CI Checks
         run: composer ci:check
