@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Contracts\Auditable;
 
+/**
+ * @mixin IdeHelperService
+ */
 #[Fillable(['code', 'name', 'description', 'sale_price_cents', 'is_active'])]
 class Service extends Model implements Auditable
 {
