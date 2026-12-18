@@ -2,8 +2,9 @@ import InputError from '@/components/common/input-error';
 import {
     CalendarField,
     CheckboxField,
-    CheckboxList,
+    ComboboxField,
     InputField,
+    PasswordField,
     SelectField,
     TextareaField,
 } from '@/components/erp/forms/fields';
@@ -29,6 +30,8 @@ function RecordField({
     const text = typeof value === 'string' || typeof value === 'number' ? value : undefined;
 
     switch (type) {
+        case 'password':
+            return <PasswordField name={name} label={label} required={required} error={error} />;
         case 'date':
         case 'datetime-local':
             return (
@@ -58,12 +61,14 @@ function RecordField({
             );
         case 'multi':
             return (
-                <CheckboxList
+                <ComboboxField
+                    mode="multiple"
                     name={name}
                     label={label}
+                    placeholder={`Search ${label.toLowerCase()}`}
                     error={error}
                     options={options}
-                    selected={Array.isArray(value) ? value : undefined}
+                    defaultValue={Array.isArray(value) ? value : []}
                 />
             );
         default: {
@@ -80,7 +85,6 @@ function RecordField({
                     }
                     min={type === 'number' ? 0 : undefined}
                     step={precision === undefined ? undefined : 10 ** -precision}
-                    autoComplete={type === 'password' ? 'new-password' : undefined}
                 />
             );
         }

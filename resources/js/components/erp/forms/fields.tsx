@@ -1,4 +1,5 @@
 import InputError from '@/components/common/input-error';
+import PasswordInput from '@/components/common/password-input';
 import {
     formatTimeValue,
     parseTimeValue,
@@ -22,16 +23,7 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from '@/components/ui/combobox';
-import {
-    Field,
-    FieldContent,
-    FieldDescription,
-    FieldGroup,
-    FieldLabel,
-    FieldLegend,
-    FieldSet,
-    FieldTitle,
-} from '@/components/ui/field';
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
@@ -85,6 +77,30 @@ export function InputField({
             ) : (
                 <Input {...inputProps} />
             )}
+            <InputError id={`${id}-error`} message={error} />
+        </Field>
+    );
+}
+
+export function PasswordField({
+    label,
+    name,
+    required,
+    error,
+}: Readonly<Pick<InputFieldProps, 'label' | 'name' | 'required' | 'error'>>) {
+    const id = useId();
+
+    return (
+        <Field data-invalid={Boolean(error)}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <PasswordInput
+                id={id}
+                name={name}
+                required={required}
+                autoComplete="new-password"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? `${id}-error` : undefined}
+            />
             <InputError id={`${id}-error`} message={error} />
         </Field>
     );
@@ -265,45 +281,6 @@ export function CheckboxField({
                 </FieldContent>
             </Field>
         </FieldLabel>
-    );
-}
-
-export function CheckboxList({
-    label,
-    name,
-    options,
-    selected = [],
-    error,
-}: Readonly<{
-    label: string;
-    name: string;
-    options: Option[];
-    selected?: (number | string)[];
-    error?: string;
-}>) {
-    const id = useId();
-    return (
-        <FieldSet aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
-            <FieldLegend variant="label">{label}</FieldLegend>
-            <FieldGroup className="max-h-40 overflow-y-auto rounded-md border p-3">
-                {options?.length === 0 && <p className="text-sm text-muted-foreground">No options available.</p>}
-                {options.map((option) => {
-                    const optionId = `${id}-${option.id}`;
-                    return (
-                        <Field key={option.id} orientation="horizontal" className="w-fit">
-                            <Checkbox
-                                id={optionId}
-                                name={`${name}[]`}
-                                value={String(option.id)}
-                                defaultSelected={selected.some((value) => String(value) === String(option.id))}
-                            />
-                            <FieldLabel htmlFor={optionId}>{option.name}</FieldLabel>
-                        </Field>
-                    );
-                })}
-            </FieldGroup>
-            <InputError id={`${id}-error`} message={error} />
-        </FieldSet>
     );
 }
 
