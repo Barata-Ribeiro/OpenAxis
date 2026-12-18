@@ -51,7 +51,7 @@ trait ErpResourceResponses
     /** @param array<string, mixed> $props */
     private function renderResource(Request $request, string $page, string $index, string $permission, array $props): Modal|Response
     {
-        if ($request->user()->can($permission)) {
+        if (! $request->boolean('standalone') && $request->user()->can($permission)) {
             return Inertia::modal($page, [...$props, 'modal' => true])->baseRoute($index);
         }
 

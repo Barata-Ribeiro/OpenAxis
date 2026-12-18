@@ -174,8 +174,8 @@ export function formatTimeValue(time: TimePickerTime, granularity: TimePickerGra
 function normalizeTyped(text: string) {
     return text
         .normalize('NFKC')
-        .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
-        .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
+        .replace(/[٠-٩]/g, (digit) => String((digit.codePointAt(0) ?? 0) - 0x660))
+        .replace(/[۰-۹]/g, (digit) => String((digit.codePointAt(0) ?? 0) - 0x6f0))
         .replace(/[  ]/g, ' ')
         .toLowerCase();
 }
@@ -380,7 +380,8 @@ function walkEnabled(grid: TimeGrid, start: number, direction: 1 | -1, wrap: boo
 function stepEnabled(grid: TimeGrid, from: TimePickerTime, direction: 1 | -1) {
     const index = floorIndex(grid, toSeconds(from));
     const onGrid = sameTime(timeAt(grid, index), from);
-    const start = direction === 1 ? index + 1 : onGrid ? index - 1 : index;
+    const updatedIndex = onGrid ? index - 1 : index;
+    const start = direction === 1 ? index + 1 : updatedIndex;
     return walkEnabled(grid, start, direction, true);
 }
 
@@ -892,27 +893,24 @@ export function TimePickerInput({
     onChange,
     ref,
     ...props
-}: TimePickerInputProps) {
+}: Readonly<TimePickerInputProps>) {
     const context = useTimePickerContext('TimePickerInput');
     const { grid, time } = context;
     /* `null` while the field shows the value rather than an edit in progress. */
     const [text, setText] = useState<string | null>(null);
     const shown = text ?? (time ? context.format(time) : '');
-    const mask =
-        context.hourCycle === 12
-            ? context.periodPosition === 'start'
-                ? '-- --:--'
-                : '--:-- --'
-            : context.granularity === 'second'
-              ? '--:--:--'
-              : '--:--';
+    const formattedTimeWithPeriod = context.periodPosition === 'start' ? '-- --:--' : '--:-- --';
+    const formattedTimeTemplate = context.granularity === 'second' ? '--:--:--' : '--:--';
+    const mask = context.hourCycle === 12 ? formattedTimeWithPeriod : formattedTimeTemplate;
 
     const parse = (source: string) => {
         if (context.hourCycle === 24) return parseTimeInput(source, { labels: context.i18n.labels });
 
+        const defaultTimePeriod = context.firstEnabled ? periodOf(context.firstEnabled.hour) : 'am';
+
         /* No period typed: prefer the one on screen, but not over a time that
        only the other half of the day allows (2:30 with a morning minimum). */
-        const period = time ? periodOf(time.hour) : context.firstEnabled ? periodOf(context.firstEnabled.hour) : 'am';
+        const period = time ? periodOf(time.hour) : defaultTimePeriod;
         const options = { hourCycle: 12 as const, labels: context.i18n.labels };
         const here = parseTimeInput(source, { ...options, period });
         const there = parseTimeInput(source, {
@@ -1007,11 +1005,9 @@ export function TimePickerInput({
                         event.preventDefault();
                         const direction = event.key === 'ArrowUp' ? 1 : -1;
                         const from = (text !== null && parse(text)) || time;
-                        const next = from
-                            ? stepEnabled(grid, from, direction)
-                            : direction === 1
-                              ? context.firstEnabled
-                              : walkEnabled(grid, gridSize(grid) - 1, -1, true);
+                        const nextAvailableTime =
+                            direction === 1 ? context.firstEnabled : walkEnabled(grid, gridSize(grid) - 1, -1, true);
+                        const next = from ? stepEnabled(grid, from, direction) : nextAvailableTime;
                         setText(null);
                         if (next) context.commit(next);
                     }
@@ -1217,11 +1213,8 @@ export function TimePickerColumn({ type, label, className, ...props }: TimePicke
     const listRef = useRef<HTMLDivElement>(null);
     const typeahead = useRef({ text: '', at: 0 });
 
-    const listPeriod: TimePickerPeriod = display
-        ? periodOf(display.hour)
-        : firstEnabled
-          ? periodOf(firstEnabled.hour)
-          : 'am';
+    const defaultTimePeriod = firstEnabled ? periodOf(firstEnabled.hour) : 'am';
+    const listPeriod: TimePickerPeriod = display ? periodOf(display.hour) : defaultTimePeriod;
     const displayHour = display?.hour;
     const displayMinute = display?.minute;
     /* Availability is the expensive part; labels are recomputed freely. */
@@ -1241,7 +1234,8 @@ export function TimePickerColumn({ type, label, className, ...props }: TimePicke
     }, [type, grid, displayHour, displayMinute]);
 
     const options = columnOptions(type, grid, flags, hourCycle, listPeriod, i18n);
-    const current = display ? (type === 'period' ? periodOf(display.hour) : display[type]) : undefined;
+    const localTime = type === 'period' ? periodOf(display?.hour ?? 0) : display?.[type];
+    const current = display ? localTime : undefined;
     const selectedIndex = options.findIndex((option) => option.value === current);
     const enabled = options.flatMap((option, index) => (option.disabled ? [] : [index]));
     const highlightIndex = highlightFor(
@@ -1321,12 +1315,10 @@ export function TimePickerColumn({ type, label, className, ...props }: TimePicke
                 typeof current === 'number'
                     ? options.findIndex((option) => typeof option.value === 'number' && option.value > current)
                     : -1;
-            position =
-                typeof current === 'number'
-                    ? (above === -1 ? options.length : above) - 0.5
-                    : highlightIndex === -1
-                      ? -0.5
-                      : highlightIndex + (down ? -0.5 : 0.5);
+            const nextOptionIndex = above === -1 ? options.length : above;
+            const adjustmentValue = down ? -0.5 : 0.5;
+            const highlightAdjustment = highlightIndex === -1 ? -0.5 : highlightIndex + adjustmentValue;
+            position = typeof current === 'number' ? nextOptionIndex - 0.5 : highlightAdjustment;
         }
         const move = (index: number | undefined) => {
             event.preventDefault();
@@ -1379,8 +1371,9 @@ export function TimePickerColumn({ type, label, className, ...props }: TimePicke
         if (type === 'period') {
             const found = enabled.filter((index) => {
                 const option = options[index]!;
+                const meridianIndicator = key === 'p' ? 'pm' : '';
                 return (
-                    option.value === (key === 'a' ? 'am' : key === 'p' ? 'pm' : '') ||
+                    option.value === (key === 'a' ? 'am' : meridianIndicator) ||
                     normalizeTyped(option.label).startsWith(key)
                 );
             });

@@ -1,7 +1,7 @@
 import { ErpDate, ErpFee, ErpMoney } from '@/components/erp/format';
 import { RecordBadges, type RecordBadge } from '@/components/erp/records/record-badges';
+import { cn } from '@/lib/utils';
 import type { ProductImage } from '@/types/erp/products';
-import { cn } from 'cn';
 
 type Detail =
     | string
@@ -17,6 +17,23 @@ export type RecordDetailsProps = {
     images?: ProductImage[];
 };
 
+function RecordDetailValue({ value }: Readonly<{ value: Detail }>) {
+    if (value === null || value === '') return '—';
+
+    if (typeof value !== 'object') return value;
+
+    switch (true) {
+        case 'badges' in value:
+            return <RecordBadges badges={value.badges} />;
+        case 'date' in value:
+            return <ErpDate value={value.date} withTime={value.withTime} />;
+        case 'feeRate' in value:
+            return <ErpFee rate={value.feeRate} type={value.feeType} />;
+        default:
+            return <ErpMoney amount={value.cents / 100} />;
+    }
+}
+
 export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>) {
     return (
         <>
@@ -31,19 +48,7 @@ export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>)
                     >
                         <dt className="text-sm text-muted-foreground">{label}</dt>
                         <dd className="mt-1 text-sm font-medium wrap-break-word">
-                            {value === null || value === '' ? (
-                                '—'
-                            ) : typeof value !== 'object' ? (
-                                value
-                            ) : 'badges' in value ? (
-                                <RecordBadges badges={value.badges} />
-                            ) : 'date' in value ? (
-                                <ErpDate value={value.date} withTime={value.withTime} />
-                            ) : 'feeRate' in value ? (
-                                <ErpFee rate={value.feeRate} type={value.feeType} />
-                            ) : (
-                                <ErpMoney amount={value.cents / 100} />
-                            )}
+                            <RecordDetailValue value={value} />
                         </dd>
                     </div>
                 ))}
@@ -57,7 +62,7 @@ export function RecordDetails({ details, images }: Readonly<RecordDetailsProps>)
                                     key={id}
                                     className="aspect-square w-28 rounded-md border object-cover"
                                     src={url}
-                                    alt={`Product image ${index + 1}`}
+                                    alt={`Product ${index + 1}-${id}`}
                                 />
                             ),
                     )}

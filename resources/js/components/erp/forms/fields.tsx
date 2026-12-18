@@ -280,6 +280,37 @@ export function CheckboxList({
     );
 }
 
+export function TimeField({
+    label,
+    name,
+    required,
+    error,
+}: Readonly<{
+    label: string;
+    name: string;
+    required?: boolean;
+    error?: string;
+}>) {
+    const id = useId();
+
+    return (
+        <Field data-invalid={Boolean(error)}>
+            <FieldLabel id={`${id}-label`} htmlFor={id}>
+                {label}
+            </FieldLabel>
+            <TimePicker
+                id={id}
+                name={name}
+                required={required}
+                invalid={Boolean(error)}
+                aria-labelledby={`${id}-label`}
+                aria-describedby={error ? `${id}-error` : undefined}
+            />
+            <InputError id={`${id}-error`} message={error} />
+        </Field>
+    );
+}
+
 export function CalendarField({
     label,
     name,

@@ -84,8 +84,18 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
     { title: 'Stock issue', href: movements.issue(), icon: ArrowUpFromLine, permissions: ['stock-movement.create'] },
     { title: 'Stock return', href: movements.returnStock(), icon: RotateCcw, permissions: ['stock-movement.create'] },
     { title: 'New product', href: products.create(), icon: PackagePlus, permissions: ['product.create'] },
-    { title: 'New service', href: services.create(), icon: Toolbox, permissions: ['service.create'] },
-    { title: 'New appointment', href: appointments.create(), icon: CalendarPlus, permissions: ['appointment.create'] },
+    {
+        title: 'New service',
+        href: services.create({ query: { standalone: true } }),
+        icon: Toolbox,
+        permissions: ['service.create'],
+    },
+    {
+        title: 'New appointment',
+        href: appointments.create({ query: { standalone: true } }),
+        icon: CalendarPlus,
+        permissions: ['appointment.create'],
+    },
 ];
 
 export function AppSidebar() {
