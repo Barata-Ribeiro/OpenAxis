@@ -125,7 +125,7 @@ final class RoleController extends Controller
             'values' => $role === null ? [] : ['name' => $role->name, 'permission_ids' => $role->permissions()->pluck('permissions.id')],
             'choices' => [
                 'permission_ids' => $this->assignablePermissions($actor)
-                    ->map(fn (Permission $permission): array => ['id' => $permission->id, 'name' => $permission->title])
+                    ->map(fn (Permission $permission): array => ['id' => $permission->id, 'name' => $permission->getAttribute('title')])
                     ->values(),
             ],
         ]);
