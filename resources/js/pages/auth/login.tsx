@@ -4,14 +4,15 @@ import TextLink from '@/components/common/text-link';
 import PasskeyVerify from '@/components/helpers/passkey/passkey-verify';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import { Activity } from 'react';
 
 type Props = {
@@ -36,28 +37,33 @@ export default function Login({ status, canResetPassword }: Readonly<Props>) {
                     <>
                         <FieldGroup>
                             <Field data-invalid={errors['email']}>
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    autoComplete="email"
-                                    aria-invalid={!!errors['email']}
-                                    placeholder="email@example.com"
-                                />
+                                <FieldLabel htmlFor="email">Email address</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupInput
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        required
+                                        autoFocus
+                                        autoComplete="email"
+                                        aria-invalid={!!errors['email']}
+                                        placeholder="email@example.com"
+                                    />
+                                    <InputGroupAddon align="inline-start">
+                                        <Mail aria-hidden className="size-4" />
+                                    </InputGroupAddon>
+                                </InputGroup>
                                 <InputError message={errors['email']} />
                             </Field>
 
                             <Field data-invalid={errors['password']}>
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
+                                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                                    <Activity mode={canResetPassword ? 'visible' : 'hidden'}>
                                         <TextLink href={request()} className="ml-auto text-sm">
                                             Forgot your password?
                                         </TextLink>
-                                    )}
+                                    </Activity>
                                 </div>
                                 <PasswordInput
                                     id="password"
@@ -70,10 +76,10 @@ export default function Login({ status, canResetPassword }: Readonly<Props>) {
                                 <InputError message={errors['password']} />
                             </Field>
 
-                            <div className="flex items-center space-x-3">
+                            <Label htmlFor="remember">
                                 <Checkbox id="remember" name="remember" />
-                                <Label htmlFor="remember">Remember me</Label>
-                            </div>
+                                Remember me
+                            </Label>
 
                             <Button
                                 type="submit"

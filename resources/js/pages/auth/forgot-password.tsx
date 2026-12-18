@@ -2,13 +2,13 @@
 import InputError from '@/components/common/input-error';
 import TextLink from '@/components/common/text-link';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import { Activity } from 'react';
 
 export default function ForgotPassword({ status }: Readonly<{ status?: string }>) {
@@ -27,16 +27,21 @@ export default function ForgotPassword({ status }: Readonly<{ status?: string }>
                     {({ processing, errors }) => (
                         <>
                             <Field data-invalid={errors['email']}>
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    autoComplete="off"
-                                    autoFocus
-                                    aria-invalid={!!errors['email']}
-                                    placeholder="email@example.com"
-                                />
+                                <FieldLabel htmlFor="email">Email address</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupInput
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        autoComplete="off"
+                                        autoFocus
+                                        aria-invalid={!!errors['email']}
+                                        placeholder="email@example.com"
+                                    />
+                                    <InputGroupAddon align="inline-start">
+                                        <Mail aria-hidden className="size-4" />
+                                    </InputGroupAddon>
+                                </InputGroup>
 
                                 <InputError message={errors['email']} />
                             </Field>

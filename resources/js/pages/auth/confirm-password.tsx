@@ -6,8 +6,7 @@ import InputError from '@/components/common/input-error';
 import PasswordInput from '@/components/common/password-input';
 import PasskeyVerify from '@/components/helpers/passkey/passkey-verify';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
 import { Form, Head } from '@inertiajs/react';
@@ -37,7 +36,7 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <Field data-invalid={errors['password']}>
-                            <Label htmlFor="password">Password</Label>
+                            <FieldLabel htmlFor="password">Password</FieldLabel>
                             <PasswordInput
                                 id="password"
                                 name="password"
