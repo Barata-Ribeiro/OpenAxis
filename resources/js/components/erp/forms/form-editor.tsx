@@ -71,6 +71,7 @@ function RecordField({
                 <InputField
                     name={name}
                     label={label}
+                    Icon={field.Icon}
                     type={type ?? 'text'}
                     required={required}
                     error={error}

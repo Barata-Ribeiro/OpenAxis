@@ -11,6 +11,7 @@ import { store } from '@/routes/erp/services/appointments';
 import { Form, Deferred as PageDeferred } from '@inertiajs/react';
 import { Deferred as ModalDeferred } from '@inertiaui/modal-react';
 import { parseDate } from '@internationalized/date';
+import { MailSend, Phone } from 'lucide-react';
 import { Activity, useState } from 'react';
 
 type Customer = { id: number; name: string; phone: string | null; email: string | null };
@@ -102,6 +103,7 @@ export default function CreateAppointment({
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     <InputField
                                         name="phone"
+                                        Icon={Phone}
                                         label="Phone (optional)"
                                         type="tel"
                                         defaultValue={customer?.phone ?? ''}
@@ -110,6 +112,7 @@ export default function CreateAppointment({
                                     />
                                     <InputField
                                         name="email"
+                                        Icon={MailSend}
                                         label="Email (optional)"
                                         type="email"
                                         defaultValue={customer?.email ?? ''}

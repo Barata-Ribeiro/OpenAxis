@@ -1,9 +1,11 @@
 import type { FieldDefinition } from '@/types/erp/forms';
+import { DollarSign, Phone } from 'lucide-react';
 
 const description = { name: 'description', label: 'Description', required: true } satisfies FieldDefinition;
 const amount = (moneyLabel: string) =>
     ({
         name: 'amount_cents',
+        Icon: DollarSign,
         label: `Amount (${moneyLabel})`,
         type: 'number',
         required: true,
@@ -32,6 +34,6 @@ export const payableFields = (moneyLabel: string) =>
         amount(moneyLabel),
         { name: 'due_on', label: 'Due date', type: 'date', required: true },
         { name: 'contact_name', label: 'Contact name' },
-        { name: 'contact_phone', label: 'Contact phone' },
+        { name: 'contact_phone', label: 'Contact phone', Icon: Phone },
         notes,
     ] satisfies FieldDefinition[];
