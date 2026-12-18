@@ -1,8 +1,7 @@
 import InputError from '@/components/common/input-error';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 
@@ -69,7 +68,7 @@ export default function PasskeyRegistration({ onSuccess }: Readonly<Props>) {
     return (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-border bg-muted/50 p-4">
             <Field data-invalid={!!error}>
-                <Label htmlFor="passkey-name">Passkey name</Label>
+                <FieldLabel htmlFor="passkey-name">Passkey name</FieldLabel>
                 <Input
                     id="passkey-name"
                     type="text"

@@ -152,15 +152,15 @@ export function ProductFields({
                                             alt={`Product ${index + 1}`}
                                         />
                                     )}
-                                    <div className="flex items-center gap-2">
+                                    <Label htmlFor={checkboxId}>
                                         <Checkbox
                                             id={checkboxId}
                                             aria-label={label}
                                             isSelected={upload.removed.includes(image.id)}
                                             onChange={(selected) => upload.toggleRemoval(image.id, selected)}
                                         />
-                                        <Label htmlFor={checkboxId}>{label}</Label>
-                                    </div>
+                                        {label}
+                                    </Label>
                                 </div>
                             );
                         })}

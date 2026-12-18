@@ -11,8 +11,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Field } from '@/components/ui/field';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
 
@@ -56,9 +55,9 @@ export default function DeleteUser() {
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
                                     <Field data-invalid={errors['password']}>
-                                        <Label htmlFor="password" className="sr-only">
+                                        <FieldLabel htmlFor="password" className="sr-only">
                                             Password
-                                        </Label>
+                                        </FieldLabel>
 
                                         <PasswordInput
                                             id="password"
