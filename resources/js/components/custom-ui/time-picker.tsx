@@ -878,7 +878,12 @@ export function TimePickerTrigger({
     return <Button {...buttonProps}>{content}</Button>;
 }
 
-export type TimePickerInputProps = Omit<ComponentProps<typeof InputGroupInput>, 'value' | 'defaultValue'>;
+export type TimePickerInputProps = Omit<
+    ComponentProps<typeof InputGroupInput>,
+    'value' | 'defaultValue' | 'className'
+> & {
+    className?: string;
+};
 
 /**
  * A typable field with a clock button that opens the picker. Text is read on
