@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 use function count;
@@ -122,7 +123,11 @@ final class RoleController extends Controller
             'title' => $role === null ? 'New role' : 'Edit role',
             'id' => $role?->getKey(),
             'values' => $role === null ? [] : ['name' => $role->name, 'permission_ids' => $role->permissions()->pluck('permissions.id')],
-            'choices' => ['permission_ids' => $this->assignablePermissions($actor)->map->only(['id', 'name'])->values()],
+            'choices' => [
+                'permission_ids' => $this->assignablePermissions($actor)
+                    ->map(fn (Permission $permission): array => ['id' => $permission->id, 'name' => $permission->title])
+                    ->values(),
+            ],
         ]);
     }
 
