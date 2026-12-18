@@ -6,7 +6,11 @@ import type { EditFormProps } from '@/types/erp/forms';
 
 export default function EditUser(props: Readonly<EditFormProps & { id: number; self?: boolean }>) {
     return (
-        <FormEditor props={props} target={routes.update.form.patch(props.id)} fields={userFields(true, props.self)} />
+        <FormEditor
+            props={props}
+            target={routes.update.form.patch(props.id)}
+            fields={userFields(true, props.choices?.['role_ids'], props.self)}
+        />
     );
 }
 

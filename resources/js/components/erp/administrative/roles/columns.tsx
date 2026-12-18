@@ -1,5 +1,5 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
-import { humanize } from '@/lib/erp/format';
+import { roleLabel } from '@/lib/erp/format';
 import { recordActions } from '@/lib/erp/record-actions';
 import routes from '@/routes/erp/administrative/roles';
 
@@ -17,7 +17,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('name', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Name', variant: 'text' },
-        cell: ({ getValue }) => humanize(getValue().replaceAll('-', ' ')),
+        cell: ({ getValue }) => roleLabel(getValue()),
     }),
     columnHelper.accessor('guard_name', {
         header: ({ header }) => <header.ColumnHeader />,
