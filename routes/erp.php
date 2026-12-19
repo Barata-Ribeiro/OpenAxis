@@ -100,6 +100,9 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
     });
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::put('payment-methods/delivery-fee', [PaymentMethodController::class, 'updateDeliveryFee'])
+            ->middleware(['permission:payment-method.index', 'permission:payment-method.edit'])->name('payment-methods.delivery-fee');
+
         $resources = [
             'services' => [ServiceController::class, 'service', 'service'],
             'payment-methods' => [PaymentMethodController::class, 'paymentMethod', 'payment-method'],

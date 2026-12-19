@@ -7,11 +7,14 @@ namespace App\Http\Controllers\Erp\Settings;
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Enums\FeeType;
 use App\Http\Requests\Erp\DataTableRequest;
+use App\Http\Requests\Erp\Settings\DeliveryFeeRequest;
 use App\Http\Requests\Erp\Settings\PaymentMethodRequest;
+use App\Models\DeliveryFeeSetting;
 use App\Models\PaymentMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Inertia\Inertia;
 use Inertia\Response;
 use InertiaUI\Modal\Modal;
 
@@ -37,7 +40,15 @@ final class PaymentMethodController extends Controller
         return $this->renderResourceIndex(
             $request, self::PAGE, $query->toBase(),
             ['name' => 'text', 'fee_type' => 'text', 'fee_rate' => 'number', 'is_active' => 'number'], ['is_active'], archived: $archived,
-        );
+        )->with('deliveryFee', fn () => DeliveryFeeSetting::current());
+    }
+
+    public function updateDeliveryFee(DeliveryFeeRequest $request): RedirectResponse
+    {
+        DeliveryFeeSetting::query()->updateOrCreate(['id' => 1], $request->validated());
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Delivery fee saved.')]);
+
+        return back();
     }
 
     public function create(Request $request): Modal|Response

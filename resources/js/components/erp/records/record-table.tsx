@@ -6,10 +6,12 @@ import { usePermission } from '@/hooks/use-permission';
 import { Head } from '@inertiajs/react';
 import { ModalLink } from '@inertiaui/modal-react';
 import type { ColumnDef } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 
 export type RecordTableProps<TRow extends { id: number }> = {
     table: ServerTableData<TRow>;
     archived?: boolean;
+    children?: ReactNode;
 };
 
 type RecordSection = {
@@ -27,6 +29,7 @@ export function RecordTable<TRow extends { id: number }>({
     columns,
     table,
     archived,
+    children,
 }: Readonly<
     RecordTableProps<TRow> & {
         section: RecordSection;
@@ -49,6 +52,7 @@ export function RecordTable<TRow extends { id: number }>({
                     </ModalLink>
                 )}
             </header>
+            {children}
             {archived !== undefined && (
                 <ArchiveLinks activeUrl={activeUrl} archivedUrl={archivedUrl} archived={archived} />
             )}

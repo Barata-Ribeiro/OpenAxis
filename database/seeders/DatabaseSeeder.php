@@ -15,6 +15,7 @@ class DatabaseSeeder extends ErpSeeder
         ]));
 
         $this->call(ErpReferenceSeeder::class);
+        $this->call(DeliveryFeeSettingSeeder::class);
 
         if (app()->environment('local', 'testing')) {
             $this->call(ErpDemoSeeder::class);
