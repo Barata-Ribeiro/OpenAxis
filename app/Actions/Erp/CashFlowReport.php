@@ -82,6 +82,12 @@ final class CashFlowReport
         $searchable = array_keys(array_filter($fields, fn (string $type): bool => $type === 'text'));
         $page = $table->paginate($query, $fields, $searchable, $payables ? 'due_on' : 'occurred_at', ! $payables);
 
+        if ($payables) {
+            foreach ($page->items() as $account) {
+                $account->outstanding_cents = (int) $account->outstanding_cents;
+            }
+        }
+
         return $table->response($page);
     }
 
