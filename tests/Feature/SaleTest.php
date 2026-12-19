@@ -116,6 +116,52 @@ it('saves a default delivery rate and allows a manual override for one service s
     expect(DeliveryFeeSetting::current()->fee_rate)->toBe(500);
 });
 
+it('requires a manual amount when delivery defaults are disabled and accepts free delivery', function (): void {
+    DeliveryFeeSetting::current()->update(['fee_type' => FeeType::Fixed, 'fee_rate' => 500, 'is_active' => false]);
+    $service = Service::factory()->create(['sale_price_cents' => 700]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Fixed, 'fee_rate' => 0]);
+    $sale = [
+        'reference' => 'Free delivery', 'delivery' => true, 'delivery_address' => 'Suite 18',
+        'discount_cents' => 0, 'payment_method_id' => $method->id, 'expected_total_cents' => 700,
+        'items' => [['type' => 'service', 'id' => $service->id, 'quantity_milliunits' => 1000]],
+    ];
+    $this->actingAs(User::factory()->create()->assignRole(RoleEnum::Sales));
+
+    $this->post(route('erp.sales.store'), $sale)->assertInvalid(['delivery_fee_cents' => 'Enter the delivery fee.']);
+    $this->post(route('erp.sales.store'), [...$sale, 'delivery_fee_cents' => 0])->assertValid();
+
+    $order = Order::where('external_reference', 'Free delivery')->sole();
+    expect($order->deliveryFeeCents())->toBe(0)->and($order->receipt->amount_cents)->toBe(700);
+});
+
+it('rejects invalid service lines and payment fees before posting any receipt', function (string $case, string $error): void {
+    $service = Service::factory()->create(['is_active' => $case !== 'inactive', 'sale_price_cents' => 1000]);
+    $method = PaymentMethod::factory()->create(['fee_type' => FeeType::Percentage, 'fee_rate' => $case === 'fee' ? 10000 : 0]);
+    $item = ['type' => 'service', 'id' => $service->id, 'quantity_milliunits' => $case === 'fraction' ? 500 : 1000];
+    $receipts = CashEntry::count();
+
+    $this->actingAs(User::factory()->create()->assignRole(RoleEnum::Sales))->post(route('erp.sales.store'), [
+        'reference' => 'Invalid order', 'delivery' => false, 'discount_cents' => 0, 'payment_method_id' => $method->id,
+        'expected_total_cents' => match ($case) {
+            'fraction' => 500,
+            'duplicate' => 2000,
+            default => 1000,
+        },
+        'items' => match ($case) {
+            'empty' => [],
+            'duplicate' => [$item, $item],
+            'price' => [[...$item, 'unit_price_cents' => 1]],
+            default => [$item],
+        },
+    ])->assertInvalid($error);
+
+    $this->assertDatabaseMissing(Order::class, ['external_reference' => 'Invalid order']);
+    $this->assertDatabaseCount(CashEntry::class, $receipts);
+})->with([
+    ['inactive', 'items'], ['empty', 'items'], ['duplicate', 'items'],
+    ['fraction', 'items'], ['price', 'items.0'], ['fee', 'payment_method_id'],
+]);
+
 it('rolls back stock, order and receipt on a failed checkout', function (string $failure, string $error): void {
     $product = Product::factory()->create(['sale_price_cents' => 1000]);
     StockMovement::factory()->for($product->batches()->create())->create();
