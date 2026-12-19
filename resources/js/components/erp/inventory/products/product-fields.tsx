@@ -11,6 +11,7 @@ import { fieldError, productImageTypes, scaledInput } from '@/lib/erp/forms';
 import type { FormErrors } from '@/types/erp/forms';
 import type { ProductFormData } from '@/types/erp/products';
 import { Deferred } from '@inertiaui/modal-react';
+import { DollarSign, HashIcon } from 'lucide-react';
 import { Activity, useId, useState } from 'react';
 import type { Key } from 'react-aria-components';
 
@@ -38,7 +39,7 @@ export function ProductFields({
         <FieldGroup>
             <FieldGroup className="grid items-end gap-4 sm:grid-cols-2">
                 <Activity mode={!product ? 'visible' : 'hidden'}>
-                    <InputField name="sku" label="SKU" required maxLength={64} error={errors['sku']} />
+                    <InputField name="sku" label="SKU" Icon={HashIcon} required maxLength={64} error={errors['sku']} />
                     <SelectField
                         name="unit_of_measure_id"
                         label="Unit of measure"
@@ -65,6 +66,7 @@ export function ProductFields({
                 />
                 <InputField
                     name="cost_price_cents"
+                    Icon={DollarSign}
                     label={`Reference unit cost (${moneyLabel})`}
                     type="number"
                     required
@@ -75,6 +77,7 @@ export function ProductFields({
                 />
                 <InputField
                     name="sale_price_cents"
+                    Icon={DollarSign}
                     label={`Sale price (${moneyLabel})`}
                     type="number"
                     required
@@ -149,15 +152,15 @@ export function ProductFields({
                                             alt={`Product ${index + 1}`}
                                         />
                                     )}
-                                    <div className="flex items-center gap-2">
+                                    <Label htmlFor={checkboxId}>
                                         <Checkbox
                                             id={checkboxId}
                                             aria-label={label}
                                             isSelected={upload.removed.includes(image.id)}
                                             onChange={(selected) => upload.toggleRemoval(image.id, selected)}
                                         />
-                                        <Label htmlFor={checkboxId}>{label}</Label>
-                                    </div>
+                                        {label}
+                                    </Label>
                                 </div>
                             );
                         })}

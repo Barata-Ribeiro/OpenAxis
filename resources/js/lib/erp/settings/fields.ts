@@ -1,4 +1,5 @@
 import type { FieldDefinition } from '@/types/erp/forms';
+import { DollarSign } from 'lucide-react';
 
 const name = { name: 'name', label: 'Name', required: true } satisfies FieldDefinition;
 const code = { name: 'code', label: 'Code', required: true } satisfies FieldDefinition;
@@ -34,6 +35,6 @@ export const serviceFields = [
     code,
     name,
     { name: 'description', label: 'Description', type: 'textarea' },
-    { name: 'sale_price_cents', label: 'Sale price', type: 'number', required: true, precision: 2 },
+    { name: 'sale_price_cents', label: 'Sale price', type: 'number', Icon: DollarSign, required: true, precision: 2 },
     active,
 ] satisfies FieldDefinition[];

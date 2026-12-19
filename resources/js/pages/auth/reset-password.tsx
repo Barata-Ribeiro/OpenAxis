@@ -1,12 +1,12 @@
 import InputError from '@/components/common/input-error';
 import PasswordInput from '@/components/common/password-input';
 import { Button } from '@/components/ui/button';
-import { Field, FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { update } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import { Activity } from 'react';
 
 type Props = {
@@ -30,22 +30,27 @@ export default function ResetPassword({ token, email, passwordRules }: Readonly<
                 {({ processing, errors }) => (
                     <FieldGroup>
                         <Field data-invalid={!!errors['email']}>
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                name="email"
-                                autoComplete="email"
-                                value={email}
-                                className="mt-1 block w-full"
-                                aria-invalid={!!errors['email']}
-                                readOnly
-                            />
+                            <FieldLabel htmlFor="email">Email</FieldLabel>
+                            <FieldGroup>
+                                <InputGroupInput
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    autoComplete="email"
+                                    value={email}
+                                    className="mt-1 block w-full"
+                                    aria-invalid={!!errors['email']}
+                                    readOnly
+                                />
+                                <InputGroupAddon align="inline-start">
+                                    <Mail aria-hidden className="size-4" />
+                                </InputGroupAddon>
+                            </FieldGroup>
                             <InputError message={errors['email']} className="mt-2" />
                         </Field>
 
                         <Field data-invalid={!!errors['password']}>
-                            <Label htmlFor="password">Password</Label>
+                            <FieldLabel htmlFor="password">Password</FieldLabel>
                             <PasswordInput
                                 id="password"
                                 name="password"
@@ -60,7 +65,7 @@ export default function ResetPassword({ token, email, passwordRules }: Readonly<
                         </Field>
 
                         <Field data-invalid={!!errors['password_confirmation']}>
-                            <Label htmlFor="password_confirmation">Confirm password</Label>
+                            <FieldLabel htmlFor="password_confirmation">Confirm password</FieldLabel>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"

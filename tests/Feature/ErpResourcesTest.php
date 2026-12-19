@@ -172,6 +172,18 @@ it('lists administrative roles with their guard and filterable counts', function
         ]));
 });
 
+it('offers only assignable permissions by title and id when creating a role', function (): void {
+    $actor = User::factory()->create()->givePermissionTo(['role.create', 'product.index']);
+
+    $this->actingAs($actor)->get(route('erp.administrative.roles.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('erp/administrative/roles/create')
+            ->where('choices.permission_ids', [
+                ['id' => Permission::findByName('role.create')->id, 'name' => 'Create role'],
+                ['id' => Permission::findByName('product.index')->id, 'name' => 'List products'],
+            ]));
+});
+
 it('shows every assigned permission with its title in the administrative role details', function (): void {
     $actor = User::factory()->create()->givePermissionTo(['role.index', 'role.show']);
     $create = Permission::findByName('user.create');

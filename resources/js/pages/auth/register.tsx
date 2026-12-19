@@ -2,13 +2,14 @@ import InputError from '@/components/common/input-error';
 import PasswordInput from '@/components/common/password-input';
 import TextLink from '@/components/common/text-link';
 import { Button } from '@/components/ui/button';
-import { Field, FieldGroup } from '@/components/ui/field';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import { Activity } from 'react';
 
 type Props = {
@@ -29,7 +30,7 @@ export default function Register({ passwordRules }: Readonly<Props>) {
                     <>
                         <FieldGroup>
                             <Field data-invalid={!!errors['name']}>
-                                <Label htmlFor="name">Name</Label>
+                                <FieldLabel htmlFor="name">Name</FieldLabel>
                                 <Input
                                     id="name"
                                     type="text"
@@ -44,21 +45,26 @@ export default function Register({ passwordRules }: Readonly<Props>) {
                             </Field>
 
                             <Field data-invalid={!!errors['email']}>
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    autoComplete="email"
-                                    name="email"
-                                    placeholder="email@example.com"
-                                    aria-invalid={!!errors['email']}
-                                />
+                                <FieldLabel htmlFor="email">Email address</FieldLabel>
+                                <InputGroup>
+                                    <InputGroupInput
+                                        id="email"
+                                        type="email"
+                                        required
+                                        autoComplete="email"
+                                        name="email"
+                                        placeholder="email@example.com"
+                                        aria-invalid={!!errors['email']}
+                                    />
+                                    <InputGroupAddon align="inline-start">
+                                        <Mail aria-hidden className="size-4" />
+                                    </InputGroupAddon>
+                                </InputGroup>
                                 <InputError message={errors['email']} />
                             </Field>
 
                             <Field data-invalid={!!errors['password']} className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                                <FieldLabel htmlFor="password">Password</FieldLabel>
                                 <PasswordInput
                                     id="password"
                                     required
@@ -72,7 +78,7 @@ export default function Register({ passwordRules }: Readonly<Props>) {
                             </Field>
 
                             <Field data-invalid={!!errors['password_confirmation']} className="grid gap-2">
-                                <Label htmlFor="password_confirmation">Confirm password</Label>
+                                <FieldLabel htmlFor="password_confirmation">Confirm password</FieldLabel>
                                 <PasswordInput
                                     id="password_confirmation"
                                     required

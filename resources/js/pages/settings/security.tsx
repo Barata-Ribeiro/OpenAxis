@@ -5,8 +5,7 @@ import PasswordInput from '@/components/common/password-input';
 import ManagePasskeys, { type Props as ManagePasskeysProps } from '@/components/helpers/passkey/manage-passkeys';
 import ManageTwoFactor, { type Props as ManageTwoFactorProps } from '@/components/helpers/two-factor/manage-two-factor';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Label } from '@/components/ui/label';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { edit } from '@/routes/security';
 import { Form, Head } from '@inertiajs/react';
@@ -51,7 +50,7 @@ export default function Security(props: Props) {
                     {({ errors, processing }) => (
                         <>
                             <Field data-invalid={!!errors['current_password']}>
-                                <Label htmlFor="current_password">Current password</Label>
+                                <FieldLabel htmlFor="current_password">Current password</FieldLabel>
 
                                 <PasswordInput
                                     id="current_password"
@@ -67,7 +66,7 @@ export default function Security(props: Props) {
                             </Field>
 
                             <Field data-invalid={!!errors['password']} className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
+                                <FieldLabel htmlFor="password">New password</FieldLabel>
 
                                 <PasswordInput
                                     id="password"
@@ -84,7 +83,7 @@ export default function Security(props: Props) {
                             </Field>
 
                             <Field data-invalid={!!errors['password_confirmation']} className="grid gap-2">
-                                <Label htmlFor="password_confirmation">Confirm password</Label>
+                                <FieldLabel htmlFor="password_confirmation">Confirm password</FieldLabel>
 
                                 <PasswordInput
                                     id="password_confirmation"

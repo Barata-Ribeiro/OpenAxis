@@ -24,7 +24,7 @@ trait ManagesErpPermissions
     /** @return Collection<int, Permission> */
     private function assignablePermissions(User $actor): Collection
     {
-        return Permission::query()->where('guard_name', config('auth.defaults.guard', 'web'))->orderBy('name')->get()
+        return Permission::query()->where('guard_name', config('auth.defaults.guard', 'web'))->orderBy('title')->get()
             ->filter(fn (Permission $permission): bool => $actor->can($permission->name));
     }
 }

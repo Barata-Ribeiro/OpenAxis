@@ -10,6 +10,7 @@ import { dashboard } from '@/routes';
 import movements from '@/routes/erp/inventory/movements';
 import type { Option } from '@/types/erp/forms';
 import { Form, Head, router } from '@inertiajs/react';
+import { DollarSign } from 'lucide-react';
 import { Activity, useState } from 'react';
 
 const movement = {
@@ -198,6 +199,7 @@ export default function CreateMovement({
                                                 />
                                                 <InputField
                                                     name="cost_cents"
+                                                    Icon={DollarSign}
                                                     label={`Total acquisition cost (${moneyLabel})`}
                                                     type="number"
                                                     min={0}

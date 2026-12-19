@@ -11,6 +11,7 @@ import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
+import { MailSend, Phone } from 'lucide-react';
 import { Activity } from 'react';
 
 type PageProps = {
@@ -57,6 +58,7 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
                             <InputField
                                 type="email"
                                 name="email"
+                                Icon={MailSend}
                                 label="Email address"
                                 required
                                 autoComplete="email"
@@ -68,6 +70,7 @@ export default function Profile({ mustVerifyEmail, status }: Readonly<{ mustVeri
                                 <InputField
                                     type="tel"
                                     name="phone_number"
+                                    Icon={Phone}
                                     label="Phone Number"
                                     defaultValue={auth.user.phone_number}
                                     placeholder="e.g., +1 555-555-5555"
