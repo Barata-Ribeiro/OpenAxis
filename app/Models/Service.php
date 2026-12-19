@@ -13,7 +13,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 /**
  * @mixin IdeHelperService
  */
-#[Fillable(['code', 'name', 'description', 'sale_price_cents', 'is_active'])]
+#[Fillable(['code', 'name', 'description', 'cost_price_cents', 'sale_price_cents', 'is_active'])]
 class Service extends Model implements Auditable
 {
     /** @use HasFactory<ServiceFactory> */
@@ -29,6 +29,8 @@ class Service extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            'cost_price_cents' => 'integer',
+            'sale_price_cents' => 'integer',
             'is_active' => 'boolean',
         ];
     }

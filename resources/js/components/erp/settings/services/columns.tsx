@@ -8,6 +8,7 @@ export type ServiceRow = {
     name: string;
     deleted_at: string | null;
     code: string;
+    cost_price_cents: number;
     sale_price_cents: number;
     is_active: 0 | 1;
 };
@@ -22,6 +23,11 @@ export const columns = columnHelper.columns([
     columnHelper.accessor('code', {
         header: ({ header }) => <header.ColumnHeader />,
         meta: { label: 'Code', variant: 'text' },
+    }),
+    columnHelper.accessor('cost_price_cents', {
+        header: ({ header }) => <header.ColumnHeader />,
+        meta: { label: 'Cost price', variant: 'number' },
+        cell: ({ getValue }) => <ErpMoney amount={getValue() / 100} />,
     }),
     columnHelper.accessor('sale_price_cents', {
         header: ({ header }) => <header.ColumnHeader />,

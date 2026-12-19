@@ -35,6 +35,7 @@ export const serviceFields = [
     code,
     name,
     { name: 'description', label: 'Description', type: 'textarea' },
+    { name: 'cost_price_cents', label: 'Cost price', type: 'number', Icon: DollarSign, required: true, precision: 2 },
     { name: 'sale_price_cents', label: 'Sale price', type: 'number', Icon: DollarSign, required: true, precision: 2 },
     active,
 ] satisfies FieldDefinition[];
