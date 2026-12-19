@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
 
+/**
+ * @mixin IdeHelperDeliveryFeeSetting
+ */
 #[Fillable(['id', 'fee_type', 'fee_rate', 'is_active'])]
 class DeliveryFeeSetting extends Model implements Auditable
 {
