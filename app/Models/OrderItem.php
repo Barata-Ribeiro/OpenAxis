@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Database\Factories\OrderItemFactory;
@@ -17,7 +19,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 /**
  * @mixin IdeHelperOrderItem
  */
-#[Fillable(['order_id', 'product_id', 'quantity_milliunits', 'unit_price_cents'])]
+#[Fillable(['order_id', 'product_id', 'service_id', 'quantity_milliunits', 'unit_price_cents'])]
 class OrderItem extends Model implements Auditable
 {
     /** @use HasFactory<OrderItemFactory> */
@@ -28,6 +30,9 @@ class OrderItem extends Model implements Auditable
     {
         return [
             'product_id' => 'integer',
+            'service_id' => 'integer',
+            'unit_cost_cents' => 'integer',
+            'line_cost_cents' => 'integer',
             'quantity_milliunits' => 'integer',
             'unit_price_cents' => 'integer',
             'line_total_cents' => 'integer',
@@ -37,8 +42,12 @@ class OrderItem extends Model implements Auditable
     protected static function booted(): void
     {
         static::saving(function (self $item): void {
-            if ($item->exists && $item->isDirty(['order_id', 'product_id', 'product_sku', 'product_name', 'unit_code'])) {
-                throw new DomainException('An existing order item retains its order and product details.');
+            if (($item->product_id === null) === ($item->service_id === null)) {
+                throw new DomainException('An order item must identify exactly one product or service.');
+            }
+
+            if ($item->exists && $item->isDirty(['order_id', 'product_id', 'service_id', 'product_sku', 'product_name', 'unit_code', 'unit_cost_cents'])) {
+                throw new DomainException('An existing order item retains its order and catalog details.');
             }
 
             $quantity = $item->getAttribute('quantity_milliunits');
@@ -48,25 +57,41 @@ class OrderItem extends Model implements Auditable
                 throw new DomainException('An order item must have a positive quantity and a non-negative unit price.');
             }
 
-            $product = $item->product()->firstOrFail();
-            $unit = $product->unitOfMeasure()->firstOrFail();
-
-            if (! $unit->allowsQuantity($quantity)) {
-                throw new DomainException('The quantity exceeds the precision of the product unit.');
+            if ($item->service_id !== null) {
+                if ($quantity % 1000 !== 0 || $item->order->type !== OrderType::Sale) {
+                    throw new DomainException('Services may only be sold in whole units.');
+                }
+                $source = $item->service;
+                $code = $source->code;
+                $unitCode = 'EA';
+            } else {
+                $source = $item->product;
+                $unit = $source->unitOfMeasure;
+                if (! $unit->allowsQuantity($quantity)) {
+                    throw new DomainException('The quantity exceeds the precision of the product unit.');
+                }
+                $code = $source->sku;
+                $unitCode = $unit->code;
             }
 
             if (! $item->exists) {
-                $item->product_sku = $product->sku;
-                $item->product_name = $product->name;
-                $item->unit_code = $unit->code;
+                $item->product_sku = $code;
+                $item->product_name = $source->name;
+                $item->unit_code = $unitCode;
+                $item->unit_cost_cents = $source->cost_price_cents;
             }
 
-            $lineTotal = BigDecimal::of($unitPrice)
-                ->multipliedBy($quantity)
-                ->dividedBy(1000, 0, RoundingMode::HalfUp)
-                ->toInt();
-            $item->setAttribute('line_total_cents', $lineTotal);
+            $item->line_total_cents = $item->extendedCents($unitPrice);
+            $item->line_cost_cents = $item->extendedCents($item->unit_cost_cents);
         });
+    }
+
+    private function extendedCents(int $cents): int
+    {
+        return BigDecimal::of($cents)
+            ->multipliedBy($this->quantity_milliunits)
+            ->dividedBy(1000, 0, RoundingMode::HalfUp)
+            ->toInt();
     }
 
     /** @param Builder<static> $query */
@@ -79,7 +104,7 @@ class OrderItem extends Model implements Auditable
         return $this->getConnection()->transaction(function () use ($query): bool {
             $current = $this->newQuery()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($current->stockMovements()->lockForUpdate()->first(['id']) !== null) {
+            if ($current->order->status === OrderStatus::Completed || $current->stockMovements()->lockForUpdate()->first(['id']) !== null) {
                 throw new DomainException('A posted order item retains its quantity and price.');
             }
 
@@ -97,6 +122,12 @@ class OrderItem extends Model implements Auditable
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<Service, $this> */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class)->withTrashed();
     }
 
     /** @return HasMany<StockMovement, $this> */

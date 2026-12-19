@@ -19,6 +19,12 @@ class Service extends Model implements Auditable
     /** @use HasFactory<ServiceFactory> */
     use HasFactory, \OwenIt\Auditing\Auditable, SoftDeletes;
 
+    /** @return HasMany<OrderItem, $this> */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
     {
