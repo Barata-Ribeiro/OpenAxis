@@ -7,8 +7,8 @@ namespace App\Actions\Erp;
 use App\Models\Image;
 use App\Models\Product;
 use App\Models\Service;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use stdClass;
@@ -35,18 +35,23 @@ final readonly class SaleCatalog
             ->orderBy('name')->orderBy('type')->orderBy('id')
             ->simplePaginate(24)->withQueryString();
 
-        $productIds = $page->getCollection()->where('type', 'product')->pluck('id')->all();
+        $productIds = [];
+        foreach ($page->items() as $row) {
+            if ($row->type === 'product') {
+                $productIds[] = (int) $row->id;
+            }
+        }
         $stock = $this->stock->balances($productIds);
         $images = Image::query()->where('imageable_type', (new Product)->getMorphClass())
             ->whereIn('imageable_id', $productIds)->where('disk', 'public')
             ->orderBy('sort_order')->orderBy('id')->get(['imageable_id', 'path'])->unique('imageable_id')->keyBy('imageable_id');
 
-        return $page->through(function (stdClass $row) use ($stock, $images): stdClass {
+        foreach ($page->items() as $row) {
             $product = $row->type === 'product';
             $row->stock_milliunits = $product ? ($stock[$row->id] ?? 0) : null;
             $row->image_url = $product && isset($images[$row->id]) ? Storage::disk('public')->url($images[$row->id]->path) : null;
+        }
 
-            return $row;
-        });
+        return $page;
     }
 }

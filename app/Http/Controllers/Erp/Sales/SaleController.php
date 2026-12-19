@@ -34,7 +34,7 @@ final class SaleController extends Controller
 
     public function store(SaleRequest $request, CompleteSale $complete): RedirectResponse
     {
-        $order = $complete->handle($request->validated(), $request->user()->id);
+        $order = $complete->handle($request->sale(), $request->user()->id);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Sale :reference completed.', ['reference' => $order->external_reference])]);
 
         return to_route('erp.sales.index');

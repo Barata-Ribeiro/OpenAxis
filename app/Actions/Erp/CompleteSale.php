@@ -25,7 +25,7 @@ final readonly class CompleteSale
     public function __construct(private IssueStock $stock) {}
 
     /**
-     * @param  array{reference: string, notes?: ?string, delivery: bool, delivery_address?: string, delivery_fee_cents?: ?int, discount_cents: int, payment_method_id: int, expected_total_cents: int, items: list<array{type: string, id: int, quantity_milliunits: int}>}  $data
+     * @param  array{reference: string, notes?: ?string, delivery: bool, delivery_address?: ?string, delivery_fee_cents?: ?int, discount_cents: int, payment_method_id: int, expected_total_cents: int, items: list<array{type: string, id: int, quantity_milliunits: int}>}  $data
      */
     public function handle(array $data, int $sellerId): Order
     {

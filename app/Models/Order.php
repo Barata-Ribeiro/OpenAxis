@@ -131,7 +131,7 @@ class Order extends Model implements Auditable
 
     public function totalCents(): int
     {
-        return $this->amountBeforePaymentFeeCents() + ($this->receipt?->fee_cents ?? 0);
+        return $this->amountBeforePaymentFeeCents() + ($this->receipt->fee_cents ?? 0);
     }
 
     public function costCents(): int
