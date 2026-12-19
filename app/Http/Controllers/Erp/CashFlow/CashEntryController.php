@@ -53,18 +53,36 @@ final class CashEntryController extends Controller
 
     public function show(Request $request, CashEntry $cashEntry): Modal|Response
     {
-        $cashEntry->load(['paymentMethod', 'expenseCategory', 'financialAccount.expenseCategory']);
+        $cashEntry->load(['paymentMethod', 'expenseCategory', 'financialAccount.expenseCategory', 'order.items']);
+        $order = $cashEntry->order;
+        $sale = [];
+        if ($order !== null && $request->user()->can('sale-order.show')) {
+            $sale['Reference'] = $order->external_reference;
+            foreach ($order->items as $index => $item) {
+                $label = sprintf('%d. %s · %s × %s %s', $index + 1, $item->product_name, $item->product_sku, $item->quantity_milliunits / 1000, $item->unit_code);
+                $sale[$label] = ['cents' => $item->line_total_cents];
+            }
+            $sale['Subtotal'] = ['cents' => $order->subtotalCents()];
+            $sale['Discount'] = ['cents' => $order->discount_cents];
+            if ($order->delivery_address !== null) {
+                $sale['Delivery address'] = $order->delivery_address;
+                $sale['Delivery fee'] = ['cents' => $order->deliveryFeeCents()];
+            }
+            $sale['Cost'] = ['cents' => $order->costCents()];
+            $sale['Net profit'] = ['cents' => $order->netProfitCents()];
+            $sale['Order notes'] = $order->notes;
+        }
 
         return $this->modal($request, 'erp/cash-flow/entries/show', [
             'title' => $cashEntry->description,
             'details' => [
-                'Type' => $cashEntry->type->label(),
+                'Type' => $order ? 'Sale' : $cashEntry->type->label(),
                 'Date and time' => ['date' => $cashEntry->occurred_at->toDateTimeString(), 'withTime' => true],
                 'Payment method' => $cashEntry->paymentMethod->name,
                 'Category' => $cashEntry->expenseCategory->name ?? $cashEntry->financialAccount?->expenseCategory?->name,
                 'Amount' => ['cents' => $cashEntry->amount_cents],
                 'Fee' => ['cents' => $cashEntry->fee_cents],
-                'Notes' => $cashEntry->notes,
+                ...($order ? $sale : ['Notes' => $cashEntry->notes]),
             ],
         ]);
     }

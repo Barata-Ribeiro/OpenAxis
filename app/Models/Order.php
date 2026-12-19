@@ -114,7 +114,7 @@ class Order extends Model implements Auditable
 
     public function subtotalCents(): int
     {
-        return (int) $this->items()->sum('line_total_cents');
+        return (int) ($this->relationLoaded('items') ? $this->items : $this->items())->sum('line_total_cents');
     }
 
     public function deliveryFeeCents(): int
@@ -136,7 +136,7 @@ class Order extends Model implements Auditable
 
     public function costCents(): int
     {
-        return (int) $this->items()->sum('line_cost_cents') + $this->deliveryFeeCents();
+        return (int) ($this->relationLoaded('items') ? $this->items : $this->items())->sum('line_cost_cents') + $this->deliveryFeeCents();
     }
 
     public function netProfitCents(): int
