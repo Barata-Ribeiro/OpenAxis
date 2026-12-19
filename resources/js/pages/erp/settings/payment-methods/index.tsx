@@ -23,8 +23,11 @@ export default function PaymentMethodIndex({ deliveryFee, ...props }: Readonly<P
             {can('payment-method.edit') && (
                 <Form
                     {...routes.deliveryFee.form()}
-                    className="grid items-end gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 xl:grid-cols-[1fr_12rem_12rem_auto]"
-                    transform={(data) => ({ ...scaleFields(data, { fee_rate: 2 }), is_active: data.is_active === '1' })}
+                    className="grid items-end gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 xl:grid-cols-4"
+                    transform={(data) => ({
+                        ...scaleFields(data, { fee_rate: 2 }),
+                        is_active: data['is_active'] === '1',
+                    })}
                     disableWhileProcessing
                     options={{ preserveScroll: true }}
                 >
