@@ -57,7 +57,7 @@ final class IssueStock
             return [];
         }
 
-        return $this->available($productIds, now())->groupBy('product_id')
+        return DB::query()->fromSub($this->available($productIds, now()), 'stock')->groupBy('product_id')
             ->select('product_id')->selectRaw('SUM(available) AS total')
             ->pluck('total', 'product_id')->map(fn ($total): int => (int) $total)->all();
     }

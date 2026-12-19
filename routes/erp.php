@@ -14,6 +14,7 @@ use App\Http\Controllers\Erp\Inventory\InventoryController;
 use App\Http\Controllers\Erp\Inventory\ProductController;
 use App\Http\Controllers\Erp\Inventory\StockMovementController;
 use App\Http\Controllers\Erp\Inventory\SupplierController;
+use App\Http\Controllers\Erp\Sales\SaleController;
 use App\Http\Controllers\Erp\Services\AppointmentController;
 use App\Http\Controllers\Erp\Settings\CategoryController;
 use App\Http\Controllers\Erp\Settings\ExpenseCategoryController;
@@ -24,6 +25,11 @@ use App\Http\Controllers\Erp\Settings\UnitOfMeasureController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(function (): void {
+    Route::controller(SaleController::class)->prefix('sales')->name('sales.')->middleware('permission:sale-order.create')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware(['permission:sale-order.confirm', 'permission:sale-order.complete'])->name('store');
+    });
+
     Route::controller(AppointmentController::class)->prefix('services')->name('services.')->group(function (): void {
         Route::get('/', 'index')->middleware('permission:appointment.index')->name('index');
         Route::get('appointments/create', 'create')->middleware('permission:appointment.create')->name('appointments.create');
