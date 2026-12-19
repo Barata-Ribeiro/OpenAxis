@@ -13,11 +13,17 @@ use OwenIt\Auditing\Contracts\Auditable;
 /**
  * @mixin IdeHelperService
  */
-#[Fillable(['code', 'name', 'description', 'sale_price_cents', 'is_active'])]
+#[Fillable(['code', 'name', 'description', 'cost_price_cents', 'sale_price_cents', 'is_active'])]
 class Service extends Model implements Auditable
 {
     /** @use HasFactory<ServiceFactory> */
     use HasFactory, \OwenIt\Auditing\Auditable, SoftDeletes;
+
+    /** @return HasMany<OrderItem, $this> */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 
     /** @return HasMany<Appointment, $this> */
     public function appointments(): HasMany
@@ -29,6 +35,8 @@ class Service extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            'cost_price_cents' => 'integer',
+            'sale_price_cents' => 'integer',
             'is_active' => 'boolean',
         ];
     }

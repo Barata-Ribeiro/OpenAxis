@@ -66,11 +66,13 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable $occurred_at Effective date and time of the cash movement.
  * @property string|null $notes Optional cash movement notes.
  * @property \Carbon\CarbonImmutable|null $created_at When the cash entry was recorded.
+ * @property int|null $order_id
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
  * @property-read \App\Models\User|null $createdBy
  * @property-read \App\Models\ExpenseCategory|null $expenseCategory
  * @property-read \App\Models\FinancialAccount|null $financialAccount
+ * @property-read \App\Models\Order|null $order
  * @property-read \App\Models\PaymentMethod $paymentMethod
  * @method static \Database\Factories\CashEntryFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry newModelQuery()
@@ -88,6 +90,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry whereNotes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry whereOccurredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry whereOrderId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry wherePaymentMethodId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CashEntry whereType($value)
  * @mixin \Eloquent
@@ -163,6 +166,32 @@ namespace App\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperCustomer {}
+}
+
+namespace App\Models{
+/**
+ * @property int $id
+ * @property \App\Enums\FeeType $fee_type
+ * @property int $fee_rate
+ * @property bool $is_active
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
+ * @property-read int|null $audits_count
+ * @method static \Database\Factories\DeliveryFeeSettingFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereFeeRate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereFeeType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DeliveryFeeSetting whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperDeliveryFeeSetting {}
 }
 
 namespace App\Models{
@@ -293,6 +322,8 @@ namespace App\Models{
  * @property string|null $notes Optional operational notes.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
  * @property \Carbon\CarbonImmutable|null $updated_at When the record was last updated.
+ * @property string|null $delivery_address
+ * @property int $discount_cents
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
  * @property-read \App\Models\User|null $createdBy
@@ -301,6 +332,7 @@ namespace App\Models{
  * @property-read int|null $financial_accounts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $items
  * @property-read int|null $items_count
+ * @property-read \App\Models\CashEntry|null $receipt
  * @property-read \App\Models\Supplier|null $supplier
  * @method static \Database\Factories\OrderFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order newModelQuery()
@@ -309,8 +341,10 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereCreatedById($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereCustomerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereDeliveryAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereDeliveryFeeRate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereDeliveryFeeType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereDiscountCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereExternalReference($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereNotes($value)
@@ -330,19 +364,23 @@ namespace App\Models{
 /**
  * @property int $id Internal primary key.
  * @property int $order_id Order containing this item.
- * @property int $product_id Product purchased or sold.
+ * @property int|null $product_id
  * @property string $product_sku Product SKU at the time this item was recorded.
- * @property string $product_name Product name at the time this item was recorded.
+ * @property string $product_name
  * @property string $unit_code Base unit code at the time this item was recorded.
  * @property int $quantity_milliunits Ordered quantity in thousandths of a base unit.
- * @property int $unit_price_cents Charged purchase or sale price per base unit, in cents.
+ * @property int $unit_price_cents
  * @property int $line_total_cents Extended price rounded to the nearest cent.
  * @property \Carbon\CarbonImmutable|null $created_at When the record was created.
  * @property \Carbon\CarbonImmutable|null $updated_at When the record was last updated.
+ * @property int|null $service_id
+ * @property int $unit_cost_cents
+ * @property int $line_cost_cents
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
  * @property-read \App\Models\Order $order
- * @property-read \App\Models\Product $product
+ * @property-read \App\Models\Product|null $product
+ * @property-read \App\Models\Service|null $service
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StockMovement> $stockMovements
  * @property-read int|null $stock_movements_count
  * @method static \Database\Factories\OrderItemFactory factory($count = null, $state = [])
@@ -351,13 +389,16 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereLineCostCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereLineTotalCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereOrderId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereProductName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereProductSku($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereQuantityMilliunits($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereServiceId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereUnitCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereUnitCostCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereUnitPriceCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereUpdatedAt($value)
  * @mixin \Eloquent
@@ -425,6 +466,8 @@ namespace App\Models{
  * @property-read int|null $categories_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Image> $images
  * @property-read int|null $images_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $orderItems
+ * @property-read int|null $order_items_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\StockMovement> $stockMovements
  * @property-read int|null $stock_movements_count
  * @property-read \App\Models\StorageLocation|null $storageLocation
@@ -501,16 +544,20 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property \Carbon\CarbonImmutable|null $deleted_at
+ * @property int $cost_price_cents
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Appointment> $appointments
  * @property-read int|null $appointments_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $orderItems
+ * @property-read int|null $order_items_count
  * @method static \Database\Factories\ServiceFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereCostPriceCents($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Service whereDescription($value)

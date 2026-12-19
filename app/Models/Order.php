@@ -13,18 +13,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use OwenIt\Auditing\Contracts\Auditable;
 
 /**
  * @mixin IdeHelperOrder
  */
-#[Fillable(['type', 'status', 'customer_id', 'supplier_id', 'created_by_id', 'ordered_at', 'external_reference', 'delivery_fee_type', 'delivery_fee_rate', 'notes'])]
+#[Fillable(['type', 'status', 'customer_id', 'supplier_id', 'created_by_id', 'ordered_at', 'external_reference', 'delivery_address', 'delivery_fee_type', 'delivery_fee_rate', 'discount_cents', 'notes'])]
 class Order extends Model implements Auditable
 {
     /** @use HasFactory<OrderFactory> */
     use HasFactory, HasUlids, \OwenIt\Auditing\Auditable;
 
-    protected $attributes = ['status' => OrderStatus::Draft->value, 'delivery_fee_rate' => 0];
+    protected $attributes = ['status' => OrderStatus::Draft->value, 'delivery_fee_rate' => 0, 'discount_cents' => 0];
 
     protected static function booted(): void
     {
@@ -66,6 +67,7 @@ class Order extends Model implements Auditable
             'ordered_at' => 'datetime',
             'delivery_fee_type' => FeeType::class,
             'delivery_fee_rate' => 'integer',
+            'discount_cents' => 'integer',
         ];
     }
 
@@ -99,6 +101,12 @@ class Order extends Model implements Auditable
         return $this->hasMany(FinancialAccount::class);
     }
 
+    /** @return HasOne<CashEntry, $this> */
+    public function receipt(): HasOne
+    {
+        return $this->hasOne(CashEntry::class);
+    }
+
     public function reference(): string
     {
         return '#'.$this->number;
@@ -106,7 +114,7 @@ class Order extends Model implements Auditable
 
     public function subtotalCents(): int
     {
-        return (int) $this->items()->sum('line_total_cents');
+        return (int) ($this->relationLoaded('items') ? $this->items : $this->items())->sum('line_total_cents');
     }
 
     public function deliveryFeeCents(): int
@@ -114,11 +122,26 @@ class Order extends Model implements Auditable
         return $this->feeOn($this->subtotalCents());
     }
 
-    public function totalCents(): int
+    public function amountBeforePaymentFeeCents(): int
     {
         $subtotal = $this->subtotalCents();
 
-        return $subtotal + $this->feeOn($subtotal);
+        return $subtotal - $this->discount_cents + $this->feeOn($subtotal);
+    }
+
+    public function totalCents(): int
+    {
+        return $this->amountBeforePaymentFeeCents() + ($this->receipt->fee_cents ?? 0);
+    }
+
+    public function costCents(): int
+    {
+        return (int) ($this->relationLoaded('items') ? $this->items : $this->items())->sum('line_cost_cents') + $this->deliveryFeeCents();
+    }
+
+    public function netProfitCents(): int
+    {
+        return $this->amountBeforePaymentFeeCents() - $this->costCents();
     }
 
     private function feeOn(int $subtotalCents): int

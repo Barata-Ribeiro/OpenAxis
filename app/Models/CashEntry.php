@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CashEntryType;
 use App\Enums\FeeType;
+use App\Enums\OrderType;
 use Database\Factories\CashEntryFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +17,7 @@ use OwenIt\Auditing\Contracts\Auditable;
 /**
  * @mixin IdeHelperCashEntry
  */
-#[Fillable(['type', 'financial_account_id', 'expense_category_id', 'payment_method_id', 'created_by_id', 'description', 'amount_cents', 'occurred_at', 'notes'])]
+#[Fillable(['type', 'order_id', 'financial_account_id', 'expense_category_id', 'payment_method_id', 'created_by_id', 'description', 'amount_cents', 'occurred_at', 'notes'])]
 class CashEntry extends Model implements Auditable
 {
     /** @use HasFactory<CashEntryFactory> */
@@ -46,6 +47,12 @@ class CashEntry extends Model implements Auditable
             'fee_cents' => 'integer',
             'occurred_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<Order, $this> */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
     }
 
     /** @return BelongsTo<FinancialAccount, $this> */
@@ -101,6 +108,16 @@ class CashEntry extends Model implements Auditable
                 'fee_rate' => $method->fee_rate,
                 'fee_cents' => $method->fee_type->calculateCents($this->amount_cents, $method->fee_rate),
             ]);
+
+            if ($this->order_id !== null) {
+                $order = $this->order()->lockForUpdate()->firstOrFail();
+
+                if ($order->type !== OrderType::Sale || $this->type !== CashEntryType::Receipt
+                    || $this->financial_account_id !== null
+                    || $this->amount_cents - $this->fee_cents !== $order->amountBeforePaymentFeeCents()) {
+                    throw new DomainException('A sale receipt must settle the order in full after fees.');
+                }
+            }
 
             return parent::performInsert($query);
         });
