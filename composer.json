@@ -22,7 +22,7 @@
         "laravel/wayfinder": "^0.1",
         "laraveljutsu/zap": "^1.15",
         "owen-it/laravel-auditing": "^14.0",
-        "sandermuller/laravel-fluent-validation": "^1.55",
+        "sandermuller/laravel-fluent-validation": "^1.57",
         "spatie/laravel-permission": "^8.6",
         "spatie/laravel-sluggable": "^6.0",
         "spatie/laravel-suspicious-login": "^1.2"

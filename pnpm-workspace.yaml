@@ -15,17 +15,16 @@ supportedArchitectures:
         - arm64
 
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
-    vite-plus: 1.11.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+    vite-plus: 1.11.1
 overrides:
     vite@*: 'catalog:'
 
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
     - '@tanstack/intent@0.5.7'
-    - lucide-react@1.93.0
-    - '@rollup/rollup-linux-x64-gnu@4.71.1'
-    - '@rollup/rollup-win32-x64-msvc@4.71.1'
+    - '@rollup/rollup-linux-x64-gnu@5.1.0'
+    - '@rollup/rollup-win32-x64-msvc@5.1.0'
     - '@tsrs/darwin-arm64@7.1.0-rc.5'
     - '@tsrs/darwin-x64@7.1.0-rc.5'
     - '@tsrs/linux-arm64-gnu@7.1.0-rc.5'
@@ -34,17 +33,7 @@ minimumReleaseAgeExclude:
     - '@tsrs/linux-x64-musl@7.1.0-rc.5'
     - '@tsrs/win32-arm64@7.1.0-rc.5'
     - '@tsrs/win32-x64@7.1.0-rc.5'
-    - '@voidzero-dev/vite-plus-core@8.4.4000'
-    - '@voidzero-dev/vite-plus-darwin-arm64@1.11.0'
-    - '@voidzero-dev/vite-plus-darwin-x64@1.11.0'
-    - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.0'
-    - '@voidzero-dev/vite-plus-linux-arm64-musl@1.11.0'
-    - '@voidzero-dev/vite-plus-linux-x64-gnu@1.11.0'
-    - '@voidzero-dev/vite-plus-linux-x64-musl@1.11.0'
-    - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.0'
-    - '@voidzero-dev/vite-plus-win32-x64-msvc@1.11.0'
     - tsrs@7.1.0-rc.5
-    - vite-plus@1.11.0
 permissions:
     '@tanstack/charts':
         skills:
