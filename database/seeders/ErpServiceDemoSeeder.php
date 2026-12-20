@@ -73,7 +73,7 @@ class ErpServiceDemoSeeder extends ErpSeeder
     private function service(string $code, string $name, string $description, int $price): Service
     {
         return Service::query()->firstOrCreate(['code' => $code], [
-            'name' => $name, 'description' => $description, 'sale_price_cents' => $price,
+            'name' => $name, 'description' => $description, 'sale_price_cents' => $price, 'cost_price_cents' => intdiv($price, 2),
         ]);
     }
 }

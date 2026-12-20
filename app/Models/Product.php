@@ -76,6 +76,12 @@ class Product extends Model implements Auditable
         return $this->morphMany(Image::class, 'imageable')->orderBy('sort_order')->orderBy('id');
     }
 
+    /** @return HasMany<OrderItem, $this> */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     /** @return HasMany<ProductBatch, $this> */
     public function batches(): HasMany
     {

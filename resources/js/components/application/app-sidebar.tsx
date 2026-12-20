@@ -11,6 +11,7 @@ import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
 import suppliers from '@/routes/erp/inventory/suppliers';
+import { index as sales } from '@/routes/erp/sales';
 import { index as schedule } from '@/routes/erp/services';
 import appointments from '@/routes/erp/services/appointments';
 import services from '@/routes/erp/settings/services';
@@ -29,6 +30,7 @@ import {
     PackagePlus,
     RotateCcw,
     ShelvingUnit,
+    ShoppingCart,
     Signature,
     Toolbox,
     Truck,
@@ -57,6 +59,7 @@ const footerNavItems: NavItem[] = [
 ];
 
 const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
+    { title: 'Sales', href: sales(), icon: ShoppingCart, permissions: ['sale-order.create'] },
     { title: 'Inventory', href: inventory(), icon: ShelvingUnit, permissions: ['product.index'] },
     { title: 'Stock movements', href: movements.index(), icon: HandTruck, permissions: ['stock-movement.index'] },
     { title: 'Suppliers', href: suppliers.index(), icon: Truck, permissions: ['supplier.index'] },

@@ -35,7 +35,7 @@ final class ServiceController extends Controller
 
         return $this->renderResourceIndex(
             $request, self::PAGE, $query->toBase(),
-            ['name' => 'text', 'code' => 'text', 'sale_price_cents' => 'number', 'is_active' => 'number'], ['is_active'], archived: $archived,
+            ['name' => 'text', 'code' => 'text', 'cost_price_cents' => 'number', 'sale_price_cents' => 'number', 'is_active' => 'number'], ['is_active'], archived: $archived,
         );
     }
 
@@ -43,7 +43,7 @@ final class ServiceController extends Controller
     {
         return $this->renderResource($request, self::PAGE.'/create', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => 'New service',
-            'values' => ['is_active' => true],
+            'values' => ['cost_price_cents' => 0, 'is_active' => true],
         ]);
     }
 
@@ -63,6 +63,7 @@ final class ServiceController extends Controller
                 'Archive status' => $service->trashed() ? 'Archived' : 'Current',
                 'Code' => $service->code,
                 'Description' => $service->description,
+                'Cost price' => ['cents' => $service->cost_price_cents],
                 'Sale price' => ['cents' => $service->sale_price_cents],
                 'Status' => $service->is_active ? 'Active' : 'Inactive',
             ],
@@ -74,7 +75,7 @@ final class ServiceController extends Controller
         return $this->renderResource($request, self::PAGE.'/edit', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => 'Edit service',
             'id' => $service->getKey(),
-            'values' => $service->only(['name', 'code', 'description', 'sale_price_cents', 'is_active']),
+            'values' => $service->only(['name', 'code', 'description', 'cost_price_cents', 'sale_price_cents', 'is_active']),
         ]);
     }
 

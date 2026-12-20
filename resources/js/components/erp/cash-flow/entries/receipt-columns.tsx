@@ -23,7 +23,7 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor('type', {
         header: ({ header }) => <header.ColumnHeader />,
-        meta: { label: 'Type', variant: 'select', options: choices(['manual', 'settlement']) },
+        meta: { label: 'Type', variant: 'select', options: choices(['manual', 'sale', 'settlement']) },
         cell: ({ getValue }) => humanize(getValue()),
     }),
     columnHelper.accessor('description', {

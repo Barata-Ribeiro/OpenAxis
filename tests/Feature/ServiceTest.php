@@ -12,6 +12,7 @@ it('lets catalog managers register and update freely named services with prices 
         'code' => 'EL-01',
         'name' => 'Eletricista — instalação & reparo',
         'description' => 'Visita técnica',
+        'cost_price_cents' => 4_500,
         'sale_price_cents' => 12_345,
         'is_active' => true,
     ];
@@ -21,7 +22,7 @@ it('lets catalog managers register and update freely named services with prices 
     $this->assertDatabaseHas(Service::class, $data);
 
     $service = Service::where('code', 'EL-01')->firstOrFail();
-    $updated = [...$data, 'sale_price_cents' => 0, 'is_active' => false];
+    $updated = [...$data, 'cost_price_cents' => 0, 'sale_price_cents' => 0, 'is_active' => false];
     $this->patch(route('erp.settings.services.update', $service), $updated)
         ->assertRedirectToRoute('erp.settings.services.index');
     $this->assertDatabaseHas(Service::class, $updated);
@@ -32,8 +33,8 @@ it('rejects duplicate codes and invalid prices', function (): void {
     $service = Service::factory()->create();
 
     $this->actingAs($manager)->post(route('erp.settings.services.store'), [
-        'code' => $service->code, 'sale_price_cents' => -1, 'is_active' => true,
-    ])->assertInvalid(['name', 'code', 'sale_price_cents']);
+        'code' => $service->code, 'cost_price_cents' => -1, 'sale_price_cents' => -1, 'is_active' => true,
+    ])->assertInvalid(['name', 'code', 'cost_price_cents', 'sale_price_cents']);
 });
 
 it('keeps the catalog read-only for sales staff', function (): void {

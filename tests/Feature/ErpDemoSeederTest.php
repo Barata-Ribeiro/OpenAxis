@@ -9,6 +9,7 @@ use App\Events\ErpDataChanged;
 use App\Models\Appointment;
 use App\Models\CashEntry;
 use App\Models\FinancialAccount;
+use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\StockMovement;
@@ -101,6 +102,26 @@ it('seeds a service desk with linked and unlinked appointments only once', funct
         ->and($appointments->whereNotNull('service_id')->whereNotNull('customer_id'))->toHaveCount(2)
         ->and($appointments->pluck('status.value')->unique()->sort()->values()->all())
         ->toBe(['cancelled', 'completed', 'confirmed', 'pending']);
+});
+
+it('seeds completed checkout examples without duplicating receipts or stock issues', function (): void {
+    $product = Product::where('sku', 'DEMO-CLEANER')->sole();
+    $stock = $product->currentStockMilliunits();
+    $receipts = CashEntry::whereNotNull('order_id')->count();
+
+    $this->seed(ErpDemoSeeder::class);
+
+    $orders = Order::where('external_reference', 'like', 'DEMO-SALE-%')->with('items', 'receipt')->orderBy('external_reference')->get();
+    expect($orders)->toHaveCount(3);
+    expect($orders[0]->items)->toHaveCount(2)
+        ->and($orders[0]->discount_cents)->toBe(500)
+        ->and($orders[0]->deliveryFeeCents())->toBe(850)
+        ->and($orders[0]->receipt->fee_type)->toBe(FeeType::Percentage)
+        ->and($orders[0]->netProfitCents())->toBe(4900);
+    expect($orders[1]->receipt->fee_cents)->toBe(175)
+        ->and($orders[2]->items->sole()->quantity_milliunits)->toBe(1500);
+    expect(CashEntry::whereNotNull('order_id')->count())->toBe($receipts);
+    expect($product->currentStockMilliunits())->toBe($stock);
 });
 
 it('seeds cash flow history and each payable status once', function (): void {

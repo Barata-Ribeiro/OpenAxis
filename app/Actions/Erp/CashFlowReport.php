@@ -82,6 +82,12 @@ final class CashFlowReport
         $searchable = array_keys(array_filter($fields, fn (string $type): bool => $type === 'text'));
         $page = $table->paginate($query, $fields, $searchable, $payables ? 'due_on' : 'occurred_at', ! $payables);
 
+        if ($payables) {
+            foreach ($page->items() as $account) {
+                $account->outstanding_cents = (int) $account->outstanding_cents;
+            }
+        }
+
         return $table->response($page);
     }
 
@@ -103,7 +109,8 @@ final class CashFlowReport
             ))
             ->select('cash_entries.id', 'cash_entries.description', 'cash_entries.occurred_at', 'payment_methods.name as payment', 'expense_categories.name as category')
             ->selectRaw('cash_entries.amount_cents / 100.0 AS amount')
-            ->selectRaw("CASE WHEN cash_entries.financial_account_id IS NULL THEN 'manual' ELSE 'settlement' END AS type");
+            ->selectRaw("CASE WHEN cash_entries.order_id IS NOT NULL THEN 'sale'
+                WHEN cash_entries.financial_account_id IS NULL THEN 'manual' ELSE 'settlement' END AS type");
 
         return DB::query()->fromSub($entries, 'entries');
     }
