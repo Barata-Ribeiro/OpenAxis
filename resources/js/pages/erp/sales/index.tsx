@@ -131,9 +131,9 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                     </Button>
                 </div>
 
-                <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+                <TabsContent id={active} className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
                     <Catalog items={catalog.data} lines={items} search={search} onAdd={add} />
-                    <TabsContent id={active} key={active} className="min-w-0">
+                    <div key={active} className="min-w-0">
                         <Checkout
                             sale={{ ...current, items }}
                             deliveryFee={deliveryFee}
@@ -143,8 +143,8 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                             busy={busy}
                             setBusy={setBusy}
                         />
-                    </TabsContent>
-                </div>
+                    </div>
+                </TabsContent>
             </Tabs>
         </section>
     );
