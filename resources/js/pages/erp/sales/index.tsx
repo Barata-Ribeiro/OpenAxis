@@ -2,6 +2,7 @@ import { Catalog } from '@/components/erp/sales/catalog';
 import { Checkout } from '@/components/erp/sales/checkout';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import useIsMobile from '@/hooks/use-mobile';
 import { itemKey, milliunits, newSale } from '@/lib/erp/sales';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/erp/sales';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export default function Sales({ catalog, search, paymentMethods, deliveryFee }: Readonly<Props>) {
+    const { isMobile } = useIsMobile();
     const nextId = useRef(2);
     const [sales, setSales] = useState([newSale(1)]);
     const [active, setActive] = useState(1);
@@ -38,8 +40,14 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
         update({ items: existing ? items.map((line) => (line === existing ? updated : line)) : [...items, updated] });
     }
 
+    function createSale() {
+        const sale = newSale(nextId.current);
+        nextId.current += 1;
+        return sale;
+    }
+
     function open() {
-        const sale = newSale(nextId.current++);
+        const sale = createSale();
         setSales([...sales, sale]);
         setActive(sale.id);
     }
@@ -62,7 +70,7 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                       }
                     : sale,
             );
-        const next = remaining[sales.indexOf(current)] ?? remaining.at(-1) ?? newSale(nextId.current++);
+        const next = remaining[sales.indexOf(current)] ?? remaining.at(-1) ?? createSale();
         setSales(remaining.length ? remaining : [next]);
         setActive(next.id);
     }
@@ -90,11 +98,18 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
         <section className="flex min-w-0 flex-col gap-5 p-4 sm:p-6" inert={busy} aria-busy={busy}>
             <Head title="Sales" />
             <header className="flex items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight">Sales</h1>
+                <div className="space-y-0.5">
+                    <h2 className="text-xl font-semibold tracking-tight">Sales</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Manage and track all your sales orders from this dashboard.
+                    </p>
+                </div>
+
                 <Button onPress={open}>
-                    <Plus aria-hidden /> New sale
+                    <Plus aria-hidden data-icon="inline-start" /> New sale
                 </Button>
             </header>
+
             <Tabs selectedKey={active} onSelectionChange={(key) => setActive(Number(key))} className="min-w-0 gap-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-2">
                     <div className="min-w-0 overflow-x-auto">
@@ -111,14 +126,20 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                             ))}
                         </TabsList>
                     </div>
-                    <Button variant="ghost" size="sm" onPress={discard} aria-label="Discard current sale">
-                        <X aria-hidden />
+                    <Button
+                        variant={isMobile ? 'outline' : 'ghost'}
+                        size={isMobile ? 'icon-sm' : 'sm'}
+                        onPress={discard}
+                        aria-label="Discard current sale"
+                    >
+                        <X aria-hidden data-icon="inline-start" />
                         <span className="hidden sm:inline">Discard</span>
                     </Button>
                 </div>
-                <div className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+
+                <TabsContent id={active} className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
                     <Catalog items={catalog.data} lines={items} search={search} onAdd={add} />
-                    <TabsContent id={active} key={active} className="min-w-0">
+                    <div key={active} className="min-w-0">
                         <Checkout
                             sale={{ ...current, items }}
                             deliveryFee={deliveryFee}
@@ -128,8 +149,8 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                             busy={busy}
                             setBusy={setBusy}
                         />
-                    </TabsContent>
-                </div>
+                    </div>
+                </TabsContent>
             </Tabs>
         </section>
     );

@@ -1,11 +1,18 @@
 import InputError from '@/components/common/input-error';
+import {
+    NumberInput,
+    NumberInputDecrement,
+    NumberInputGroup,
+    NumberInputIncrement,
+    NumberInputInput,
+} from '@/components/custom-ui/number-input';
 import { InputField } from '@/components/erp/forms/fields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,8 +23,8 @@ import { itemKey, lineValue, milliunits, saleTotals } from '@/lib/erp/sales';
 import { store } from '@/routes/erp/sales';
 import type { DeliveryFee, PaymentMethod, Sale, SaleLine } from '@/types/erp/sales';
 import { router } from '@inertiajs/react';
-import { Check, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Check, DollarSign, ShoppingCart, Trash2 } from 'lucide-react';
+import { Activity, type SubmitEvent, useState } from 'react';
 
 type Props = {
     sale: Sale;
@@ -39,54 +46,44 @@ function Line({
     const limit = Math.min(line.stock_milliunits ?? 1_000_000_000, 1_000_000_000);
     const step = 10 ** -line.quantity_decimals;
     return (
-        <li className="grid grid-cols-2 items-center gap-2 py-3">
+        <li className="ml-1 grid grid-cols-2 items-center gap-2 py-3">
             <div className="min-w-0">
                 <p className="font-medium wrap-anywhere">{line.name}</p>
                 <p className="text-xs text-muted-foreground">
                     {money.format(line.sale_price_cents / 100)} / {line.unit ?? 'service'}
                 </p>
             </div>
+
             <strong className="text-right tabular-nums">{money.format(lineValue(line) / 100)}</strong>
-            <div className="flex items-center gap-1">
-                <Button
-                    aria-label={`Decrease ${line.name}`}
-                    size="icon-sm"
-                    variant="outline"
-                    isDisabled={amount <= 1000}
-                    onPress={() => change(String((amount - 1000) / 1000))}
-                >
-                    <Minus />
-                </Button>
-                <Input
-                    type="number"
-                    className="w-24 text-center tabular-nums"
-                    aria-label={`Quantity of ${line.name}`}
-                    value={line.quantity}
-                    onChange={(event) => change(event.target.value)}
-                    min={step}
-                    step={step}
-                    max={limit / 1000}
-                    required
-                />
-                <Button
-                    aria-label={`Increase ${line.name}`}
-                    size="icon-sm"
-                    variant="outline"
-                    isDisabled={amount >= limit}
-                    onPress={() => change(String(Math.min(amount + 1000, limit) / 1000))}
-                >
-                    <Plus />
-                </Button>
-            </div>
+
+            <NumberInput
+                allowMouseWheel
+                aria-label={`Quantity of ${line.name}`}
+                value={line.quantity}
+                onValueChange={({ value }) => change(value)}
+                min={step}
+                step={step}
+                max={limit / 1000}
+                formatOptions={{ maximumFractionDigits: line.quantity_decimals }}
+                className="w-full max-w-32"
+            >
+                <NumberInputGroup>
+                    <NumberInputDecrement aria-label={`Decrease ${line.name}`} size="icon-sm" />
+                    <NumberInputInput required />
+                    <NumberInputIncrement aria-label={`Increase ${line.name}`} size="icon-sm" />
+                </NumberInputGroup>
+            </NumberInput>
+
             <Button
-                className="justify-self-end text-destructive"
-                variant="ghost"
+                className="justify-self-end"
+                variant="destructive"
                 size="icon-sm"
                 aria-label={`Remove ${line.name}`}
                 onPress={remove}
             >
-                <Trash2 />
+                <Trash2 aria-hidden />
             </Button>
+
             {amount > limit && (
                 <p role="alert" className="col-span-full text-destructive">
                     Only {limit / 1000} {line.unit} available.
@@ -112,7 +109,7 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
         !can('sale-order.confirm') ||
         !can('sale-order.complete');
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (disabled || !method) return;
         setBusy(true);
@@ -152,6 +149,7 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                     <Badge variant="secondary">{sale.items.length}</Badge>
                 </CardTitle>
             </CardHeader>
+
             <CardContent>
                 <form onSubmit={submit} className="flex flex-col gap-4">
                     <InputField
@@ -193,9 +191,10 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                             maxLength={10000}
                             value={sale.notes}
                             onChange={(event) => update({ notes: event.target.value })}
+                            className="max-h-40 min-w-0"
                         />
                     </Field>
-                    <FieldLabel htmlFor="sale-delivery" className="items-center">
+                    <Label htmlFor="sale-delivery" className="items-center">
                         <Checkbox
                             id="sale-delivery"
                             aria-label="Delivery"
@@ -203,7 +202,8 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                             onChange={(delivery) => update({ delivery })}
                         />
                         Delivery
-                    </FieldLabel>
+                    </Label>
+
                     {sale.delivery && (
                         <div className="grid gap-3 rounded-lg bg-muted/50 p-3">
                             <InputField
@@ -224,6 +224,7 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                                 required
                                 value={totals.automatic ? scaledInput(totals.delivery, 2) : (sale.deliveryAmount ?? '')}
                                 onChange={(event) => update({ deliveryAmount: event.target.value })}
+                                Icon={DollarSign}
                             />
                             {deliveryFee.is_active && (
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -246,10 +247,12 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                             )}
                         </div>
                     )}
+
                     <div className="flex justify-between border-t pt-3 font-medium">
                         <span>Subtotal</span>
                         <span>{format(totals.subtotal)}</span>
                     </div>
+
                     <InputField
                         name="discount"
                         label={`Discount (${moneyLabel})`}
@@ -260,6 +263,7 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                         placeholder="0.00"
                         value={sale.discount}
                         onChange={(event) => update({ discount: event.target.value })}
+                        Icon={DollarSign}
                     />
                     <Select
                         className="grid w-full gap-2"
@@ -286,18 +290,19 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                             })}
                         </SelectContent>
                     </Select>
-                    {!methods.length && (
+
+                    <Activity mode={!methods.length ? 'visible' : 'hidden'}>
                         <p role="alert" className="text-destructive">
                             No payment method available.
                         </p>
-                    )}
+                    </Activity>
+
                     <dl className="grid grid-cols-2 gap-y-2 rounded-lg bg-muted/50 p-4 tabular-nums [&_dd]:text-right">
-                        {sale.delivery && (
-                            <>
-                                <dt>Delivery</dt>
-                                <dd>{format(totals.delivery)}</dd>
-                            </>
-                        )}
+                        <Activity mode={sale.delivery ? 'visible' : 'hidden'}>
+                            <dt>Delivery</dt>
+                            <dd>{format(totals.delivery)}</dd>
+                        </Activity>
+
                         <dt>Discount</dt>
                         <dd>{format(-totals.discount || 0)}</dd>
                         <dt>Payment fee</dt>
@@ -315,7 +320,9 @@ export function Checkout({ sale, deliveryFee, methods, update, onComplete, busy,
                             {format(totals.profit)}
                         </dd>
                     </dl>
+
                     <InputError role="alert" message={Object.values(errors).join(' ')} />
+
                     <Button type="submit" size="lg" isDisabled={disabled}>
                         {busy ? <Spinner /> : <Check aria-hidden />} Complete sale · {format(totals.total)}
                     </Button>
