@@ -23,19 +23,27 @@ import {
     ComboboxList,
     ComboboxTrigger,
 } from '@/components/ui/combobox';
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@/components/ui/field';
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import {
+    InputGroup,
+    InputGroupAddon,
+    InputGroupButton,
+    InputGroupInput,
+    InputGroupText,
+    InputGroupTextarea,
+} from '@/components/ui/input-group';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useErpLocale } from '@/hooks/erp/use-erp-formatting';
+import { useClipboard } from '@/hooks/use-clipboard';
 import type { Option } from '@/types/erp/forms';
 import { parseDate, type CalendarDate } from '@internationalized/date';
 import { addMinutes, intlFormat } from 'date-fns';
-import { CalendarDays, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Copy, CopyCheck, FileText, RefreshCcw, type LucideIcon } from 'lucide-react';
 import { Activity, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
-import type { ComboBoxProps, Key } from 'react-aria-components';
+import { TooltipTrigger, type ComboBoxProps, type Key } from 'react-aria-components';
 
 type InputFieldProps = ComponentProps<typeof Input> & {
     label: string;
@@ -118,16 +126,79 @@ export function TextareaField({
     defaultValue?: string;
 }>) {
     const id = useId();
+    const { copied, copy, value: copiedContent } = useClipboard();
+    const [content, setContent] = useState(defaultValue ?? '');
+    const [showCopyHint, setShowCopyHint] = useState(false);
+    const isEmpty = content.length === 0;
+    const textarea = useRef<HTMLTextAreaElement>(null);
+
+    async function copyContent() {
+        const success = await copy(content);
+        setShowCopyHint(!success);
+        if (!success && textarea.current) {
+            textarea.current.focus();
+            textarea.current.select();
+        }
+    }
+
     return (
         <Field data-invalid={Boolean(error)}>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Textarea
-                id={id}
-                name={name}
-                defaultValue={defaultValue}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${id}-error` : undefined}
-            />
+            <InputGroup className="has-disabled:bg-transparent has-disabled:opacity-100 dark:has-disabled:bg-input/30">
+                <div className="max-h-44 min-h-16 w-full resize-y overflow-hidden">
+                    <InputGroupTextarea
+                        ref={textarea}
+                        onBlur={() => setShowCopyHint(false)}
+                        id={id}
+                        name={name}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        aria-invalid={Boolean(error)}
+                        aria-describedby={error ? `${id}-error` : undefined}
+                        className="block h-full max-h-44"
+                    />
+                </div>
+
+                <InputGroupAddon align="block-start" className="border-b">
+                    <InputGroupText className="font-mono font-medium">
+                        <FileText aria-hidden />
+                        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+                    </InputGroupText>
+
+                    <TooltipTrigger delay={0} isDisabled={isEmpty}>
+                        <InputGroupButton
+                            aria-label="Reset content"
+                            className="ml-auto"
+                            size="icon-xs"
+                            isDisabled={isEmpty}
+                            onPress={() => setContent(defaultValue ?? '')}
+                        >
+                            <RefreshCcw aria-hidden className="size-3.5" />
+                        </InputGroupButton>
+                        <Tooltip>Reset content</Tooltip>
+                    </TooltipTrigger>
+
+                    <TooltipTrigger delay={0} isDisabled={isEmpty}>
+                        <InputGroupButton
+                            aria-label="Copy content"
+                            size="icon-xs"
+                            isDisabled={isEmpty}
+                            onPress={copyContent}
+                        >
+                            {copied && copiedContent === content ? (
+                                <CopyCheck aria-hidden className="size-3.5" />
+                            ) : (
+                                <Copy aria-hidden className="size-3.5" />
+                            )}
+                        </InputGroupButton>
+                        <Tooltip>Copy the content</Tooltip>
+                    </TooltipTrigger>
+                </InputGroupAddon>
+            </InputGroup>
+
+            <Activity mode={showCopyHint && !isEmpty ? 'visible' : 'hidden'}>
+                <FieldError role="status">Automatic copy failed. Use Ctrl+C or ⌘C to copy.</FieldError>
+            </Activity>
+
             <InputError id={`${id}-error`} message={error} />
         </Field>
     );
