@@ -70,7 +70,7 @@ export function GroupedCell(): React.ReactNode {
                     variant="ghost"
                     size="sm"
                     className="-ml-2 h-7 gap-1 px-2"
-                    onClick={row.getToggleExpandedHandler()}
+                    onPress={row.getToggleExpandedHandler()}
                     isDisabled={!row.getCanExpand()}
                     style={{ paddingLeft: `calc(${row.depth} * 1.5rem + 0.5rem)` }}
                 >

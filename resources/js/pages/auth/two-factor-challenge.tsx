@@ -7,6 +7,7 @@ import { store } from '@/routes/two-factor/login';
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
+import { Button as ButtonPrimitive } from 'react-aria-components';
 
 export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
@@ -99,13 +100,13 @@ export default function TwoFactorChallenge() {
 
                             <div className="text-center text-sm text-muted-foreground">
                                 <span>or you can </span>
-                                <button
+                                <ButtonPrimitive
                                     type="button"
                                     className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    onClick={() => toggleRecoveryMode(clearErrors)}
+                                    onPress={() => toggleRecoveryMode(clearErrors)}
                                 >
                                     {authConfigContent.toggleText}
-                                </button>
+                                </ButtonPrimitive>
                             </div>
                         </>
                     )}

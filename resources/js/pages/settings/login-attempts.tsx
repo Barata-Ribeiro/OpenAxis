@@ -10,8 +10,6 @@ import { Deferred, Head, Link, router, usePage } from '@inertiajs/react';
 import type { VariantProps } from 'class-variance-authority';
 import { intlFormat } from 'date-fns';
 import { RefreshCcwDot, Trash } from 'lucide-react';
-import type { MouseEvent } from 'react';
-import type { FocusableElement } from 'react-aria-components';
 
 type PageProps = {
     attempts: LoginAttempt[];
@@ -22,11 +20,6 @@ type RiskLevel = {
     variant: VariantProps<typeof feedbackBadgeVariants>['variant'];
     threshold: number;
 };
-
-function handleRefresh(e: MouseEvent<FocusableElement, globalThis.MouseEvent>): void {
-    e.preventDefault();
-    router.reload({ only: ['attempts'] });
-}
 
 export default function LoginAttempts({ attempts }: Readonly<PageProps>) {
     const { auth } = usePage().props;
@@ -45,7 +38,7 @@ export default function LoginAttempts({ attempts }: Readonly<PageProps>) {
                 />
 
                 <div className="ml-auto inline-flex gap-2">
-                    <Button variant="secondary" onClick={handleRefresh}>
+                    <Button variant="secondary" onPress={() => router.reload({ only: ['attempts'] })}>
                         <RefreshCcwDot aria-hidden data-icon="inline-start" /> Refresh
                     </Button>
 

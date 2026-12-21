@@ -146,7 +146,7 @@ export function Catalog({ items, lines, search, onAdd }: Readonly<Props>) {
                             <InputGroupButton
                                 type="button"
                                 variant="secondary"
-                                onClick={resetSearch}
+                                onPress={resetSearch}
                                 size="icon-xs"
                                 isDisabled={searching || !search?.length}
                                 aria-label="Reset search"

@@ -12,6 +12,7 @@ import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button as ButtonPrimitive } from 'react-aria-components';
 
 function GridScanIcon() {
     return (
@@ -102,12 +103,12 @@ function TwoFactorSetupStep({
                                         value={manualSetupKey}
                                         className="h-full w-full bg-background p-3 text-foreground outline-none"
                                     />
-                                    <button
-                                        onClick={() => copy(manualSetupKey)}
+                                    <ButtonPrimitive
+                                        onPress={() => copy(manualSetupKey)}
                                         className="border-l border-border px-3 hover:bg-muted"
                                     >
                                         <IconComponent className="w-4" />
-                                    </button>
+                                    </ButtonPrimitive>
                                 </>
                             )}
                         </div>

@@ -1556,7 +1556,7 @@ export function TimePickerFooter({ className, children, ...props }: TimePickerFo
 export type TimePickerActionProps = ComponentProps<typeof Button>;
 
 /** Sets the current time, floored to the steps and moved inside the bounds. */
-export function TimePickerNow({ variant = 'ghost', size = 'sm', onClick, children, ...props }: TimePickerActionProps) {
+export function TimePickerNow({ variant = 'ghost', size = 'sm', onPress, children, ...props }: TimePickerActionProps) {
     const context = useTimePickerContext('TimePickerNow');
     return (
         <Button
@@ -1564,9 +1564,9 @@ export function TimePickerNow({ variant = 'ghost', size = 'sm', onClick, childre
             variant={variant}
             size={size}
             data-slot="time-picker-now"
-            onClick={(event) => {
-                onClick?.(event);
-                if (!event.defaultPrevented) pickNow(context);
+            onPress={(event) => {
+                onPress?.(event);
+                pickNow(context);
             }}
             {...props}
             isDisabled={context.disabled || context.readOnly || props.isDisabled}
@@ -1581,7 +1581,7 @@ export function TimePickerClear({
     variant = 'ghost',
     size = 'sm',
     className,
-    onClick,
+    onPress,
     children,
     ...props
 }: TimePickerActionProps) {
@@ -1593,9 +1593,8 @@ export function TimePickerClear({
             size={size}
             data-slot="time-picker-clear"
             className={cn('text-muted-foreground', className)}
-            onClick={(event) => {
-                onClick?.(event);
-                if (event.defaultPrevented) return;
+            onPress={(event) => {
+                onPress?.(event);
                 context.select(null);
                 context.getColumns()?.querySelector<HTMLElement>(LIST_SELECTOR)?.focus({ preventScroll: true });
             }}
@@ -1608,7 +1607,7 @@ export function TimePickerClear({
 }
 
 /** Commits a pending draft and closes the popover. */
-export function TimePickerConfirm({ variant, size = 'sm', onClick, children, ...props }: TimePickerActionProps) {
+export function TimePickerConfirm({ variant, size = 'sm', onPress, children, ...props }: TimePickerActionProps) {
     const context = useTimePickerContext('TimePickerConfirm');
     return (
         <Button
@@ -1616,9 +1615,9 @@ export function TimePickerConfirm({ variant, size = 'sm', onClick, children, ...
             variant={variant ?? (context.requireConfirm ? 'default' : 'secondary')}
             size={size}
             data-slot="time-picker-confirm"
-            onClick={(event) => {
-                onClick?.(event);
-                if (!event.defaultPrevented) context.confirm();
+            onPress={(event) => {
+                onPress?.(event);
+                context.confirm();
             }}
             {...props}
             isDisabled={context.disabled || props.isDisabled}

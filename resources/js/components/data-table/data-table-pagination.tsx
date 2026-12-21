@@ -50,7 +50,7 @@ export function DataTablePagination({
                         aria-label="Go to first page"
                         variant="outline"
                         className="hidden size-8 p-0 lg:flex"
-                        onClick={() => table.setPageIndex(0)}
+                        onPress={() => table.setPageIndex(0)}
                         isDisabled={!table.getCanPreviousPage()}
                     >
                         <ChevronsLeft className="size-4" aria-hidden />
@@ -60,7 +60,7 @@ export function DataTablePagination({
                         variant="outline"
                         size="icon"
                         className="size-8"
-                        onClick={() => table.previousPage()}
+                        onPress={() => table.previousPage()}
                         isDisabled={!table.getCanPreviousPage()}
                     >
                         <ChevronLeft className="size-4" aria-hidden />
@@ -70,7 +70,7 @@ export function DataTablePagination({
                         variant="outline"
                         size="icon"
                         className="size-8"
-                        onClick={() => table.nextPage()}
+                        onPress={() => table.nextPage()}
                         isDisabled={!table.getCanNextPage()}
                     >
                         <ChevronRight className="size-4" aria-hidden />
@@ -80,7 +80,7 @@ export function DataTablePagination({
                         variant="outline"
                         size="icon"
                         className="hidden size-8 lg:flex"
-                        onClick={() => table.lastPage()}
+                        onPress={() => table.lastPage()}
                         isDisabled={!table.getCanLastPage()}
                     >
                         <ChevronsRight className="size-4" aria-hidden />

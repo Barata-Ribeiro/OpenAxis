@@ -28,7 +28,7 @@ export default function PasswordInput({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    onClick={() => setShowPassword((prev) => !prev)}
+                    onPress={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                     {showPassword ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}

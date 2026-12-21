@@ -242,10 +242,7 @@ export function FileUploadArea({
                                         type="button"
                                         variant="ghost"
                                         size="icon"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onFileRemove(f.id);
-                                        }}
+                                        onPress={() => onFileRemove(f.id)}
                                         className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                                         aria-label={`Remove ${f.file.name}`}
                                     >
