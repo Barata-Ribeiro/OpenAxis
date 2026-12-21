@@ -40,8 +40,14 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
         update({ items: existing ? items.map((line) => (line === existing ? updated : line)) : [...items, updated] });
     }
 
+    function createSale() {
+        const sale = newSale(nextId.current);
+        nextId.current += 1;
+        return sale;
+    }
+
     function open() {
-        const sale = newSale(nextId.current++);
+        const sale = createSale();
         setSales([...sales, sale]);
         setActive(sale.id);
     }
@@ -64,7 +70,7 @@ export default function Sales({ catalog, search, paymentMethods, deliveryFee }: 
                       }
                     : sale,
             );
-        const next = remaining[sales.indexOf(current)] ?? remaining.at(-1) ?? newSale(nextId.current++);
+        const next = remaining[sales.indexOf(current)] ?? remaining.at(-1) ?? createSale();
         setSales(remaining.length ? remaining : [next]);
         setActive(next.id);
     }
