@@ -1,7 +1,8 @@
-import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
-import type { HTMLAttributes } from 'react';
 import { useAppearance, type Appearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
+import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import type { HTMLAttributes } from 'react';
+import { Button } from 'react-aria-components';
 
 export default function AppearanceToggleTab({ className = '', ...props }: Readonly<HTMLAttributes<HTMLDivElement>>) {
     const { appearance, updateAppearance } = useAppearance();
@@ -18,9 +19,9 @@ export default function AppearanceToggleTab({ className = '', ...props }: Readon
             {...props}
         >
             {tabs.map(({ value, icon: Icon, label }) => (
-                <button
+                <Button
                     key={value}
-                    onClick={() => updateAppearance(value)}
+                    onPress={() => updateAppearance(value)}
                     className={cn(
                         'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
                         appearance === value
@@ -30,7 +31,7 @@ export default function AppearanceToggleTab({ className = '', ...props }: Readon
                 >
                     <Icon className="-ml-1 h-4 w-4" />
                     <span className="ml-1.5 text-sm">{label}</span>
-                </button>
+                </Button>
             ))}
         </div>
     );

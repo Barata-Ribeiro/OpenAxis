@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { cva } from 'class-variance-authority';
 import { ChevronDownIcon } from 'lucide-react';
 import type React from 'react';
 import { createContext, isValidElement, useContext } from 'react';
@@ -11,8 +13,6 @@ import {
     OverlayTriggerStateContext,
     Popover as PopoverPrimitive,
 } from 'react-aria-components';
-import { cn } from '@/lib/utils';
-import { cva } from 'class-variance-authority';
 
 export const NavigationMenu = (props: React.ComponentProps<'nav'>) => {
     const { className, ...rest } = props;
@@ -118,10 +118,10 @@ export const NavigationMenuLink = (
          *
          * @default true
          */
-        closeOnClick?: boolean;
+        closeonPress?: boolean;
     },
 ) => {
-    const { className, closeOnClick = true, onPress, ...rest } = props;
+    const { className, closeonPress = true, onPress, ...rest } = props;
     // Only links inside a navigation popover close its disclosure.
     const item = useContext(NavigationMenuPopoverContext);
 
@@ -138,7 +138,7 @@ export const NavigationMenuLink = (
                 onPress?.(event);
                 // A panel closes only on Escape or a press outside it, and with
                 // client-side routing the page changes under it: close it here.
-                if (closeOnClick && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) item?.close();
+                if (closeonPress && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) item?.close();
             }}
             {...rest}
         />

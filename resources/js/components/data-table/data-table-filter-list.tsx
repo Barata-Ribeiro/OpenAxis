@@ -565,7 +565,7 @@ export function DataTableFilterList(): React.ReactNode {
                         size="icon"
                         className="size-8 [&_svg]:size-3.5"
                         aria-label={`Remove ${column.columnDef.meta?.label ?? column.id} filter`}
-                        onClick={() => {
+                        onPress={() => {
                             if (!filter.filterId) return;
 
                             onFilterRemove(filter.filterId);
@@ -618,7 +618,7 @@ export function DataTableFilterList(): React.ReactNode {
                     </div>
                 )}
                 <div className="flex items-center gap-2">
-                    <Button size="sm" onClick={onFilterAdd} aria-label="Add new filter">
+                    <Button size="sm" onPress={onFilterAdd} aria-label="Add new filter">
                         Add filter
                     </Button>
                     {columnFilters.length > 0 && (
@@ -626,7 +626,7 @@ export function DataTableFilterList(): React.ReactNode {
                             aria-label="Reset all filters"
                             variant="outline"
                             size="sm"
-                            onClick={() => setColumnFilters([])}
+                            onPress={() => setColumnFilters([])}
                         >
                             Reset filters
                         </Button>
