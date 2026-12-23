@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 13.48.0.
+ * Generated for Laravel 13.49.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -734,7 +734,6 @@ namespace Illuminate\Support\Facades {
         /**
          * {@inheritdoc}
          *
-         * @return \Symfony\Component\HttpFoundation\Response
          * @static
          */
         public static function handle($request, $type = 1, $catch = true)
@@ -2213,6 +2212,29 @@ namespace Illuminate\Support\Facades {
             return $instance->addCommandRoutePaths($paths);
         }
 
+        /**
+         * Get the commands discovered in the command paths, or null if discovery has not run.
+         *
+         * @return array<int, string>|null
+         * @static
+         */
+        public static function discoveredCommands()
+        {
+            /** @var \Illuminate\Foundation\Console\Kernel $instance */
+            return $instance->discoveredCommands();
+        }
+
+        /**
+         * Resolve the discovered commands using the given callback instead of scanning the command paths.
+         *
+         * @param (\Closure(): array<int, string>)|null $callback
+         * @static
+         */
+        public static function alwaysUseDiscoveredCommands($callback)
+        {
+            return \Illuminate\Foundation\Console\Kernel::alwaysUseDiscoveredCommands($callback);
+        }
+
             }
     /**
      * @see \Illuminate\Auth\AuthManager
@@ -3550,9 +3572,8 @@ namespace Illuminate\Support\Facades {
         /**
          * Register the routes for handling broadcast authentication and sockets.
          *
-         * Alias of "routes" method.
-         *
          * @return void
+         * @deprecated Use the `routes()` method instead.
          * @static
          */
         public static function channelRoutes($attributes = null)
@@ -12472,6 +12493,7 @@ namespace Illuminate\Support\Facades {
          * @param \BackedEnum|string|null $queue
          * @param \Illuminate\Contracts\Mail\Mailable $view
          * @return mixed
+         * @deprecated Use the `onQueue()` method instead.
          * @static
          */
         public static function queueOn($queue, $view)
@@ -12592,19 +12614,6 @@ namespace Illuminate\Support\Facades {
         }
 
         /**
-         * Get a driver instance.
-         *
-         * @param \UnitEnum|string|null $driver
-         * @return mixed
-         * @static
-         */
-        public static function driver($driver = null)
-        {
-            /** @var \Illuminate\Notifications\ChannelManager $instance */
-            return $instance->driver($driver);
-        }
-
-        /**
          * Get the default channel driver name.
          *
          * @return string
@@ -12620,6 +12629,7 @@ namespace Illuminate\Support\Facades {
          * Get the default channel driver name.
          *
          * @return string
+         * @deprecated Use the `getDefaultDriver()` method instead.
          * @static
          */
         public static function deliversVia()
@@ -12763,6 +12773,21 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Notifications\ChannelManager $instance */
             return $instance->resolveQueueFromQueueRoute($queueable);
+        }
+
+        /**
+         * Get a driver instance.
+         *
+         * @param \UnitEnum|string|null $driver
+         * @return mixed
+         * @throws \InvalidArgumentException
+         * @static
+         */
+        public static function driver($driver = null)
+        {
+            //Method inherited from \Illuminate\Support\Manager 
+            /** @var \Illuminate\Notifications\ChannelManager $instance */
+            return $instance->driver($driver);
         }
 
         /**
@@ -13179,7 +13204,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Record the given process if processes should be recorded.
          *
-         * @param \Illuminate\Contracts\Process\ProcessResult $result
          * @return \Illuminate\Process\Factory
          * @static
          */
@@ -13192,7 +13216,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Record the given process.
          *
-         * @param \Illuminate\Contracts\Process\ProcessResult $result
          * @return \Illuminate\Process\Factory
          * @static
          */
@@ -14712,6 +14735,7 @@ namespace Illuminate\Support\Facades {
          * @param string $key
          * @param \DateTimeInterface|\DateInterval|int $decaySeconds
          * @return int
+         * @deprecated Use the `increment()` method instead.
          * @static
          */
         public static function hit($key, $decaySeconds = 60)
@@ -14796,6 +14820,7 @@ namespace Illuminate\Support\Facades {
          * @param string $key
          * @param int $maxAttempts
          * @return int
+         * @deprecated Use the `remaining()` method instead.
          * @static
          */
         public static function retriesLeft($key, $maxAttempts)
@@ -15087,7 +15112,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Set the active session store.
          *
-         * @param \Illuminate\Session\Store $session
          * @return void
          * @static
          */
@@ -15574,7 +15598,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create a new request instance from the given Laravel request.
          *
-         * @param \Illuminate\Http\Request $from
          * @param \Illuminate\Http\Request|null $to
          * @return static
          * @static
@@ -15587,7 +15610,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Create an Illuminate request from a Symfony instance.
          *
-         * @param \Symfony\Component\HttpFoundation\Request $request
          * @return static
          * @static
          */
@@ -15599,7 +15621,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Clones a request and overrides some of its parameters.
          *
-         * @return static
          * @param array|null $query The GET parameters
          * @param array|null $request The POST parameters
          * @param array|null $attributes The request attributes (parameters parsed from the PATH_INFO, ...)
@@ -16179,6 +16200,21 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Http\Request $instance */
             return $instance->all($keys);
+        }
+
+        /**
+         * Get the keys of non-empty input values that collide with uploaded files.
+         *
+         * Because only one of the colliding values is validated, the values that
+         * are returned by "input()" or "file()" may not have been validated.
+         *
+         * @return list<string>
+         * @static
+         */
+        public static function inputFileCollisions()
+        {
+            /** @var \Illuminate\Http\Request $instance */
+            return $instance->inputFileCollisions();
         }
 
         /**
@@ -19026,6 +19062,7 @@ namespace Illuminate\Support\Facades {
          * Get the currently dispatched route instance.
          *
          * @return \Illuminate\Routing\Route|null
+         * @deprecated Use the `current()` method instead.
          * @static
          */
         public static function getCurrentRoute()
@@ -20859,7 +20896,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Flash a key / value pair to the session.
          *
-         * @param \UnitEnum|string $key
          * @param mixed $value
          * @return void
          * @static
@@ -21337,6 +21373,7 @@ namespace Illuminate\Support\Facades {
          *
          * @param \UnitEnum|string|null $name
          * @return \Illuminate\Filesystem\LocalFilesystemAdapter
+         * @deprecated Use the `disk()` method instead.
          * @static
          */
         public static function drive($name = null)
@@ -23880,7 +23917,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Call the composer for a given view.
          *
-         * @param \Illuminate\Contracts\View\View $view
          * @return void
          * @static
          */
@@ -23893,7 +23929,6 @@ namespace Illuminate\Support\Facades {
         /**
          * Call the creator for a given view.
          *
-         * @param \Illuminate\Contracts\View\View $view
          * @return void
          * @static
          */
@@ -31168,10 +31203,11 @@ namespace  {
         }
 
         /**
-         * Alias for the "avg" method.
+         * Retrieve the average of the values of a given column.
          *
          * @param \Illuminate\Contracts\Database\Query\Expression|string $column
          * @return mixed
+         * @deprecated Use the `avg()` method instead.
          * @static
          */
         public static function average($column)
@@ -31230,6 +31266,19 @@ namespace  {
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->insertOrIgnore($values);
+        }
+
+        /**
+         * Insert new records into the database and return the specified columns.
+         *
+         * @param non-empty-array<non-empty-string> $returning
+         * @return \Illuminate\Support\Collection
+         * @static
+         */
+        public static function insertReturning($values, $returning = [])
+        {
+            /** @var \Illuminate\Database\Query\Builder $instance */
+            return $instance->insertReturning($values, $returning);
         }
 
         /**
