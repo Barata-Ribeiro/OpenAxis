@@ -1,8 +1,5 @@
 packages:
     - '.'
-allowBuilds:
-    msw: true
-    'unrs-resolver': true
 publicHoistPattern:
     - '@inertiajs/core'
 supportedArchitectures:
@@ -55,9 +52,3 @@ permissions:
         skills: true
     '@tanstack/react-table':
         skills: [getting-started, table-state]
-skills:
-    dirs:
-        - .agents/skills
-        - .claude/skills
-        - .cursor/skills
-        - .github/skills
