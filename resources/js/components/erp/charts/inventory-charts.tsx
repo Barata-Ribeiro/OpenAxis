@@ -185,8 +185,14 @@ function StockBars({
 
 type PieRow = { id: string; label: string; value: number; color: string };
 
-function StockPie({ title, description, rows }: Readonly<{ title: string; description: string; rows: PieRow[] }>) {
+export function BreakdownPie({
+    title,
+    description,
+    rows,
+    format,
+}: Readonly<{ title: string; description: string; rows: PieRow[]; format?: (value: number) => string }>) {
     const { quantity } = useErpFormatting();
+    const formatValue = format ?? ((value: number) => quantity.format(value));
     const slices = pie(
         rows.filter(({ value }) => value > 0),
         { value: 'value' },
@@ -219,7 +225,7 @@ function StockPie({ title, description, rows }: Readonly<{ title: string; descri
                     rows: points.map(({ datum }) => ({
                         label: datum.label,
                         color: datum.color,
-                        value: quantity.format(datum.value),
+                        value: formatValue(datum.value),
                     })),
                 }),
             },
@@ -240,7 +246,7 @@ function StockPie({ title, description, rows }: Readonly<{ title: string; descri
                             ariaLabel={`${title}. ${description}`}
                             style={{ ...tooltipStyle, height: 205 }}
                         />
-                        <Legend entries={rows.map((row) => ({ ...row, value: quantity.format(row.value) }))} />
+                        <Legend entries={rows.map((row) => ({ ...row, value: formatValue(row.value) }))} />
                     </>
                 ) : (
                     <Empty>No activity recorded.</Empty>
@@ -463,12 +469,12 @@ export function InventoryCharts({
                 />
             </div>
             <div className="grid gap-5 md:grid-cols-2">
-                <StockPie
+                <BreakdownPie
                     title="Inbound and outbound totals"
                     description="Quantities in product base units across the stock ledger"
                     rows={movementSeries.map((kind) => ({ id: kind, ...series[kind], value: movementTotals[kind] }))}
                 />
-                <StockPie
+                <BreakdownPie
                     title="Most active suppliers"
                     description="Top 5 suppliers by number of stock receipts"
                     rows={supplierChart.map(({ id, name, receipts }, index) => ({
