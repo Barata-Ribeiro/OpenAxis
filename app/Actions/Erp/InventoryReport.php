@@ -16,6 +16,57 @@ final class InventoryReport
 {
     private const int EXPIRING_DAYS = 30;
 
+    /** @return array<string, mixed> */
+    public function overview(ReportPeriod $period): array
+    {
+        $products = $this->rows()->orderBy('name')->orderBy('id')
+            ->get(['id', 'name', 'sku', 'unit', 'balance_milliunits', 'minimum_stock_milliunits', 'value_cents'])
+            ->map(function (stdClass $row): array {
+                $quantity = (int) $row->balance_milliunits;
+                $minimum = (int) $row->minimum_stock_milliunits;
+
+                return [
+                    'id' => $row->id, 'name' => $row->name, 'sku' => $row->sku, 'unit' => $row->unit,
+                    'quantity' => $quantity, 'minimum' => $minimum,
+                    'value' => (int) $row->value_cents,
+                    'status' => match (true) {
+                        $quantity <= 0 => 'empty',
+                        $quantity <= $minimum => 'low',
+                        default => 'available',
+                    },
+                ];
+            });
+
+        $movements = StockMovement::query()->toBase()
+            ->where('stock_movements.occurred_at', '>=', $period->start)
+            ->where('stock_movements.occurred_at', '<', $period->end->addDay())
+            ->join('product_batches', 'product_batches.id', '=', 'stock_movements.product_batch_id')
+            ->join('products', 'products.id', '=', 'product_batches.product_id')
+            ->join('unit_of_measures', 'unit_of_measures.id', '=', 'products.unit_of_measure_id')
+            ->join('storage_locations', 'storage_locations.id', '=', 'stock_movements.storage_location_id')
+            ->orderByDesc('stock_movements.occurred_at')->orderByDesc('stock_movements.id')
+            ->get([
+                'stock_movements.id', 'stock_movements.occurred_at', 'stock_movements.type',
+                'stock_movements.quantity_milliunits as quantity', 'products.name', 'products.sku',
+                'unit_of_measures.code as unit', 'storage_locations.name as location',
+            ]);
+
+        return [
+            'summary' => [
+                'products' => $products->count(),
+                'value' => $products->sum('value'),
+                'quantity' => $products->sum('quantity'),
+                'empty' => $products->where('status', 'empty')->count(),
+                'low' => $products->where('status', 'low')->count(),
+            ],
+            'products' => $products,
+            'movements' => $movements,
+            'byType' => $movements->groupBy('type')->map(fn ($group, string $type): array => [
+                'type' => $type, 'quantity' => $group->sum(fn (stdClass $row): int => abs((int) $row->quantity)),
+            ])->sortByDesc('quantity')->values(),
+        ];
+    }
+
     /** @return list<array{id: int, name: string, code: string, quantity_milliunits: int}> */
     public function stockByLocation(Product $product): array
     {
@@ -146,6 +197,7 @@ final class InventoryReport
             ->select('products.id', 'products.deleted_at', 'products.sku', 'products.name', 'products.description', 'unit_of_measures.code as unit', 'stock.expires_on')
             ->selectSub($category->selectRaw($categoryAggregate), 'category')
             ->selectRaw("$days AS days_remaining", [$today])
+            ->selectRaw("COALESCE(stock.balance, 0) AS balance_milliunits, products.minimum_stock_milliunits, ROUND($stockValue, 0) AS value_cents")
             ->selectRaw('COALESCE(stock.balance, 0) / 1000.0 AS quantity, products.minimum_stock_milliunits / 1000.0 AS minimum_stock')
             ->selectRaw("ROUND($unitCost, 2) AS average_cost, ROUND($stockValue, 0) / 100.0 AS current_value")
             ->selectRaw("CASE
