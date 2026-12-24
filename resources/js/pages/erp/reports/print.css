@@ -1,0 +1,39 @@
+@media print {
+    @page report {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    body:has(.erp-report) {
+        page: report;
+        background: white;
+    }
+
+    body:has(.erp-report) :is([data-slot='sidebar'], .app-sidebar-header, .phpdebugbar),
+    .erp-report button {
+        display: none !important;
+    }
+
+    body:has(.erp-report) :is([data-slot='sidebar-wrapper'], [data-slot='sidebar-inset']) {
+        display: block;
+        overflow: visible;
+        min-height: 0;
+    }
+
+    .erp-report {
+        --background: white;
+        --card: white;
+        --card-foreground: black;
+        --foreground: black;
+        --muted: #eee;
+        --muted-foreground: #444;
+        --border: #ccc;
+        color: black;
+        print-color-adjust: exact;
+    }
+
+    .erp-report [data-slot='card']:not(:has(table)) {
+        break-inside: avoid;
+        background: white;
+    }
+}
