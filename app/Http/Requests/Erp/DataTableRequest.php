@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Erp;
 
+use App\Actions\Erp\ReportPeriod;
 use App\Actions\Erp\TableQuery;
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\Contracts\FluentRuleContract;
@@ -42,10 +43,16 @@ final class DataTableRequest extends FormRequest
             'category_ids' => FluentRule::list()->each(FluentRule::integer()->min(1)->distinct()),
             'movement_period' => FluentRule::string()->in(['30', '60', '90', 'year']),
             'tab' => FluentRule::string()->in(['summary', 'receipts', 'expenses', 'payables']),
+            'report' => FluentRule::string()->in(['inventory', 'financial', 'products', 'sales']),
             'period' => FluentRule::string()->in(['today', 'week', 'month', 'custom']),
             'start' => FluentRule::date()->format('Y-m-d')->requiredIf('period', 'custom'),
             'end' => FluentRule::date()->format('Y-m-d')->requiredIf('period', 'custom')->afterOrEqual('start'),
         ];
+    }
+
+    public function reportPeriod(string $default = 'today'): ReportPeriod
+    {
+        return new ReportPeriod($this->validated('period', $default), $this->validated('start'), $this->validated('end'));
     }
 
     public function tableQuery(): TableQuery
