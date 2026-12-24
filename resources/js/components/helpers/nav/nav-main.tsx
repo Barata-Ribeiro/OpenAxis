@@ -36,7 +36,7 @@ export function NavMain({
                             tooltip={{ children: item.title }}
                         >
                             {item.icon && <item.icon />}
-                            <span>{item.title}</span>
+                            <span className="flex-1">{item.title}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
