@@ -3,11 +3,9 @@ import { columns as expenseColumns, type ExpenseRow } from '@/components/erp/cas
 import { columns as receiptColumns, type ReceiptRow } from '@/components/erp/cash-flow/entries/receipt-columns';
 import { columns as payableColumns, type PayableRow } from '@/components/erp/cash-flow/payables/columns';
 import CashFlowSummaryChart, { type CashFlowChartDay } from '@/components/erp/charts/cash-flow-summary-chart';
-import { ErpDate } from '@/components/erp/format';
 import { Metrics } from '@/components/erp/metrics';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { RangeCalendar } from '@/components/ui/calendar';
-import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import { periodQuery, ReportPeriod, type Period } from '@/components/erp/report-period';
+import { buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useErpFormatting } from '@/hooks/erp/use-erp-formatting';
 import { usePermission } from '@/hooks/use-permission';
@@ -17,10 +15,8 @@ import cash from '@/routes/erp/cash-flow';
 import payables from '@/routes/erp/cash-flow/payables';
 import { Head, router } from '@inertiajs/react';
 import { ModalLink } from '@inertiaui/modal-react';
-import { CalendarDays } from 'lucide-react';
-import { Activity, useState } from 'react';
+import { Activity } from 'react';
 
-const presets = { today: 'Today', week: 'This week', month: 'This month', custom: 'Custom' } as const;
 const tabLabels = {
     summary: 'Summary',
     receipts: 'Receipts',
@@ -28,9 +24,7 @@ const tabLabels = {
     payables: 'Accounts payable',
 } as const;
 
-type Preset = keyof typeof presets;
 type Tab = keyof typeof tabLabels;
-type Period = { preset: Preset; start: string; end: string; today: string };
 type Summary = Record<
     'receipts' | 'expenses' | 'balance' | 'payables' | 'net_profit' | 'receipt_count' | 'expense_count',
     number | null
@@ -43,12 +37,7 @@ type CashFlowTable =
     | { tab: 'payables'; table: ServerTableData<PayableRow> };
 
 function rangeQuery(period: Period, tab: Tab) {
-    return {
-        tab,
-        period: period.preset,
-        start: period.preset === 'custom' ? period.start : undefined,
-        end: period.preset === 'custom' ? period.end : undefined,
-    };
+    return { tab, ...periodQuery(period) };
 }
 
 export default function CashFlow({
@@ -65,7 +54,6 @@ export default function CashFlow({
     tabs: Tab[];
 }> &
     CashFlowTable) {
-    const [calendarOpen, setCalendarOpen] = useState(false);
     const { money: currency } = useErpFormatting();
     const { can } = usePermission();
     const money = (cents: number | null) => (cents === null ? null : currency.format(cents / 100));
@@ -140,46 +128,7 @@ export default function CashFlow({
                 </div>
             </header>
 
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Reporting period">
-                {(['today', 'week', 'month'] as const).map((preset) => (
-                    <Button
-                        key={preset}
-                        size="sm"
-                        variant={period.preset === preset ? 'default' : 'outline'}
-                        aria-pressed={period.preset === preset}
-                        onPress={() => change({ ...period, preset })}
-                    >
-                        {presets[preset]}
-                    </Button>
-                ))}
-                <PopoverTrigger isOpen={calendarOpen} onOpenChange={setCalendarOpen}>
-                    <Button size="sm" variant={period.preset === 'custom' ? 'default' : 'outline'}>
-                        <CalendarDays aria-hidden /> Custom
-                    </Button>
-                    <Popover className="w-auto" placement="bottom start">
-                        <RangeCalendar
-                            aria-label="Custom cash flow period"
-                            onChange={(range) => {
-                                setCalendarOpen(false);
-                                change({
-                                    ...period,
-                                    preset: 'custom',
-                                    start: range.start.toString(),
-                                    end: range.end.toString(),
-                                });
-                            }}
-                        />
-                    </Popover>
-                </PopoverTrigger>
-
-                <p className="text-sm text-muted-foreground" aria-live="polite">
-                    <ErpDate value={period.start} />
-                    <Activity mode={period.end !== period.start ? 'visible' : 'hidden'}>
-                        <span> - </span>
-                        <ErpDate value={period.end} />
-                    </Activity>
-                </p>
-            </div>
+            <ReportPeriod period={period} onChange={change} />
             <Tabs selectedKey={tab} keyboardActivation="manual" onSelectionChange={(key) => change(period, key as Tab)}>
                 <TabsList
                     aria-label="Cash flow sections"

@@ -9,7 +9,6 @@ use App\Events\ErpDataChanged;
 use App\Http\Requests\Erp\DataTableRequest;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,23 +25,15 @@ final class CashFlowController extends Controller
 
         throw_unless(in_array($tab, $availableTabs, true), AuthorizationException::class, 'You cannot access this cash flow tab.');
 
-        $today = today();
-        $period = $request->validated('period', 'today');
-        [$start, $end] = match ($period) {
-            'week' => [$today->startOfWeek(), $today->endOfWeek()],
-            'month' => [$today->startOfMonth(), $today->endOfMonth()],
-            'custom' => [Carbon::parse($request->validated('start')), Carbon::parse($request->validated('end'))],
-            default => [$today, $today],
-        };
-
-        $report = new CashFlowReport($start, $end);
+        $period = $request->reportPeriod();
+        $report = new CashFlowReport($period->start, $period->end);
         $event = new ErpDataChanged('cash-flow');
 
         return Inertia::render('erp/cash-flow/index', [
             'summary' => Inertia::live(fn () => $report->summary($canReadCash, $canReadPayables), on: $event),
             'chartData' => $tab === 'summary' ? Inertia::live($report->chartData(...), on: $event) : null,
             'table' => $tab === 'summary' ? null : Inertia::live(fn () => $report->table($tab, $request->tableQuery()), on: $event),
-            'period' => ['preset' => $period, 'start' => $start->toDateString(), 'end' => $end->toDateString(), 'today' => $today->toDateString()],
+            'period' => $period->dates(),
             'tab' => $tab,
             'tabs' => $availableTabs,
         ]);

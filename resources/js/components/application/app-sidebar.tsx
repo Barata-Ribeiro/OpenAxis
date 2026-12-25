@@ -11,6 +11,7 @@ import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
 import suppliers from '@/routes/erp/inventory/suppliers';
+import { index as reports } from '@/routes/erp/reports';
 import { index as sales } from '@/routes/erp/sales';
 import { index as schedule } from '@/routes/erp/services';
 import appointments from '@/routes/erp/services/appointments';
@@ -23,6 +24,7 @@ import {
     ArrowUpFromLine,
     Calendar,
     CalendarPlus,
+    ChartNoAxesCombined,
     CircleDollarSign,
     FolderGit2,
     HandTruck,
@@ -103,6 +105,9 @@ const quickLinks: (NavItem & { permissions: Permission['name'][] })[] = [
 
 export function AppSidebar() {
     const { can } = usePermission();
+    const erp: NavItem[] = erpItems.filter(({ permissions }) => can(...permissions));
+    if (can('sale-order.index') || (can('product.index') && can('stock-movement.index')))
+        erp.push({ title: 'Reports', href: reports(), icon: ChartNoAxesCombined });
     const systemSettings = Object.values(sections)
         .filter(({ permission }) => can(`${permission}.index`))
         .map(({ title, routes, icon }) => ({ title, href: routes.index(), icon }));
@@ -138,7 +143,7 @@ export function AppSidebar() {
 
             <SidebarContent className="gap-2 divide-y *:pb-2">
                 <NavMain items={mainNavItems} />
-                <NavMain label="ERP" items={erpItems.filter(({ permissions }) => can(...permissions))} />
+                <NavMain label="ERP" items={erp} />
                 <NavMain label="Quick actions" items={quickLinks.filter(({ permissions }) => can(...permissions))} />
                 <NavMain label="System Settings" items={systemSettings} />
                 <NavMain label="Administrative" items={administrative} />
