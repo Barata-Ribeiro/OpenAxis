@@ -12,25 +12,14 @@ supportedArchitectures:
         - arm64
 
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-    vite-plus: 1.11.1
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+    vite-plus: 1.12.0
 overrides:
     vite@*: 'catalog:'
 
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
     - '@tanstack/intent@0.5.7'
-    - '@rollup/rollup-linux-x64-gnu@5.1.0'
-    - '@rollup/rollup-win32-x64-msvc@5.1.0'
-    - '@tsrs/darwin-arm64@7.1.0-rc.5'
-    - '@tsrs/darwin-x64@7.1.0-rc.5'
-    - '@tsrs/linux-arm64-gnu@7.1.0-rc.5'
-    - '@tsrs/linux-arm64-musl@7.1.0-rc.5'
-    - '@tsrs/linux-x64-gnu@7.1.0-rc.5'
-    - '@tsrs/linux-x64-musl@7.1.0-rc.5'
-    - '@tsrs/win32-arm64@7.1.0-rc.5'
-    - '@tsrs/win32-x64@7.1.0-rc.5'
-    - tsrs@7.1.0-rc.5
 permissions:
     '@tanstack/charts':
         skills:
