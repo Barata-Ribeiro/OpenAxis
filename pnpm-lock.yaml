@@ -204,8 +204,8 @@ importers:
         specifier: ^3.12.0
         version: 3.12.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2))
       '@inertiaui/modal-react':
-        specifier: ^4.3.0
-        version: 4.3.0(@inertiajs/react@3.12.0(@laravel/echo-react@2.6.5(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.3.1
+        version: 4.3.1(@inertiajs/react@3.12.0(@laravel/echo-react@2.6.5(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@internationalized/date':
         specifier: 3.12.4
         version: 3.12.4
@@ -467,8 +467,8 @@ packages:
     peerDependencies:
       vite: ^7.0.0 || ^8.0.0
 
-  '@inertiaui/modal-react@4.3.0':
-    resolution: {integrity: sha512-5E2IfzQ8nl7mwa0kY0Jx/bGboop41/3r9uLszquYiRAycgWe4LHA60ZXyg1w1zuPUXfIb9mPfd9ztfvDJWTelg==}
+  '@inertiaui/modal-react@4.3.1':
+    resolution: {integrity: sha512-y2+2sQUnefGZa+qYLk9zckjDY5J72NUT9c7oO3CHEGTKSyAhB3aGANPSB0pVaeJdF3Izw71ilBGMbJYVzLExMw==}
     peerDependencies:
       '@inertiajs/react': ^3.12.0
       react: ^19.0.0
@@ -2885,7 +2885,7 @@ snapshots:
     transitivePeerDependencies:
       - axios
 
-  '@inertiaui/modal-react@4.3.0(@inertiajs/react@3.12.0(@laravel/echo-react@2.6.5(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@inertiaui/modal-react@4.3.1(@inertiajs/react@3.12.0(@laravel/echo-react@2.6.5(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@inertiajs/react': 3.12.0(@laravel/echo-react@2.6.5(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@inertiaui/vanilla': 1.16.0

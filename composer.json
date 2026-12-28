@@ -22,13 +22,13 @@
         "laravel/wayfinder": "^0.1",
         "laraveljutsu/zap": "^1.15",
         "owen-it/laravel-auditing": "^14.0",
-        "sandermuller/laravel-fluent-validation": "^1.59",
+        "sandermuller/laravel-fluent-validation": "^1.60",
         "spatie/laravel-permission": "^8.6",
         "spatie/laravel-sluggable": "^6.0",
         "spatie/laravel-suspicious-login": "^1.2"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^3.8",
+        "barryvdh/laravel-ide-helper": "^3.9",
         "fakerphp/faker": "^1.24",
         "fruitcake/laravel-debugbar": "^4.4",
         "larastan/larastan": "^3.16",

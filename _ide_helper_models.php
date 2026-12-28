@@ -287,7 +287,7 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable|null $updated_at When the record was last updated.
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
  * @property-read int|null $audits_count
- * @property-read \Illuminate\Database\Eloquent\Model $imageable
+ * @property-read \Illuminate\Database\Eloquent\Model|null $imageable
  * @method static \Database\Factories\ImageFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Image newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Image newQuery()
