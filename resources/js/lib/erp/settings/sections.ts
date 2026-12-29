@@ -1,11 +1,12 @@
 import categories from '@/routes/erp/settings/categories';
+import customers from '@/routes/erp/settings/customers';
 import expenseCategories from '@/routes/erp/settings/expense-categories';
 import locations from '@/routes/erp/settings/locations';
 import paymentMethods from '@/routes/erp/settings/payment-methods';
 import services from '@/routes/erp/settings/services';
 import suppliers from '@/routes/erp/settings/suppliers';
 import units from '@/routes/erp/settings/units';
-import { Boxes, ReceiptText, Ruler, Tags, Toolbox, Truck, WalletCards } from 'lucide-react';
+import { Boxes, ContactRound, ReceiptText, Ruler, Tags, Toolbox, Truck, WalletCards } from 'lucide-react';
 
 export const sections = {
     categories: {
@@ -14,6 +15,13 @@ export const sections = {
         permission: 'category',
         routes: categories,
         icon: Tags,
+    },
+    customers: {
+        title: 'Customers',
+        singular: 'Customer',
+        permission: 'customer',
+        routes: customers,
+        icon: ContactRound,
     },
     'expense-categories': {
         title: 'Expense categories',
