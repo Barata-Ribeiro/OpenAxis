@@ -7,19 +7,12 @@ import units from '@/routes/erp/settings/units';
 import { Boxes, ReceiptText, Ruler, Tags, Toolbox, WalletCards } from 'lucide-react';
 
 export const sections = {
-    services: {
-        title: 'Services',
-        singular: 'Service',
-        permission: 'service',
-        routes: services,
-        icon: Toolbox,
-    },
-    'payment-methods': {
-        title: 'Payment methods',
-        singular: 'Payment method',
-        permission: 'payment-method',
-        routes: paymentMethods,
-        icon: WalletCards,
+    categories: {
+        title: 'Product categories',
+        singular: 'Product category',
+        permission: 'category',
+        routes: categories,
+        icon: Tags,
     },
     'expense-categories': {
         title: 'Expense categories',
@@ -28,12 +21,26 @@ export const sections = {
         routes: expenseCategories,
         icon: ReceiptText,
     },
-    categories: {
-        title: 'Product categories',
-        singular: 'Product category',
-        permission: 'category',
-        routes: categories,
-        icon: Tags,
+    locations: {
+        title: 'Storage locations',
+        singular: 'Storage location',
+        permission: 'storage-location',
+        routes: locations,
+        icon: Boxes,
+    },
+    'payment-methods': {
+        title: 'Payment methods',
+        singular: 'Payment method',
+        permission: 'payment-method',
+        routes: paymentMethods,
+        icon: WalletCards,
+    },
+    services: {
+        title: 'Services',
+        singular: 'Service',
+        permission: 'service',
+        routes: services,
+        icon: Toolbox,
     },
     units: {
         title: 'Units of measure',
@@ -41,13 +48,6 @@ export const sections = {
         permission: 'unit-of-measure',
         routes: units,
         icon: Ruler,
-    },
-    locations: {
-        title: 'Storage locations',
-        singular: 'Storage location',
-        permission: 'storage-location',
-        routes: locations,
-        icon: Boxes,
     },
 } as const;
 
