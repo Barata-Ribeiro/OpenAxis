@@ -17,6 +17,7 @@ use App\Http\Controllers\Erp\Reports\ReportController;
 use App\Http\Controllers\Erp\Sales\SaleController;
 use App\Http\Controllers\Erp\Services\AppointmentController;
 use App\Http\Controllers\Erp\Settings\CategoryController;
+use App\Http\Controllers\Erp\Settings\CustomerController;
 use App\Http\Controllers\Erp\Settings\ExpenseCategoryController;
 use App\Http\Controllers\Erp\Settings\PaymentMethodController;
 use App\Http\Controllers\Erp\Settings\ServiceController;
@@ -109,6 +110,7 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->name('erp.')->group(func
             ->middleware(['permission:payment-method.index', 'permission:payment-method.edit'])->name('payment-methods.delivery-fee');
 
         $resources = [
+            'customers' => [CustomerController::class, 'customer', 'customer'],
             'suppliers' => [SupplierController::class, 'supplier', 'supplier'],
             'services' => [ServiceController::class, 'service', 'service'],
             'payment-methods' => [PaymentMethodController::class, 'paymentMethod', 'payment-method'],
