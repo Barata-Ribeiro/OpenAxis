@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers\Erp\Inventory;
+namespace App\Http\Controllers\Erp\Settings;
 
 use App\Concerns\Erp\ErpResourceResponses;
 use App\Http\Requests\Erp\DataTableRequest;
-use App\Http\Requests\Erp\Inventory\SupplierRequest;
+use App\Http\Requests\Erp\Settings\ContactRequest;
 use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,16 +18,20 @@ final class SupplierController extends Controller
 {
     use ErpResourceResponses;
 
-    private const string PAGE = 'erp/inventory/suppliers';
+    private const string PAGE = 'erp/settings/suppliers';
 
-    private const string INDEX_ROUTE = 'erp.inventory.suppliers.index';
+    private const string INDEX_ROUTE = 'erp.settings.suppliers.index';
 
     private const string INDEX_PERMISSION = 'supplier.index';
 
     public function index(DataTableRequest $request): Response
     {
+        $query = Supplier::query();
         $archived = $request->validated('trashed') === 'only';
-        $query = $archived ? Supplier::onlyTrashed() : Supplier::query();
+
+        if ($archived) {
+            $query->onlyTrashed();
+        }
 
         return $this->renderResourceIndex($request, self::PAGE, $query->toBase(), [
             'name' => 'text', 'phone' => 'text', 'email' => 'text',
@@ -38,10 +42,11 @@ final class SupplierController extends Controller
     {
         return $this->renderResource($request, self::PAGE.'/create', self::INDEX_ROUTE, self::INDEX_PERMISSION, [
             'title' => 'New supplier',
+            'values' => [],
         ]);
     }
 
-    public function store(SupplierRequest $request): RedirectResponse
+    public function store(ContactRequest $request): RedirectResponse
     {
         $this->writeResource(fn () => Supplier::query()->create($request->validated()));
 
@@ -70,7 +75,7 @@ final class SupplierController extends Controller
         ]);
     }
 
-    public function update(SupplierRequest $request, Supplier $supplier): RedirectResponse
+    public function update(ContactRequest $request, Supplier $supplier): RedirectResponse
     {
         $this->writeResource(fn () => Supplier::query()->whereKey($supplier->getKey())->lockForUpdate()->firstOrFail()->update($request->validated()));
 
