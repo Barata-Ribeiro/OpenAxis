@@ -3,8 +3,9 @@ import expenseCategories from '@/routes/erp/settings/expense-categories';
 import locations from '@/routes/erp/settings/locations';
 import paymentMethods from '@/routes/erp/settings/payment-methods';
 import services from '@/routes/erp/settings/services';
+import suppliers from '@/routes/erp/settings/suppliers';
 import units from '@/routes/erp/settings/units';
-import { Boxes, ReceiptText, Ruler, Tags, Toolbox, WalletCards } from 'lucide-react';
+import { Boxes, ReceiptText, Ruler, Tags, Toolbox, Truck, WalletCards } from 'lucide-react';
 
 export const sections = {
     categories: {
@@ -41,6 +42,13 @@ export const sections = {
         permission: 'service',
         routes: services,
         icon: Toolbox,
+    },
+    suppliers: {
+        title: 'Suppliers',
+        singular: 'Supplier',
+        permission: 'supplier',
+        routes: suppliers,
+        icon: Truck,
     },
     units: {
         title: 'Units of measure',

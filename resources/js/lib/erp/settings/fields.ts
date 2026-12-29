@@ -1,11 +1,16 @@
 import type { FieldDefinition } from '@/types/erp/forms';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, MailSend, Phone } from 'lucide-react';
 
 const name = { name: 'name', label: 'Name', required: true } satisfies FieldDefinition;
 const code = { name: 'code', label: 'Code', required: true } satisfies FieldDefinition;
 const active = { name: 'is_active', label: 'Active', type: 'checkbox' } satisfies FieldDefinition;
 
 export const nameFields = [name];
+export const contactFields = [
+    name,
+    { name: 'phone', label: 'Phone', Icon: Phone },
+    { name: 'email', label: 'Email', type: 'email', Icon: MailSend },
+] satisfies FieldDefinition[];
 export const paymentMethodFields = [
     name,
     {

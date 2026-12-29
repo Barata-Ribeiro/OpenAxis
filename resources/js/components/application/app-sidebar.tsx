@@ -10,7 +10,6 @@ import { index as cashFlow } from '@/routes/erp/cash-flow';
 import { index as inventory } from '@/routes/erp/inventory';
 import movements from '@/routes/erp/inventory/movements';
 import products from '@/routes/erp/inventory/products';
-import suppliers from '@/routes/erp/inventory/suppliers';
 import { index as reports } from '@/routes/erp/reports';
 import { index as sales } from '@/routes/erp/sales';
 import { index as schedule } from '@/routes/erp/services';
@@ -35,7 +34,6 @@ import {
     ShoppingCart,
     Signature,
     Toolbox,
-    Truck,
 } from 'lucide-react';
 import AppLogoBig from './app-logo-big';
 
@@ -64,7 +62,6 @@ const erpItems: (NavItem & { permissions: Permission['name'][] })[] = [
     { title: 'Sales', href: sales(), icon: ShoppingCart, permissions: ['sale-order.create'] },
     { title: 'Inventory', href: inventory(), icon: ShelvingUnit, permissions: ['product.index'] },
     { title: 'Stock movements', href: movements.index(), icon: HandTruck, permissions: ['stock-movement.index'] },
-    { title: 'Suppliers', href: suppliers.index(), icon: Truck, permissions: ['supplier.index'] },
     {
         title: 'Cash flow',
         href: cashFlow(),

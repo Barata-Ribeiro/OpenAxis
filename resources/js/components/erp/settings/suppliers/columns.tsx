@@ -1,6 +1,6 @@
 import { createAppColumnHelper } from '@/hooks/data-table/table';
 import { recordActions } from '@/lib/erp/record-actions';
-import routes from '@/routes/erp/inventory/suppliers';
+import routes from '@/routes/erp/settings/suppliers';
 
 export type SupplierRow = {
     id: number;
