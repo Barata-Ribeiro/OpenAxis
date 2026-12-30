@@ -1,25 +1,27 @@
 import categories from '@/routes/erp/settings/categories';
+import customers from '@/routes/erp/settings/customers';
 import expenseCategories from '@/routes/erp/settings/expense-categories';
 import locations from '@/routes/erp/settings/locations';
 import paymentMethods from '@/routes/erp/settings/payment-methods';
 import services from '@/routes/erp/settings/services';
+import suppliers from '@/routes/erp/settings/suppliers';
 import units from '@/routes/erp/settings/units';
-import { Boxes, ReceiptText, Ruler, Tags, Toolbox, WalletCards } from 'lucide-react';
+import { Boxes, ContactRound, ReceiptText, Ruler, Tags, Toolbox, Truck, WalletCards } from 'lucide-react';
 
 export const sections = {
-    services: {
-        title: 'Services',
-        singular: 'Service',
-        permission: 'service',
-        routes: services,
-        icon: Toolbox,
+    categories: {
+        title: 'Product categories',
+        singular: 'Product category',
+        permission: 'category',
+        routes: categories,
+        icon: Tags,
     },
-    'payment-methods': {
-        title: 'Payment methods',
-        singular: 'Payment method',
-        permission: 'payment-method',
-        routes: paymentMethods,
-        icon: WalletCards,
+    customers: {
+        title: 'Customers',
+        singular: 'Customer',
+        permission: 'customer',
+        routes: customers,
+        icon: ContactRound,
     },
     'expense-categories': {
         title: 'Expense categories',
@@ -28,12 +30,33 @@ export const sections = {
         routes: expenseCategories,
         icon: ReceiptText,
     },
-    categories: {
-        title: 'Product categories',
-        singular: 'Product category',
-        permission: 'category',
-        routes: categories,
-        icon: Tags,
+    locations: {
+        title: 'Storage locations',
+        singular: 'Storage location',
+        permission: 'storage-location',
+        routes: locations,
+        icon: Boxes,
+    },
+    'payment-methods': {
+        title: 'Payment methods',
+        singular: 'Payment method',
+        permission: 'payment-method',
+        routes: paymentMethods,
+        icon: WalletCards,
+    },
+    services: {
+        title: 'Services',
+        singular: 'Service',
+        permission: 'service',
+        routes: services,
+        icon: Toolbox,
+    },
+    suppliers: {
+        title: 'Suppliers',
+        singular: 'Supplier',
+        permission: 'supplier',
+        routes: suppliers,
+        icon: Truck,
     },
     units: {
         title: 'Units of measure',
@@ -41,13 +64,6 @@ export const sections = {
         permission: 'unit-of-measure',
         routes: units,
         icon: Ruler,
-    },
-    locations: {
-        title: 'Storage locations',
-        singular: 'Storage location',
-        permission: 'storage-location',
-        routes: locations,
-        icon: Boxes,
     },
 } as const;
 

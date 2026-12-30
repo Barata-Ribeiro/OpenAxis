@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\FeeType;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\ExpenseCategory;
 use App\Models\PaymentMethod;
 use App\Models\Product;
@@ -96,8 +97,9 @@ it('lists archived records separately and restores them with the corresponding r
     'units of measure' => ['erp.settings.units', 'unit-of-measure', 'erp/settings/units', 'Unit of measure', UnitOfMeasure::class],
     'storage locations' => ['erp.settings.locations', 'storage-location', 'erp/settings/locations', 'Storage location', StorageLocation::class],
     'services' => ['erp.settings.services', 'service', 'erp/settings/services', 'Service', Service::class],
+    'suppliers' => ['erp.settings.suppliers', 'supplier', 'erp/settings/suppliers', 'Supplier', Supplier::class],
+    'customers' => ['erp.settings.customers', 'customer', 'erp/settings/customers', 'Customer', Customer::class],
     'products' => ['erp.inventory.products', 'product', 'erp/inventory/products', 'Product', Product::class],
-    'suppliers' => ['erp.inventory.suppliers', 'supplier', 'erp/inventory/suppliers', 'Supplier', Supplier::class],
 ]);
 
 it('requires the archive permission to restore an archived record', function (): void {

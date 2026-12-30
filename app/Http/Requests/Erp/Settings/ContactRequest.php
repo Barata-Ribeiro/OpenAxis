@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Erp\Inventory;
+namespace App\Http\Requests\Erp\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
 use SanderMuller\FluentValidation\Contracts\FluentRuleContract;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
-final class SupplierRequest extends FormRequest
+final class ContactRequest extends FormRequest
 {
     use HasFluentRules;
 
