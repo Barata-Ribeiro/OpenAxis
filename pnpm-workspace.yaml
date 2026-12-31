@@ -21,6 +21,7 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
     - '@tanstack/intent@0.5.7'
     - '@inertiaui/modal-react@4.3.1'
+    - lucide-react@1.98.0
 permissions:
     '@tanstack/charts':
         skills:
