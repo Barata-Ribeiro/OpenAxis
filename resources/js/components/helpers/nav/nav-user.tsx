@@ -19,7 +19,7 @@ export function NavUser() {
                 <DropdownMenuTrigger>
                     <SidebarMenuButton
                         size="lg"
-                        className="group text-sidebar-accent-foreground aria-expanded:bg-sidebar-accent"
+                        className="group aria-expanded:bg-sidebar-accent"
                         data-test="sidebar-menu-button"
                     >
                         <UserInfo user={auth.user} />
